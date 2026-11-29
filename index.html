@@ -2447,6 +2447,20 @@ button.ht-ear:not(:disabled) { animation: htEar 2.4s ease-in-out infinite; }
 .fd-info b { color: var(--ink); }
 .fd-foot { display: flex; gap: 8px; flex-wrap: wrap; }
 .fd-foot button, .fd-info button { font-size: .85em; padding: 4px 10px; }
+/* the 3D table (29 Nov 2026): battle boards tipped back like the 3D version */
+.fd-stage { position: relative; transform-style: flat; background: radial-gradient(ellipse 58% 46% at 50% 52%, rgba(74, 64, 48, .55), rgba(20, 18, 15, .25) 62%, transparent 78%); border-radius: 50% / 40%; }
+.fd-stage > .fd-map.fd-tilt { transform-origin: 50% 50%; border-radius: 6px; will-change: transform;
+  box-shadow: 0 2px 0 #b38a3e, 0 6px 0 #4a3720, 0 18px 0 #2b2014, 0 19px 0 #8a6a32, 0 36px 34px rgba(0,0,0,.75), 0 0 0 1px rgba(226,184,94,.55); }
+.fd-stage > .fd-map.fd-tilt.fd-swing { animation: fdswing .9s cubic-bezier(.2,.7,.2,1); }
+@keyframes fdswing { from { transform: rotateX(0deg) scale(.94); opacity: .35; } }
+.fd-title { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 4; pointer-events: auto; transition: opacity .45s ease; padding: 0 10px; }
+.fd-title.out { opacity: 0; pointer-events: none; }
+.fd-title-in { max-width: 30em; text-align: center; padding: 12px 16px 14px; border-radius: 10px; background: radial-gradient(ellipse at 50% 40%, rgba(10, 9, 7, .86), rgba(10, 9, 7, .68)); border: 1px solid rgba(226, 184, 94, .45); box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.fd-title-in b { display: block; font-family: var(--display); color: #f0cf7e; font-size: 1.45em; line-height: 1.15; text-shadow: 0 2px 6px #000; }
+.fd-title-in span { display: block; margin-top: 6px; font-family: var(--body); font-variant: normal; text-transform: none; letter-spacing: normal; color: #eadfc6; font-size: .92em; line-height: 1.4; }
+.f50-card-map.f50-off .fd-stage > .fd-map.fd-tilt { opacity: .72; }
+.fd-stage:not(.zoomed) > .fd-map.fd-tilt { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .fd-title { transition: none; } }
 .fd-tok { transition: transform .22s ease; }
 .fd-calm { animation: fdspin 9s linear infinite; transform-origin: 0 0; }
 .fd-mad { animation: fdpulse .9s ease-in-out infinite; transform-origin: 0 0; }
@@ -4448,6 +4462,11 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "162", name: "The Table", date: "29 Nov 2026", items: [
+      "<b>Every battle board now sits on the table, like the 3D version.</b> Field fights, company fights on the grid, the Ring-Chart and the Proving Ground all tip back in perspective, on a thick gilt-edged board, and the pieces stand up on gilt stands, nearer ones in front.",
+      "<b>Each encounter opens on a title card</b> over the board: the ground's name and a line about it. Tap it away, or it clears on its own.",
+      "Taps, zoom and swipe work the same on the tipped board. If you'd rather look straight down, <b>Settings > Battle boards > Flat</b> puts it back."
+    ] },
     { ver: "161", name: "The 3D Board", date: "28 Nov 2026", items: [
       "<b>Fight it in 3D.</b> When a fight starts, you can choose to play it on a 3D tactics board instead. The story fight stays the default: pick <b>Fight it on the 3D board</b> and that chapter's board opens over the page, with your piece, Burr and the foes as chess pieces crowned with their painted emblems.",
       "If you're a Kithcaller, the beast at your heel comes onto the board beside you and Burr, with its own painting where it has one.",
@@ -5184,6 +5203,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // recap are per browser; battle style and Slow Tide belong to the run, so they show once one is going.
   // The journal keeps its own copies of the notes, recap, battle-style and tide switches.
   const TEXT_KEY = "labyrinth-of-roots-text";
+  // Battle boards: the 3D table or flat (see "the 3D table" by the battle maps).
+  const B3_KEY = "labyrinth-of-roots-board";
+  const b3On = () => { try { return localStorage.getItem(B3_KEY) !== "flat"; } catch (e) { return true; } };
   const TEXT_SIZES = [["s", "Smaller", "93.75%"], ["m", "Normal", ""], ["l", "Larger", "112.5%"], ["xl", "Largest", "125%"]];
   const textSize = () => { try { return localStorage.getItem(TEXT_KEY) || "m"; } catch (e) { return "m"; } };
   function textApply(k) { const z = TEXT_SIZES.find(x => x[0] === k) || TEXT_SIZES[1]; document.documentElement.style.fontSize = z[2]; }
@@ -5198,6 +5220,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     h += row("First-time notes", "A short note the first time each part of the game turns up. <b>Guide me</b> adds notes on the basics too. Every note you've seen is in the journal's Field guide.", opt("guide", [["guide", "Guide me"], ["some", "Only new systems"], ["know", "Off"]], tipState.off ? "know" : tipState.guide === "guide" ? "guide" : "some"));
     h += row("Fight rolls", "<b>Instant</b>: the move you pick lands at once, and the dice roll themselves. <b>Roll the dice yourself</b>: tap Roll for every swing and every blow at you, and watch them spin.", opt("inst", [["1", "Instant"], ["0", "Roll the dice yourself"]], instOn ? "1" : "0"));
     h += row("3D fights", "Offer each fight on a 3D tactics board as well. The story fight stays the default.", opt("d3", [["ask", "Ask each fight"], ["never", "Never ask"]], d3Pref()));
+    h += row("Battle boards", "<b>3D table</b>: every battle map, the Ring-Chart and the Proving Ground sit tipped back on a table, with the pieces standing on gilt stands, and each encounter opens on a title card. <b>Flat</b>: the maps seen from straight above. Changes from the next board you open.", opt("b3", [["3d", "3D table"], ["flat", "Flat"]], b3On() ? "3d" : "flat"));
     h += row("Story so far", "A short recap when you continue a save.", opt("recap", [["1", "Show it"], ["0", "Skip it"]], recapOff() ? "0" : "1"));
     if (started) {
       h += row("Battle style · Slot " + SLOT, "How company battles, boardings and raids are fought." + (FOE.on ? " You can change this once this fight is over." : ""), opt("stac", [["classic", "Classic"], ["tactics", "On the grid"], ["ask", "Ask each fight"]], S.tac || "classic"));
@@ -5213,6 +5236,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     body.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { const v = b.dataset.guide; tipState.off = v === "know"; tipState.guide = v === "some" ? "some" : v; tipSave(); setRender(); });
     body.querySelectorAll("[data-inst]").forEach(b => b.onclick = () => { instOn = b.dataset.inst === "1"; try { localStorage.setItem(INST_KEY, instOn ? "1" : "0"); } catch (e) {} setRender(); });
     body.querySelectorAll("[data-d3]").forEach(b => b.onclick = () => { try { localStorage.setItem(D3_PREF, b.dataset.d3); } catch (e) {} setRender(); });
+    body.querySelectorAll("[data-b3]").forEach(b => b.onclick = () => { try { localStorage.setItem(B3_KEY, b.dataset.b3); } catch (e) {} setRender(); });
     body.querySelectorAll("[data-recap]").forEach(b => b.onclick = () => { setRecapOff(b.dataset.recap === "0"); setRender(); });
     body.querySelectorAll("[data-stac]").forEach(b => b.onclick = () => { if (FOE.on) return; S.tac = b.dataset.stac; save(); setRender(); });
     body.querySelectorAll("[data-stide]").forEach(b => b.onclick = () => { S.slowTide = b.dataset.stide === "1"; save(); setRender(); });
@@ -13582,9 +13606,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
       }
       svg.addEventListener("click", (ev) => {
         if (over) return;
-        const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-        const m = svg.getScreenCTM(); if (!m) return;
-        const p = pt.matrixTransform(m.inverse()), x = Math.floor(p.x / T), y = Math.floor(p.y / T);
+        const p = fdPt(svg, ev.clientX, ev.clientY); if (!p) return;
+        const x = Math.floor(p.x / T), y = Math.floor(p.y / T);
         if (x < 0 || y < 0 || x >= FW || y >= FH) return;
         if (sel && sel[0] === x && sel[1] === y && adj4(x, y)) { step(x, y); return; }
         sel = [x, y]; tell(x, y); draw();
@@ -13598,6 +13621,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       card.querySelector(".f50-leave").onclick = () => finish({ k: "leave" });
       scrollNext = true; add(card);
       fdZoom(svg);
+      fd3d(svg, f.name + " · the Ring-Chart", "Somewhere under this field is a cache. Warmth says how near it is, and hollow counts the pitfalls round you. Dig where you think it lies.");
       info.innerHTML = here();
       draw();
     });
@@ -24154,9 +24178,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   function fdTap(st, ev) {
     const fd = st.fd; if (!fd) return;
-    const pt = fd.svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-    const m = fd.svg.getScreenCTM(); if (!m) return;
-    const p = pt.matrixTransform(m.inverse()), x = Math.floor(p.x / FT), y = Math.floor(p.y / FT);
+    const p = fdPt(fd.svg, ev.clientX, ev.clientY); if (!p) return;
+    const x = Math.floor(p.x / FT), y = Math.floor(p.y / FT);
     if (fdTile(fd, x, y) === null) return;
     const P = fdReach(fd), key = x + "," + y, can = P.best[key] !== undefined && !fdAt(fd, x, y);
     if (can && fd.sel && fd.sel[0] === x && fd.sel[1] === y) { fdMove(st, fdPathTo(P, x, y)); return; }
@@ -24289,8 +24312,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
       markerRow(pk, (m) => { S.marker = { kind: m.kind, col: m.col, img: m.img || "" }; save(); card.querySelector(".fd-mk").textContent = "Marker: " + markerName(); fdDraw(st); });
     };
     card.querySelector(".fd-off").onclick = (e) => { S.noField = !S.noField; save(); e.target.textContent = S.noField ? "Maps are off from the next fight · turn back on" : "Fight without maps"; };
-    await say(f.blurb);
+    if (!b3On()) await say(f.blurb);
     add(card);
+    fd3d(fd.svg, f.name, f.blurb);
     fd.infoEl.innerHTML = fdInfo(fd, fd.you.x, fd.you.y);
     tip("field");
     if (f.siege) tip("siege");
@@ -24299,6 +24323,98 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (f.blank && !D.blankSeen) { D.blankSeen = true; await mech("<b>The Blank.</b> Most of this field isn't drawn yet. The ground next to you inks itself in as you go, and you can spend a step to ink in any square (and the ones round it) from where you stand. Walk into the blank and you take your chances: a wall stops you dead, and sinking ground holds on. Your foe was drawn here. It knows the ground.", "loot"); }
     if (!D.seen) { D.seen = true; await mech("<b>The battle map.</b> You get 2 steps a round on top of your move: tap a square, then tap it again. Strikes need you next to it. Tap any square to see what the ground does.", "loot"); }
     fdDraw(st);
+  }
+  // ---------- the 3D table (29 Nov 2026) ----------
+  // Every battle board (field fights, Tactical Advantage, the Ring-Chart and the Proving Ground) sits
+  // tipped back on a dark table, like the 3D version: the board leans away in perspective, it has a
+  // thick edge, the pieces stand up on gilt stands (nearer pieces in front), and each encounter opens
+  // on a title card with its name and a line about the ground. Looks only: the squares, the rules and
+  // the SVG are the same as before. fdPt() turns a tap on the tipped board back into map units, so
+  // every tap handler goes through it. Settings > Battle boards switches to the flat view (per browser).
+  const B3 = { tilt: 42, k: 1.55, lift: 26, big: 1.12 };   // degrees back; perspective as a multiple of the board's width; how high pieces stand
+  const B3R = B3.tilt * Math.PI / 180, B3S = Math.sin(B3R), B3C = Math.cos(B3R);
+  function fd3d(svg, title, text) {
+    const stage = svg.parentNode; if (!stage) return;
+    if (title) fdTitle(stage, title, text);
+    if (!b3On()) return;
+    if (!svg.__b3) {
+      svg.__b3 = { p: 0 };
+      stage.classList.add("fd-stage"); svg.classList.add("fd-tilt");
+      if (!reduced) { svg.classList.add("fd-swing"); svg.addEventListener("animationend", () => svg.classList.remove("fd-swing"), { once: true }); }
+      new MutationObserver(() => fdStand(svg)).observe(svg, { childList: true, subtree: true });
+      if (window.ResizeObserver) new ResizeObserver(() => fdFit3d(svg)).observe(stage);
+      else addEventListener("resize", () => fdFit3d(svg));
+    }
+    fdFit3d(svg); fdStand(svg);
+  }
+  // Size the tipped board so its near edge fits the width, and pull the space it no longer covers back
+  // in with negative margins (the zoom buttons move with it).
+  function fdFit3d(svg) {
+    const stage = svg.parentNode, W = stage.clientWidth; if (!W || !svg.__b3) return;
+    const vb = svg.viewBox.baseVal, r = vb && vb.width ? vb.height / vb.width : .75, k = B3.k;
+    const fNear = k / (k - r / 2 * B3S);
+    svg.style.width = (100 / fNear * .97).toFixed(2) + "%";
+    const w = svg.clientWidth || W / fNear, h = svg.clientHeight || w * r, p = k * w;
+    svg.__b3.p = p;
+    stage.style.perspective = p.toFixed(1) + "px";
+    stage.style.perspectiveOrigin = "50% " + (stage.clientTop + fdTop(stage) + h / 2).toFixed(1) + "px";
+    svg.style.transform = "rotateX(" + B3.tilt + "deg)";
+    const ff = p / (p + h / 2 * B3S), fn = p / (p - h / 2 * B3S);
+    const top = h / 2 * (1 - B3C * ff), bot = h / 2 * (1 - B3C * fn);
+    stage.style.marginTop = (-Math.max(0, top - 10)).toFixed(1) + "px";
+    stage.style.marginBottom = (-Math.max(0, bot - 34)).toFixed(1) + "px";
+    const bar = stage.querySelector(".fd-zbar"); if (bar) bar.style.bottom = (Math.max(0, bot - 34) + 30).toFixed(1) + "px";
+    const t = stage.querySelector(".fd-title"); if (t) { t.style.top = Math.max(0, top - 10).toFixed(1) + "px"; t.style.bottom = Math.max(0, bot - 34).toFixed(1) + "px"; }
+  }
+  const fdTop = (stage) => parseFloat(getComputedStyle(stage).paddingTop) || 0;
+  // A tap (client x, y) to map units, through the tilt and the perspective when the board is tipped.
+  function fdPt(svg, cx, cy) {
+    if (!svg.__b3 || !svg.classList.contains("fd-tilt")) {
+      const m = svg.getScreenCTM(); if (!m) return null;
+      const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy; const q = pt.matrixTransform(m.inverse()); return { x: q.x, y: q.y };
+    }
+    const stage = svg.parentNode, R = stage.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    const w = svg.clientWidth, h = svg.clientHeight, p = svg.__b3.p; if (!w || !h || !p) return null;
+    const ox = stage.clientLeft + stage.clientWidth / 2, oy = stage.clientTop + fdTop(stage) + h / 2;
+    const sx = cx - R.left - ox, sy = cy - R.top - oy;
+    const dy = sy * p / (B3C * p + sy * B3S), f = p / (p - dy * B3S), dx = sx / f;
+    return { x: vb.x + (dx + w / 2) / w * vb.width, y: vb.y + (dy + h / 2) / h * vb.height };
+  }
+  // Stand the pieces up: each token in .fd-toks keeps its shadow flat on the square, gets a gilt stand,
+  // and the rest of it is lifted and stretched back to upright against the tilt.
+  function fdStand(svg) {
+    if (!svg.__b3 || !b3On()) return;
+    const L = svg.querySelector(".fd-toks"); if (!L) return;
+    const fresh = [...L.children].filter(g => g.tagName === "g" && !g.__up);
+    if (!fresh.length) return;
+    const K = (1 / B3C).toFixed(3), lift = B3.lift;
+    for (const g of fresh) {
+      g.__up = 1;
+      const first = g.firstElementChild, shadow = first && first.tagName === "ellipse" ? first : null;
+      const sc = shadow ? 1 : .6;
+      const up = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      up.setAttribute("transform", "translate(0 " + (-lift * sc) + ") scale(" + B3.big + " " + (K * B3.big).toFixed(3) + ")");
+      [...g.childNodes].forEach(n => { if (n !== shadow) up.appendChild(n); });
+      g.insertAdjacentHTML("beforeend", '<g class="fd-ped" transform="scale(' + sc + ')"><ellipse cx="0" cy="4" rx="17" ry="6.5" fill="#3a2a14" stroke="#e2b85e" stroke-width="1.6"/><rect x="-5" y="' + (-lift) + '" width="10" height="' + (lift + 4) + '" rx="2" fill="url(#fdStem)"/><ellipse cx="0" cy="1" rx="11" ry="4" fill="#c89b45"/></g>');
+      g.appendChild(up);
+    }
+    const at = (g) => { const m = /translate\(\s*([-\d.]+)(?:px)?[\s,]+([-\d.]+)/.exec((g.getAttribute("style") || "") + " " + (g.getAttribute("transform") || "")); return m ? +m[2] : 0; };
+    const toks = [...L.children].filter(g => g.__up), rest = [...L.children].find(g => !g.__up) || null;
+    toks.map(g => [g, at(g)]).sort((a, b) => a[1] - b[1]).forEach(([g]) => L.insertBefore(g, rest));
+    if (!svg.querySelector("#fdStem")) svg.insertAdjacentHTML("afterbegin", '<defs><linearGradient id="fdStem" x1="0" x2="1"><stop offset="0" stop-color="#7a5a22"/><stop offset=".45" stop-color="#f1d38a"/><stop offset="1" stop-color="#5b4118"/></linearGradient></defs>');
+  }
+  // The title card over the board as an encounter opens: its name, and a line about the ground.
+  // A tap (or a few seconds) clears it; it never blocks the first move for long.
+  function fdTitle(stage, title, text) {
+    const old = stage.querySelector(".fd-title"); if (old) old.remove();
+    const t = el("div", "fd-title", '<div class="fd-title-in"><b>' + title + "</b>" + (text ? "<span>" + text + "</span>" : "") + "</div>");
+    t.setAttribute("role", "status");
+    stage.appendChild(t);
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; t.classList.add("out"); setTimeout(() => t.remove(), reduced ? 0 : 450); };
+    t.addEventListener("pointerdown", (e) => { e.stopPropagation(); go(); });
+    t.addEventListener("click", (e) => { e.stopPropagation(); go(); });
+    setTimeout(go, Math.min(10000, 2600 + (text ? String(text).replace(/<[^>]*>/g, "").length * 40 : 0)));
   }
   // Zoom and pan for a battle map: pinch, ctrl/cmd + wheel (a trackpad pinch too) or the + / − buttons
   // zoom toward the point you're on; a drag pans when zoomed in, and glides to a stop. The view is
@@ -24324,7 +24440,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       wrap.classList.toggle("zoomed", on);
       bOut.disabled = bFit.disabled = !on; bIn.disabled = z.k >= KMAX - .01;
     }
-    const toMap = (cx, cy) => { const r = svg.getBoundingClientRect(); return [z.x + (cx - r.left) / r.width * W / z.k, z.y + (cy - r.top) / r.height * H / z.k]; };
+    const toMap = (cx, cy) => { const q = fdPt(svg, cx, cy); return q ? [q.x, q.y] : mid(); };
     // Zoom to k keeping the map point (mx, my) where it is on screen.
     function zoomAt(k, mx, my) {
       k = Math.min(KMAX, Math.max(1, k));
@@ -24358,7 +24474,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (!drag || z.k <= 1.01) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!moved) { if (Math.hypot(dx, dy) < 8) return; moved = true; if (e.pointerType !== "touch") try { svg.setPointerCapture(e.pointerId); } catch (er) {} }
-      const r = svg.getBoundingClientRect(), sc = W / z.k / r.width, nx = drag.ox - dx * sc, ny = drag.oy - dy * sc;
+      const sc = W / z.k / (svg.clientWidth || svg.getBoundingClientRect().width), nx = drag.ox - dx * sc, ny = drag.oy - dy * sc;
       const now = performance.now(), dt = Math.max(1, now - lastT);
       vx = .7 * (nx - z.x) / dt + .3 * vx; vy = .7 * (ny - z.y) / dt + .3 * vy; lastT = now;
       z.x = nx; z.y = ny; apply(); e.preventDefault();
@@ -40822,6 +40938,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       '<div class="tac-panel"></div><div class="tac-tiles" hidden></div><details class="tac-how"><summary>How Tactical Advantage works</summary><p>Each unit acts in the order on the bar: move (gold squares) and play one card, either order, then face a way. ' +
       "From the side you're +2 to hit, from behind +4. The map's ground counts: cover, high ground, rugged and sinking ground, tall cover against shots, and charges across open ground. ◆ grows by 1 a turn, 3 at most. Tap a target once to see the odds, again to strike.</p></details>"));
     const svg = box.querySelector("svg"), panel = box.querySelector(".tac-panel"), tl = box.querySelector(".tac-tl"), tilesEl = box.querySelector(".tac-tiles");
+    fd3d(svg, f.name, f.blurb || "");
     const log = (t) => { st.log.unshift(t); st.log = st.log.slice(0, 4); };
     let pops = [];
     const pop = (u, t, c) => pops.push({ x: u.x, y: u.y, t, c });
@@ -41098,8 +41215,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       draw();
     }
     svg.addEventListener("click", (ev) => {
-      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-      const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const q = fdPt(svg, ev.clientX, ev.clientY); if (!q) return;
       onSquare(Math.floor(q.x / FT), Math.floor(q.y / FT));
     });
     box.addEventListener("click", (ev) => {
@@ -58699,6 +58815,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     svg.setAttribute("viewBox", "0 0 " + FW * FT + " " + FH * FT);
     svg.innerHTML = fdArt(pv.fd);
     fdZoom(svg);
+    fd3d(svg, f.name, "The Proving Ground · " + esc(pv.P[0].n) + " against " + esc(pv.P[1].n));
     pvSay("<b>" + esc(pv.P[0].n) + "</b> and <b>" + esc(pv.P[1].n) + "</b> face each other across " + f.name + ". " + esc(pv.P[pv.cur].n) + " goes first.");
     pvTurn();
     pvEl("pvDuel").scrollIntoView({ block: "start" });
@@ -58875,9 +58992,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   function pvTap(ev) {
     if (pv.done || pv.pass || pv.busy || pvAI(pv.cur)) return;
-    const svg = pvEl("pvMap"), pt = svg.createSVGPoint(), M = svg.getScreenCTM(); if (!M) return;
-    pt.x = ev.clientX; pt.y = ev.clientY;
-    const p = pt.matrixTransform(M.inverse()), x = Math.floor(p.x / FT), y = Math.floor(p.y / FT);
+    const svg = pvEl("pvMap"), p = fdPt(svg, ev.clientX, ev.clientY); if (!p) return;
+    const x = Math.floor(p.x / FT), y = Math.floor(p.y / FT);
     if (pvTile(x, y) === null) return;
     if (pv.trapMode) { if (pvTrapOk(x, y)) pvLay(x, y); return; }
     if (pv.sel && pv.sel[0] === x && pv.sel[1] === y && pvReach().best[x + "," + y] !== undefined) { pvMoveTo(x, y); return; }
