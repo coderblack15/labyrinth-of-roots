@@ -4454,6 +4454,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { ver: "163", name: "The Gathering Blow", date: "29 Nov 2026", items: [
       "<b>Power attacks wind up.</b> When a Rootbreaker or a heavy blow lands, violet and green smoke gathers over your foe and bursts into light, just before the damage shows. A Rootbreaker gets the whole gather; a heavy blow goes straight to the burst.",
       "<b>More flashes, painted to match:</b> blue lightning that bursts into embers on a critical hit, a white-gold slash on the blow that drops a foe, a green and gold swirl when you heal, and a rising amber spiral when you gain a level.",
+      "<b>Bosses arrive in their own weather.</b> As a boss fight opens, the place rises with it: a breaking sea in Carrowmere, the Sounding and the Black Tithe, violet marsh-fire in the Hushfen, glass in Sulmara, green fungus-light in the Corrach and the Undermoon, a burning wall in Rahdaria, creeping frost in Rimehold, and Selvaine growing up around you.",
+      "<b>Death has a face too:</b> when you fall for good, a pale flower closes before you wake at your last rest.",
       "<b>Nightmares take shape.</b> As a Nightmare fight opens, a hooded thing in rags rises over the board and calls up violet fire: every Nightmare boss, and now and then on the road.",
       "<b>A new title film:</b> the cloaked figure walks toward the root tunnel with the game's name painted into the shot.",
       "None of them hold a fight up for more than a second, and a tap or any key skips one. Turn them off under Settings > <b>Fight flashes</b> (they start off if your device asks for less motion). The clips are tiny and have no sound.",
@@ -9827,6 +9829,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const h = el("div", "part-head sub", '<span class="num">Fallen</span>');
     scrollNext = true; add(h);
     await say("You go down on the road, and this time nothing holds you up. Somebody finds you in the morning and carries you to the nearest fire, and you wake there with a purse a good deal lighter.");
+    await fxPlay("death");
     await mech("You died. You wake at the nearest inn with full HP. You lost " + lost + " gold from your purse. Everything else is as it was before the fight.", "hurt");
     await go("Get up");
   }
@@ -15918,13 +15921,22 @@ body.in-fight.in-lab #bfx { background: none !important; }
   //   kill   a white-gold slash and falling motes: the blow that drops a foe
   //   heal   a green and gold swirl: whenever heal() restores HP
   //   level  a rising amber-gold spiral: a level gained
+  //   boss-* a boss fight opens, painted for the chapter you're in (BOSS_FX): a breaking sea wave, a burning
+  //          siege, the Hushfen's violet marsh-fire, creeping frost, Sulmara's glass, green fungus-light in the deep places,
+  //          Selvaine's growth. Chapters without one yet play nothing.
+  //   death  a pale flower closes: you die (the Bloom rule), as the "You died" line shows
   //   rise   a hooded, rag-wrapped figure calls up violet flames: a Nightmare fight opens (every Nightmare
   //          boss, and one road Nightmare in four, so it stays a jolt rather than wallpaper)
   // Only wind and quick hold the fight, and only until the burst (under a second, a beat). The rest never
   // wait. A tap or any key skips one. Settings > Fight flashes turns them all off (off to begin with if
   // the device asks for reduced motion). If a clip can't load or play, the game just carries on.
   const WU_KEY = "labyrinth-of-roots-windup";
-  const FX_CLIPS = { wind: ["fx/windup.mp4", 950], quick: ["fx/windup-quick.mp4", 250], crit: ["fx/crit.mp4", 350], kill: ["fx/killblow.mp4", 0], heal: ["fx/heal.mp4", 0], level: ["fx/levelup.mp4", 0], rise: ["fx/dread.mp4", 0] };
+  const FX_CLIPS = { wind: ["fx/windup.mp4", 950], quick: ["fx/windup-quick.mp4", 250], crit: ["fx/crit.mp4", 350], kill: ["fx/killblow.mp4", 0], heal: ["fx/heal.mp4", 0], level: ["fx/levelup.mp4", 0], rise: ["fx/dread.mp4", 0],
+    "boss-sea": ["fx/boss-sea.mp4", 0], "boss-siege": ["fx/boss-siege.mp4", 0], "boss-fen": ["fx/boss-fen.mp4", 0], "boss-frost": ["fx/boss-frost.mp4", 0],
+    "boss-glass": ["fx/boss-glass.mp4", 0], "boss-deep": ["fx/boss-deep.mp4", 0], "boss-jungle": ["fx/boss-jungle.mp4", 0], death: ["fx/death.mp4", 1400] };
+  // Which boss entrance each chapter (CHAPTERS slug) gets. New region clips go here.
+  const BOSS_FX = { hushfen: "boss-fen", carrowmere: "boss-sea", sounding: "boss-sea", tithe: "boss-sea", rahdaria: "boss-siege", rime: "boss-frost",
+    assize: "boss-glass", corrach: "boss-deep", undermoon: "boss-deep", hand: "boss-jungle", table: "boss-jungle" };
   const wuOn = () => { try { const v = localStorage.getItem(WU_KEY); if (v) return v === "1"; } catch (e) {} try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
   const fxVids = {}, fxBad = {};
   let fxSkip = null;
@@ -15995,6 +16007,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     FOE.menace = menaceFor(FOE.lk); FOE.pblind = 0; document.body.classList.remove("blinded");
     bfxOpen(name, FOE.menace);
     if (FOE.lvd && cascadeOn() && (FOE.boss || d(4) === 1)) fxPlay("rise");
+    else if (FOE.boss) { const bx = BOSS_FX[(CHAPTERS[chapterAt(S.part || 0)] || {}).slug]; if (bx) fxPlay(bx); }
     jCount("fights");
     renderFoe(true);
     if (!unit) tip("fight");
@@ -22954,6 +22967,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     coPortrait("wren", "Sister Wren");
     await say("You wake on a straw pallet in a whitewashed room that smells of vinegar and smoke. Sister Wren is sitting beside you, doing nothing, which is how you know it was close.");
     await say("\"They brought you in on a door,\" she says. \"You weren't breathing. I burned the Bloom back as far as it would go, which isn't out. Somebody went through your purse while you were lying in the road.\"" + (gift ? " She puts a stoppered horn in your hand. \"And take this. I'd rather not do it twice.\"" : ""), "voice");
+    await fxPlay("death");
     await mech("You died. You wake at Vellum Rest with full HP and the Bloom at stage " + S.bloom + ". You lost " + lost + " gold from your purse" + (S.bank && S.bank.open ? " (your Coffer-House account is untouched)" : "") + ". The part begins again from your last rest. Deaths so far: " + S.deaths + ".", "hurt");
     if (!(S.skills || []).includes("mend")) await say("\"And come and see me when you're up,\" Wren adds. \"Ten gold and an afternoon, and I'll teach you to bind your own cuts. Cheaper than this.\"", "voice");
     await go("Get up");
@@ -23015,6 +23029,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     renderSheet();
     light("torch");
     await say("You wake where you last slept, stiff and cold to the bone, with no memory of the road in between. Somebody carried you back. Somebody also went through your purse while you were lying in the road.");
+    await fxPlay("death");
     await mech("You died. You wake at your last rest with full HP and what you had then. You lost " + lost + " gold from your purse" + (S.bank && S.bank.open ? " (your banked gold is untouched)" : "") + ". The part begins again from your last rest. Deaths so far: " + S.deaths + ".", "hurt");
     await go("Get up");
   }
@@ -37009,6 +37024,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     light("noon");
     await say("You wake on the brass floor of the Temple of the Kept Noon with the light pouring down on you. There's a shadow at your heels again: a stranger's, sewn on badly, a little too short. Sabeth Ure is kneeling beside you with a black needle in her fingers.");
     await say("\"It belonged to a woman who died at the Second Bell,\" she says. \"She'd want it used. Somebody took your purse while you lay in the street.\"", "voice");
+    await fxPlay("death");
     await mech("You died. You wake in the temple with full HP and a borrowed scrap of shadow. You lost " + lost + " gold from your purse. The part begins again from your last rest. Deaths so far: " + S.deaths + ".", "hurt");
     await go("Get up");
   }
