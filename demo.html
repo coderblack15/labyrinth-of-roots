@@ -241,6 +241,8 @@ body.on-road .gate-film { display: none; }
 .gate-name span { font-size: .72em; padding-left: .5em; }
 @keyframes gateName { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .gate-name { animation: none; } }
+/* The title film has the name painted into it since 29 Nov 2026, so the laid-on name stays hidden. */
+.gate-film .gate-name { display: none; }
 .hero:has(.gate-film) { row-gap: 36px; }
 .hero:has(.gate-film) .title { font-size: clamp(1.7rem, 3.6vw, 2.5rem); }
 .gate-art {
@@ -2097,6 +2099,11 @@ body.fight-hit .story { animation: quake .35s cubic-bezier(.36, .07, .19, .97) b
 @media (max-width: 860px), (pointer: coarse) {
   #bfx { bottom: auto; height: calc(100vh + 120px); height: calc(100lvh + 120px); }
 }
+/* The power-attack wind-up (2026-11-29, Adrian's clip): painted smoke that gathers and bursts over the board
+   before a Rootbreaker or a heavy blow. Black in the clip drops out (screen blend). Tap or any key skips it. */
+.wu-clip { position: fixed; left: 50%; top: 45%; height: min(66vh, 460px); width: auto; max-width: 92vw; transform: translate(-50%, -50%); mix-blend-mode: screen; pointer-events: none; z-index: 62; opacity: 0; transition: opacity .18s ease; background: #000; }
+.wu-clip.on { opacity: 1; }
+.wu-clip.wait { pointer-events: auto; cursor: pointer; }
 .bfx-intro { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; z-index: 61; background: radial-gradient(ellipse at center, rgba(0, 0, 0, .55), rgba(0, 0, 0, .9)); animation: bfxIn 1.9s ease forwards; padding: 0 16px; text-align: center; }
 .bfx-intro .nm { font-family: inherit; font-size: clamp(28px, 7vw, 56px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #f2e2c4; text-shadow: 0 0 18px rgba(200, 40, 20, .8), 0 3px 0 #000; animation: bfxSlam .5s cubic-bezier(.2, 1.6, .4, 1) both; }
 .bfx-intro .mn { font-size: 15px; color: #e7b36a; letter-spacing: .12em; text-transform: uppercase; opacity: 0; animation: bfxFade .4s .45s ease forwards; }
@@ -2689,7 +2696,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
 <header class="hero" id="play">
   <!-- Adrian's title film: plays once, muted, and holds on its last frame (the lit tunnel). -->
-  <div class="gate-film" id="gateFilm"><video id="gateVideo" muted playsinline preload="auto" aria-label="A cloaked figure with an axe walks through fog toward a great tunnel of roots, a candle burning far inside." src="title-film.mp4"></video><p class="gate-name" aria-hidden="true">Labyrinth<br><span>of Roots</span></p></div>
+  <div class="gate-film" id="gateFilm"><video id="gateVideo" muted playsinline preload="auto" aria-label="Labyrinth of Roots: a cloaked figure with an axe stands in the fog before a great tunnel of roots, a candle burning far inside." src="title-film.mp4"></video><p class="gate-name" aria-hidden="true">Labyrinth<br><span>of Roots</span></p></div>
   <div class="gate-text">
     <p class="eyebrow">Free demo · Parts I–X · d20</p>
     <h2 class="title">Before You Go Down</h2>
@@ -4445,6 +4452,13 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "163", name: "The Gathering Blow", date: "29 Nov 2026", items: [
+      "<b>Power attacks wind up.</b> When a Rootbreaker or a heavy blow lands, violet and green smoke gathers over your foe and bursts into light, just before the damage shows. A Rootbreaker gets the whole gather; a heavy blow goes straight to the burst.",
+      "<b>More flashes, painted to match:</b> a white-gold slash on the blow that drops a foe, a green and gold swirl when you heal, and a rising amber spiral when you gain a level.",
+      "<b>Nightmares take shape.</b> As a Nightmare fight opens, a hooded thing in rags rises over the board and calls up violet fire: every Nightmare boss, and now and then on the road.",
+      "<b>A new title film:</b> the cloaked figure walks toward the root tunnel with the game's name painted into the shot.",
+      "None of them hold a fight up for more than a second, and a tap or any key skips one. Turn them off under Settings > <b>Fight flashes</b> (they start off if your device asks for less motion). The clips are tiny and have no sound.",
+    ] },
     { ver: "160", name: "The Sowers' Table", date: "26 Nov 2026", items: [
       "A new chapter after the Vell, back on the new continent: <b>The Sowers' Table</b> (Parts CXXXIV–CXL). An old tapper comes back to Amberlow with a seed alive in a bead of gum, from a flat-topped mountain in the middle of Selvaine that nobody has ever climbed. Forty years ago a survey went up it and never came down. The Brindle Concern, who paid for Gerrand's holdings, is already on its way.",
       "<b>An expedition.</b> Hire porters and pack under a weight limit: every trouble later asks what you brought (rope, bitterbark, salt, lamp oil, a sounding pole, a billhook, trade goods, a net). Food runs by the day.",
@@ -5187,6 +5201,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     h += row("Text size", "Makes the story, the sheet and the menus bigger or smaller.", opt("ts", TEXT_SIZES.map(z => [z[0], z[1]]), textSize()));
     h += row("First-time notes", "A short note the first time each part of the game turns up. <b>Guide me</b> adds notes on the basics too. Every note you've seen is in the journal's Field guide.", opt("guide", [["guide", "Guide me"], ["some", "Only new systems"], ["know", "Off"]], tipState.off ? "know" : tipState.guide === "guide" ? "guide" : "some"));
     h += row("Fight rolls", "<b>Instant</b>: the move you pick lands at once, and the dice roll themselves. <b>Roll the dice yourself</b>: tap Roll for every swing and every blow at you, and watch them spin.", opt("inst", [["1", "Instant"], ["0", "Roll the dice yourself"]], instOn ? "1" : "0"));
+    h += row("Fight flashes", "Short painted flashes: smoke that gathers and bursts before a Rootbreaker or a heavy blow, a slash on the killing blow, a swirl when you heal, and a rising spiral when you gain a level. Tap to skip one.", opt("wu", [["1", "On"], ["0", "Off"]], wuOn() ? "1" : "0"));
     h += row("Story so far", "A short recap when you continue a save.", opt("recap", [["1", "Show it"], ["0", "Skip it"]], recapOff() ? "0" : "1"));
     if (started) {
       h += row("Battle style · Slot " + SLOT, "How company battles, boardings and raids are fought." + (FOE.on ? " You can change this once this fight is over." : ""), opt("stac", [["classic", "Classic"], ["tactics", "On the grid"], ["ask", "Ask each fight"]], S.tac || "classic"));
@@ -5201,6 +5216,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     body.querySelectorAll("[data-ts]").forEach(b => b.onclick = () => { try { localStorage.setItem(TEXT_KEY, b.dataset.ts); } catch (e) {} textApply(b.dataset.ts); setRender(); });
     body.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { const v = b.dataset.guide; tipState.off = v === "know"; tipState.guide = v === "some" ? "some" : v; tipSave(); setRender(); });
     body.querySelectorAll("[data-inst]").forEach(b => b.onclick = () => { instOn = b.dataset.inst === "1"; try { localStorage.setItem(INST_KEY, instOn ? "1" : "0"); } catch (e) {} setRender(); });
+    body.querySelectorAll("[data-wu]").forEach(b => b.onclick = () => { try { localStorage.setItem(WU_KEY, b.dataset.wu); } catch (e) {} if (b.dataset.wu === "0") fxDrop(); setRender(); });
     body.querySelectorAll("[data-recap]").forEach(b => b.onclick = () => { setRecapOff(b.dataset.recap === "0"); setRender(); });
     body.querySelectorAll("[data-stac]").forEach(b => b.onclick = () => { if (FOE.on) return; S.tac = b.dataset.stac; save(); setRender(); });
     body.querySelectorAll("[data-stide]").forEach(b => b.onclick = () => { S.slowTide = b.dataset.stide === "1"; save(); setRender(); });
@@ -9230,6 +9246,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (lv() >= LV_MAX) S.xp = 0;
     renderSheet();
     xpPop("+" + n + " XP");
+    if (ups.length) fxPlay("level");
     if (ups.includes(LV_MAX)) { (S.f50 = S.f50 || {}).fx = true; setTimeout(f50Fx, reduced ? 0 : 700); }
     ups.forEach(L => {
       achToast({ name: "Level " + L, desc: lvPerks(L), kicker: "Level up", icon: LV_ICON, quiet: true });
@@ -15634,6 +15651,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   function bfxOpen(name, menace) {
     document.body.classList.add("in-fight");
     fsOpen(name, menace);
+    try { wuPrep(); } catch (e) {}
     try { SND.menace(); } catch (e) {}
     clearInterval(bfxTimer); bfxBeat = 0;
     bfxTimer = setInterval(() => {
@@ -15892,6 +15910,71 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const b = document.body; b.classList.remove("fight-hit"); void b.offsetWidth; b.classList.add("fight-hit");
     setTimeout(() => b.classList.remove("fight-hit"), 380);
   }
+  // ---------- fight flashes (2026-11-29) ----------
+  // Short painted clips from Adrian (fx/*.mp4, 288 px wide, no sound, each under 70 KB), laid over the
+  // screen with a screen blend so their black drops out:
+  //   wind   violet and green smoke gathers, then bursts: a Rootbreaker, once it has landed and before its damage shows
+  //   quick  the same clip cut to start at the burst: a heavy blow that lands (no seeking, so it works from a file:// zip)
+  //   kill   a white-gold slash and falling motes: the blow that drops a foe
+  //   heal   a green and gold swirl: whenever heal() restores HP
+  //   level  a rising amber-gold spiral: a level gained
+  //   rise   a hooded, rag-wrapped figure calls up violet flames: a Nightmare fight opens (every Nightmare
+  //          boss, and one road Nightmare in four, so it stays a jolt rather than wallpaper)
+  // Only wind and quick hold the fight, and only until the burst (under a second, a beat). The rest never
+  // wait. A tap or any key skips one. Settings > Fight flashes turns them all off (off to begin with if
+  // the device asks for reduced motion). If a clip can't load or play, the game just carries on.
+  const WU_KEY = "labyrinth-of-roots-windup";
+  const FX_CLIPS = { wind: ["fx/windup.mp4", 950], quick: ["fx/windup-quick.mp4", 250], kill: ["fx/killblow.mp4", 0], heal: ["fx/heal.mp4", 0], level: ["fx/levelup.mp4", 0], rise: ["fx/dread.mp4", 0] };
+  const wuOn = () => { try { const v = localStorage.getItem(WU_KEY); if (v) return v === "1"; } catch (e) {} try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
+  const fxVids = {}, fxBad = {};
+  let fxSkip = null;
+  function fxGet(k) {
+    if (fxVids[k] || fxBad[k] || !wuOn() || !FX_CLIPS[k]) return fxVids[k] || null;
+    const v = document.createElement("video");
+    v.className = "wu-clip"; v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+    v.preload = "auto"; v.disablePictureInPicture = true; v.dataset.fx = k;
+    v.addEventListener("error", () => { fxBad[k] = true; v.remove(); delete fxVids[k]; });
+    v.addEventListener("ended", () => v.classList.remove("on", "wait"));
+    v.addEventListener("pointerdown", (e) => { e.preventDefault(); v.pause(); v.classList.remove("on", "wait"); if (fxSkip) fxSkip(); });
+    v.src = FX_CLIPS[k][0];
+    document.body.appendChild(v);
+    return (fxVids[k] = v);
+  }
+  function fxDrop() { Object.keys(fxVids).forEach(k => { fxVids[k].remove(); delete fxVids[k]; }); }
+  // Fight clips sit near the foe on the fight board (kept to the middle of the screen); the rest mid-screen.
+  function fxPlace(v, near) {
+    const box = near && $("foeBox"), r = box && box.getBoundingClientRect();
+    const ok = r && r.width && r.height && r.bottom > 0 && r.top < innerHeight;
+    v.style.left = (ok ? Math.min(innerWidth * 0.7, Math.max(innerWidth * 0.3, r.left + r.width / 2)) : innerWidth / 2) + "px";
+    v.style.top = (ok ? Math.min(innerHeight * 0.62, Math.max(innerHeight * 0.3, r.top + r.height / 2)) : innerHeight * 0.45) + "px";
+  }
+  // Plays clip k. Resolves once the fight may go on: at once for clips that don't hold it.
+  function fxPlay(k) {
+    if (!wuOn() || document.hidden) return Promise.resolve();
+    const v = fxGet(k), hold = FX_CLIPS[k] ? FX_CLIPS[k][1] : 0;
+    if (!v) return Promise.resolve();
+    Object.values(fxVids).forEach(o => { if (o !== v && !o.paused) { o.pause(); o.classList.remove("on", "wait"); } });
+    fxPlace(v, k === "wind" || k === "quick" || k === "kill");
+    v.classList.add("on");
+    try { v.currentTime = 0; } catch (e) {}
+    const p = v.play();
+    if (!hold) { if (p && p.catch) p.catch(() => v.classList.remove("on")); return Promise.resolve(); }
+    return new Promise(res => {
+      let done = false;
+      const fin = () => { if (done) return; done = true; clearTimeout(t); fxSkip = null; v.classList.remove("wait"); removeEventListener("keydown", key, true); res(); };
+      const key = (e) => { if (e.repeat) return; v.pause(); v.classList.remove("on"); fin(); };
+      fxSkip = fin;
+      v.classList.add("wait");
+      addEventListener("keydown", key, true);
+      if (p && p.catch) p.catch(() => { v.classList.remove("on"); fin(); });
+      const t = setTimeout(fin, hold);
+    });
+  }
+  // The power-attack wind-up: the whole gather for a Rootbreaker, straight to the burst for a heavy blow.
+  const wuPlay = (big) => FOE.on ? fxPlay(big ? "wind" : "quick") : Promise.resolve();
+  // Load the fight clips as a fight opens, so the first Rootbreaker doesn't wait on the network.
+  function wuPrep() { ["wind", "quick", "kill"].forEach(fxGet); }
   // Boss fights get Rootbreaker (2026-11-16). A boss is a story foe with 40 or more HP before level
   // scaling (no road beast has that many), or one of the earlier chapters' smaller bosses, named here.
   const BOSS_NAMES = /^(Ryytaa the Ender|The Warden Golem|The Wringer|Hesper Coyle|Corvin Dray|Korr-Vesh|Ser Oswin|The Gravepike|The Blackjackal|Corwen Lisk|Thessk|Grell$|The Thorn Prince|The Echo of|Captain Dorran Vesk|The Hollow-Crown Sentinel|The Silent General|The Curator|The Underdream|Mardek Corvane|Maelis)/;
@@ -15911,6 +15994,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (relic("verdict")) FOE.chain = 1;
     FOE.menace = menaceFor(FOE.lk); FOE.pblind = 0; document.body.classList.remove("blinded");
     bfxOpen(name, FOE.menace);
+    if (FOE.lvd && cascadeOn() && (FOE.boss || d(4) === 1)) fxPlay("rise");
     jCount("fights");
     renderFoe(true);
     if (!unit) tip("fight");
@@ -16003,6 +16087,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const w = wpnStrike(count, sides, bonus, label);
     if (w) ({ count, sides, bonus, label } = w);
     if (/\(critical\)/.test(label)) count *= 2;
+    if (FOE.on && (FOE.chain >= 3 || (FOE.gMul > 1 && (w || blow0)))) await wuPlay(FOE.chain >= 3);
     let { total, txt, rb } = await comboDamage(count, sides, bonus, label);
     if (w) {
       const add = [];
@@ -16042,7 +16127,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
     // Ebba Quenn's Twelve: withering goes round armour, and a bloodmending blade drinks back a fifth of what landed.
     if (w && (w.tr || []).includes("wither")) { const r = d(6); total += r; txt += " (+" + r + " withering, past any armour: " + total + " in all.)"; }
     if (w && (w.tr || []).includes("leech") && total > 0 && S.hp > 0) { const r = Math.min(Math.max(1, Math.min(5, Math.floor(total / 5))), hpCap() - S.hp); if (r > 0) { S.hp += r; renderSheet(); txt += " (It drinks: you get back " + r + " HP.)"; } }
+    const hp0 = FOE.hp;
     FOE.hp = Math.max(0, FOE.hp - total);
+    if (hp0 > 0 && FOE.hp === 0) fxPlay("kill");
     renderFoe();
     foePop(total || !armTook ? "−" + total : "⛨ −" + armTook, rb);
     await mech(txt + " " + FOE.name + (FOE.hp ? ": " + FOE.hp + " HP left." : " is down."));
@@ -16056,6 +16143,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (FOE.on) bonus += Math.floor(dmgUp() / 2);
     let total = bonus; const rolls = [];
     for (let i = 0; i < count; i++) { const r = d(sides); rolls.push(r); total += r; }
+    if (FOE.hp > 0 && FOE.hp <= total) fxPlay("kill");
     FOE.hp = Math.max(0, FOE.hp - total);
     comboKeep(); foePop("−" + total);
     await mech(label + ": " + count + "d" + sides + (bonus ? " + " + bonus : "") + " → " + rolls.join(" + ") + (bonus ? " + " + bonus : "") + " = " + total + ". " + FOE.name + (FOE.hp ? ": " + FOE.hp + " HP left." : " is down.") + " Your combo holds.", "loot");
@@ -19073,6 +19161,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (S.lw && S.exh >= 5) { await mech(why + " But you're too far gone to heal.", "hurt"); return; }
     const before = S.hp;
     S.hp = Math.min(hpCap(), S.hp + total);
+    if (S.hp > before) fxPlay("heal");
     renderSheet();
     await mech(why + " Restore " + count + "d" + sides + " HP: " + total + (S.hp - before < total ? " (you're back to full)" : "") + ".", "loot");
   }
