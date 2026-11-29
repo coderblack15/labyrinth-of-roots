@@ -18,6 +18,8 @@ Labyrinth of Roots is a choose-and-roll dark fantasy adventure in seventy-six pa
 
 Open `index.html` in any browser. It's a single self-contained page with no build step.
 
+The public promotion page lives at `promo.html` (https://coderblack15.github.io/labyrinth-of-roots/promo.html). Keep it in step with each release.
+
 To play it online, turn on GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / root**. The game will then be live at `https://coderblack15.github.io/labyrinth-of-roots/`.
 
 ## Free demo
