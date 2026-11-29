@@ -4584,6 +4584,16 @@ body.in-fight.in-lab #bfx { background: none !important; }
       "<b>New rocks and foliage</b> (Adrian's ask). Boulders are cut into facets and lit from one side, with moss and a cracked face; low cover is a dry-stone pile, a reed bed round a leafy bush, or a dune with scrub; fen country has proper trees with a crown of leaves, and the dead lands keep their bare, twisted ones. Grass grows in tufts with the odd flower in green country.",
       "<b>Quicker animations</b> (Adrian's ask). The painted flashes play nearly twice as fast and never stay up longer than two seconds: the hooded Nightmare that rises as a Nightmare fight opens, the boss entrances, the wind-up, the crit, the killing blow, the heal and the level-up. A fight's name slams on and clears in a second, the board folds away sooner after a weapon drops, pieces walk the map faster, and a map's title card clears sooner. A tap still skips a flash, and Settings > Fight flashes still turns them off."
     ] },
+    { ver: "169", name: "The Right Foe", date: "29 Nov 2026", items: [
+      "<b>A story fight played on the 3D board now has that fight's own foe on it</b>, not the dungeon's spiders. The 3D board gets its name, how many there are, the HP it has left, its armour and its blows. It wears its painting when it has one, or the 3D piece of the same name (Varro, the Wringer, Hesper Coyle and the other bosses), or a plain silhouette.",
+      "<b>Casters</b>: Hexers, witches, cultists, seers and the like now fight as casters on the 3D board. You'll know them by a violet ring and a spell-light over the piece. They throw Hex Bolts from up to four squares off, and would rather keep their distance than come to blows.",
+      "<b>Drag to move</b> on the 3D board: press on your piece and drag it. A gold path with an arrow shows the way it will walk, and a ring marks the square. Let go to walk there, or drag off the gold squares to cancel. Tapping a square still works.",
+      "<b>The Rootsinger on the 3D board</b>: Thorn Shot takes the sling's place (seven squares, it needs sight), and Briar Lash (never misses) and Mending Hum come along if you know them. Your Breath shows beside your HP, and what's left comes back to the story with you.",
+      "<b>Your company comes onto the 3D board</b>, as on the battle maps: Tyra, Odran, Wenna, Mother Caddock, Ishbel or Isak (up to two, wearing their portraits) take the squares beside you, and you move and play each of them on their turn, by tap or by drag. Odran holds a shield (AC 15), Wenna shoots a crossbow from up to six squares, Mother Caddock can Patch Up a friend beside her, and Tyra hits hard and moves first.",
+      "<b>Flanking on the 3D board</b>: strike a foe while a friend stands on its far side and you get <b>+2</b> to hit. The odds show it.",
+      "<b>The 3D board follows your text size</b>, and at the largest it no longer hides its commands: the zoom and camera buttons sit in one row under the turn order, the turn order shows only the faces that fit, your cards come first in the panel, and the panel scrolls instead of growing past half the screen.",
+      "<b>Quicker 3D fights</b>: the pauses, steps, banners, the final-blow slow-down and the boss's camera turn all take about half as long.",
+    ] },
     { ver: "168", name: "The Rootsinger", date: "29 Nov 2026", items: [
       "<b>A tenth calling, and the first that casts: the Rootsinger.</b> The Whisperers hushed the world so the fallen lights would sleep; the Deafstones kept what they hushed. A Rootsinger hears it, and sings it back. Sixteen songs in three schools: <b>Thorn</b> to harm, <b>Tide</b> to mend and ward, <b>Hush</b> to blind, slow and frighten.",
       "<b>Breath</b> pays for every song, and carries from fight to fight: it fills up when a new day starts, comes back a little each part and after a win, and <b>Hold the Note</b> draws more in a fight. Short of it, you can still sing: you <b>overcast</b> with your own blood, and the roots may hear you and send something up out of the ground.",
@@ -25600,7 +25610,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       o.appendChild(fr); o.appendChild(x);
       document.body.appendChild(o);
       const done = (v) => { window.removeEventListener("message", on); o.remove(); resolve(v); };
-      const on = (e) => { const m = e.data; if (m && m.lor3d) done({ result: String(m.result), hpf: +m.hpf || 0 }); };
+      const on = (e) => { const m = e.data; if (m && m.lor3d) done({ result: String(m.result), hpf: +m.hpf || 0, br: m.br }); };
       window.addEventListener("message", on);
       x.onclick = () => done(null);
     });
@@ -25618,6 +25628,27 @@ body.in-fight.in-lab #bfx { background: none !important; }
     return "&kith=" + encodeURIComponent(k.id) + "&kn=" + encodeURIComponent(k.nm || "Your kith") + "&khf=" + Math.max(0.05, (st.kbHp || 1) / (st.kbMax || 1)).toFixed(3) +
       "&kac=" + T.ac + "&katk=" + kAtk(k, F) + "&kd=" + T.n + "d" + T.s + (pic ? "&kpic=1" : "");
   }
+  // The story fight's own foe, for the 3D board (godot/play reads these in main.gd _foes): its name, how many,
+  // HP share, AC, to-hit, damage, a caster or not, and its painting when it has one.
+  function d3Foe(F) {
+    const bp = F.bid && typeof BEAST_PICS !== "undefined" && BEAST_PICS[F.bid];
+    const f = FOE.face || { src: F.pic || (bp ? picUrl("b_" + F.bid) : ""), kind: F.heads ? "pack" : F.person || ARM_PEOPLE.test((F.name || "") + " " + (F.who || "")) || F.hesk ? "person" : "beast" };
+    const src = f.src && !/^(data:|https?:|\/)/.test(f.src) && !f.src.includes("..") ? f.src : "";
+    const e = encodeURIComponent, pack = !!FOE.unit && FOE.hp > 1, cast = LG_CASTER.test((F.name || "") + " " + (F.who || ""));
+    return "&fn=" + e(FOE.name) + "&fu=" + e(F.whoShort || "") + "&fc=" + (pack ? Math.min(6, FOE.hp) : 1) +
+      "&fhf=" + Math.max(0.05, FOE.unit ? 1 : FOE.hp / FOE.max).toFixed(3) + "&fac=" + (F.ac || 12) + "&fatk=" + (F.atk || 4) +
+      "&fd=" + (F.n || 1) + "d" + (F.s || 6) + "&fk=" + (pack ? "pack" : cast ? "person" : f.kind) + (FOE.boss || F.big ? "&fb=1" : "") +
+      (cast ? "&fcast=1" : "") + (src ? "&fpic=" + e(src) : "");
+  }
+  // Your company comes onto the 3D board with you (Burr is there already): up to two, as on the 2D maps,
+  // with their portraits. main.gd _company reads co1/co1n/co1p, co2...
+  function d3Co(st) {
+    const e = encodeURIComponent, safe = (p) => p && !/^(data:|https?:|\/)/.test(p) && !p.includes("..") ? p : "";
+    return company().filter(id => id !== "burr" && !(st && st.kb && st.kb.id === id)).slice(0, 3).map((id, i) => {
+      const src = safe(id === "ishbel" ? ISHBEL_PIC : id === "isak" ? ISAK_PIC : FM_PIC[id] ? PIC_SRC[FM_PIC[id]] || "" : "");
+      return "&co" + (i + 1) + "=" + e(id) + "&co" + (i + 1) + "n=" + e(coName(id)) + (src ? "&co" + (i + 1) + "p=" + e(src) : "");
+    }).join("") + "&ts=" + e(textSize());
+  }
   async function d3Offer(F, st) {
     if (d3Pref() === "never" || F.company || !FOE.on || FOE.hp <= 0 || S.hp <= 0 || !(await d3Avail())) return;
     const key = D3_KEYS[chapterAt(S.part || 0)] || "roots";
@@ -25626,7 +25657,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       { key: "3d", label: "Fight it on the 3D board", tag: "tactics in 3D · takes a moment to load", plain: true }]);
     if (c !== "3d") return;
     const cap = hpCap();
-    const q = "d=" + key + "&f=" + (F.big ? "boss" : String(d(2) - 1)) + "&hpf=" + Math.max(0.05, S.hp / cap).toFixed(3) + "&pr=" + encodeURIComponent(S.pr || "they") + d3Kith(F, st) + d3Voice(F, st);
+    const q = "d=" + key + "&f=" + (F.big ? "boss" : String(d(2) - 1)) + "&hpf=" + Math.max(0.05, S.hp / cap).toFixed(3) + "&pr=" + encodeURIComponent(S.pr || "they") + d3Kith(F, st) + d3Foe(F) + d3Voice(F, st) + d3Co(st);
     const r = await d3Play(q);
     if (!r) { await say("You put the board away. The fight is still here, waiting."); return; }
     d3VoiceBack(r);
