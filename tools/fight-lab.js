@@ -10,7 +10,7 @@
 //   --n       fights per scenario and calling (default 60)
 //   --only    run the scenarios whose name matches
 //   --lv      override every scenario's level
-//   --cl      callings to try (default all nine: axe hush song tide ink root bloom clock kith)
+//   --cl      callings to try (default all ten: axe hush song tide ink root bloom clock kith voice)
 //   --policy  reader: picks the right counter to every tell, breaks the Soul Devour, uses its calling's
 //             move when it's offered, bandages and catches its breath when low. careless: just swings,
 //             and bandages. Run both: the gap between them is what reading the fight is worth.
@@ -31,8 +31,10 @@ const { chromium } = require("playwright");
 
 const arg = (k, def) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : def; };
 const N = +arg("n", 60), ONLY = arg("only", null) ? new RegExp(arg("only"), "i") : null, LV = arg("lv", null);
-const CLS = (arg("cl", "axe,hush,song,tide,ink,root,bloom,clock,kith")).split(",");
+const CLS = (arg("cl", "axe,hush,song,tide,ink,root,bloom,clock,kith,voice")).split(",");
 const POLICY = arg("policy", "reader"), SEED = +arg("seed", 1), FROM = arg("from", null), ISAK = arg("isak", null);
+// --tal N: spend a level's talent points (one every 3 levels) down branch N of the calling's talent table, row by row.
+const TAL = arg("tal", "");
 const SRC = path.resolve(arg("file", path.join(__dirname, "..", "index.html")));
 
 // Patches for the lab copy only: reach into the game's closure, let the bot see tells, and tell the Blink apart.
@@ -94,6 +96,16 @@ window.__lab = (() => {
       // or when it's going badly. The meter callings spend on the dearest move they can afford.
       // (Every calling spends its uses, so the callings are compared at full strength.)
       const ck = S.cl && S.cl.k;
+      // The Rootsinger: mend when it's going badly, the biggest song it can pay for without overcasting, else Thorn Shot.
+      if (ck === "voice") {
+        const free = (k) => { const o = opts.find(x => x.key === k); return o && !/overcast/.test(o.tag || "") ? o.key : null; };
+        if (hpF < 0.45) { const h = free("vc-long") || free("vc-hum") || free("vc-under"); if (h) return h; }
+        if (has("cls") && ev("vcBr")() <= 3) return "cls";
+        for (const k of ["vc-growth", "vc-deep", "vc-spear", "vc-splinter", "vc-lash"]) { const o = free(k); if (o) return o; }
+        if (has("kin")) return "kin";
+        if (has("vc-hold") && ev("vcBr")() <= 1) return "vc-hold";
+        if (has("vc-ts")) return "vc-ts";
+      }
       if (has("cls") && (ck === "root" ? hpF < 0.6 : true)) return "cls";
       if (has("kin")) return "kin";
       for (const k of ["cx-mid", "cx-verd", "cx-guard", "cx-lock", "cx-hand", "cx-grove", "cx-grasp", "cx-s-prec", "cx-s-rend", "kc-accord", "kc-all", "kc-s-two", "kc-rend"]) if (has(k)) return k;
@@ -146,6 +158,10 @@ window.__lab = (() => {
     if (k) S.cl = { k, b: {}, rk: 5, wake1: true, path: Math.random() < 0.5 ? "edge" : "mend", uses: 40 };
     // A Kithcaller by then has a kith: two beasts from the middle of the road, bonded, one at heel.
     if (k === "kith") Object.assign(S.cl, { kith: [{ u: "k1", id: "mastiff", nm: "Coker", bond: Math.min(10, Math.floor(L / 5)), wins: 20 }, { u: "k2", id: "crab", nm: "Wick", bond: Math.min(10, Math.floor(L / 6)), wins: 12 }], heel: "k1", kinds: ["mastiff", "crab", "hound", "skimmer"] });
+    // A Rootsinger by then knows the songs of its rank and holds a stone of the middle qualities, attuned to Thorn.
+    if (k === "voice") { ev("vcSp")(); S.cl.sp = Object.keys(ev("VC_SPELLS")).filter(id => ev("VC_SPELLS")[id].r <= Math.min(5, 1 + Math.floor(L / 10))); S.cl.brDay = 1e9; const L0 = ev("vcMakeStone")("glass", L >= 30 ? "gloaming" : "rootbound", "thorn", {}); S.wpn = "L" + L0.id; S.cl.br = ev("vcMax")(); }
+    if (k && window.__tal != null) { S.cl.tal = {}; let left = Math.floor(L / 3); const TT = ev("talTree")(), b = Object.keys(TT)[+window.__tal];
+      for (const T of TT[b] || []) { while (left > 0 && (S.cl.tal[T.id] || 0) < T.max && ev("vcTalSpent")(b) >= ev("VC_ROW_AT")[T.row]) { S.cl.tal[T.id] = (S.cl.tal[T.id] || 0) + 1; left--; if (T.k === "hp") S.maxHp += 3; } } }
     if (window.__isak) { const [tr, lock] = window.__isak.split(","); S.co = { burr: null, merc: "", loyal: {}, sworn: [], post: "", seen: false, isak: { tr: +tr, how: "show", q: {}, gift: {}, gave: 0, seen: null, sty: { hit: 0, guard: 0, kit: 0 }, st: lock || "wall", lock: lock || "", reads: {}, took: 0, turned: 0, campAt: 1e9 } }; }
     S.hp = S.maxHp; S.gemsSpent = false; S.bleed = [];
     ev("renderSheet()");
@@ -229,6 +245,7 @@ const SCEN = [
   await page.evaluate(() => window.__lab.install());
   if (process.env.LABDBG) await page.evaluate(() => { window.__dbg = true; });
   if (ISAK) await page.evaluate((v) => { window.__isak = v; }, ISAK);
+  if (TAL !== "") await page.evaluate((v) => { window.__tal = v; }, TAL);
   await page.evaluate(fs_lab_chief());
   const base = FROM ? JSON.parse(fs.readFileSync(FROM, "utf8")) : null;
   const results = [];
