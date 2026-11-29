@@ -4529,6 +4529,10 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "168", name: "The Right Foe", date: "29 Nov 2026", items: [
+      "<b>A story fight played on the 3D board now has that fight's own foe on it</b>, not the dungeon's spiders. The 3D board gets its name, how many there are, the HP it has left, its armour and its blows. It wears its painting when it has one, or the 3D piece of the same name (Varro, the Wringer, Hesper Coyle and the other bosses), or a plain silhouette.",
+      "<b>Casters</b>: Hexers, witches, cultists, seers and the like now fight as casters on the 3D board. You'll know them by a violet ring and a spell-light over the piece. They throw Hex Bolts from up to four squares off, and would rather keep their distance than come to blows.",
+    ] },
     { ver: "167", name: "Thumbs on the 3D Board", date: "29 Nov 2026", items: [
       "<b>3D fights are easier on a phone.</b> When a foe is right next to your piece, a big gold button strikes it in one tap, with its HP and your odds on the button. You can still move, play another card or end the turn instead.",
       "Held upright, the phone's camera now follows the piece whose turn it is, closer in, so the pieces are big enough to tap. New <b>+</b>, <b>−</b> and <b>Me</b> buttons sit under the turn bar: Me pulls in close on your piece, which makes picking a foe for a sling shot much easier. Pinch still works too.",
@@ -25269,6 +25273,18 @@ body.in-fight.in-lab #bfx { background: none !important; }
     return "&kith=" + encodeURIComponent(k.id) + "&kn=" + encodeURIComponent(k.nm || "Your kith") + "&khf=" + Math.max(0.05, (st.kbHp || 1) / (st.kbMax || 1)).toFixed(3) +
       "&kac=" + T.ac + "&katk=" + kAtk(k, F) + "&kd=" + T.n + "d" + T.s + (pic ? "&kpic=1" : "");
   }
+  // The story fight's own foe, for the 3D board (godot/play reads these in main.gd _foes): its name, how many,
+  // HP share, AC, to-hit, damage, a caster or not, and its painting when it has one.
+  function d3Foe(F) {
+    const bp = F.bid && typeof BEAST_PICS !== "undefined" && BEAST_PICS[F.bid];
+    const f = FOE.face || { src: F.pic || (bp ? picUrl("b_" + F.bid) : ""), kind: F.heads ? "pack" : F.person || ARM_PEOPLE.test((F.name || "") + " " + (F.who || "")) || F.hesk ? "person" : "beast" };
+    const src = f.src && !/^(data:|https?:|\/)/.test(f.src) && !f.src.includes("..") ? f.src : "";
+    const e = encodeURIComponent, pack = !!FOE.unit && FOE.hp > 1;
+    return "&fn=" + e(FOE.name) + "&fu=" + e(F.whoShort || "") + "&fc=" + (pack ? Math.min(6, FOE.hp) : 1) +
+      "&fhf=" + Math.max(0.05, FOE.unit ? 1 : FOE.hp / FOE.max).toFixed(3) + "&fac=" + (F.ac || 12) + "&fatk=" + (F.atk || 4) +
+      "&fd=" + (F.n || 1) + "d" + (F.s || 6) + "&fk=" + (pack ? "pack" : f.kind) + (FOE.boss || F.big ? "&fb=1" : "") +
+      (LG_CASTER.test((F.name || "") + " " + (F.who || "")) ? "&fcast=1" : "") + (src ? "&fpic=" + e(src) : "");
+  }
   async function d3Offer(F, st) {
     if (d3Pref() === "never" || F.company || !FOE.on || FOE.hp <= 0 || S.hp <= 0 || !(await d3Avail())) return;
     const key = D3_KEYS[chapterAt(S.part || 0)] || "roots";
@@ -25277,7 +25293,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       { key: "3d", label: "Fight it on the 3D board", tag: "tactics in 3D · takes a moment to load", plain: true }]);
     if (c !== "3d") return;
     const cap = hpCap();
-    const q = "d=" + key + "&f=" + (F.big ? "boss" : String(d(2) - 1)) + "&hpf=" + Math.max(0.05, S.hp / cap).toFixed(3) + "&pr=" + encodeURIComponent(S.pr || "they") + d3Kith(F, st);
+    const q = "d=" + key + "&f=" + (F.big ? "boss" : String(d(2) - 1)) + "&hpf=" + Math.max(0.05, S.hp / cap).toFixed(3) + "&pr=" + encodeURIComponent(S.pr || "they") + d3Kith(F, st) + d3Foe(F);
     const r = await d3Play(q);
     if (!r) { await say("You put the board away. The fight is still here, waiting."); return; }
     if (r.result === "victory") {
