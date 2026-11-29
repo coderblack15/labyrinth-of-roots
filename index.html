@@ -4453,7 +4453,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   const NEWS = [
     { ver: "163", name: "The Gathering Blow", date: "29 Nov 2026", items: [
       "<b>Power attacks wind up.</b> When a Rootbreaker or a heavy blow lands, violet and green smoke gathers over your foe and bursts into light, just before the damage shows. A Rootbreaker gets the whole gather; a heavy blow goes straight to the burst.",
-      "<b>More flashes, painted to match:</b> a white-gold slash on the blow that drops a foe, a green and gold swirl when you heal, and a rising amber spiral when you gain a level.",
+      "<b>More flashes, painted to match:</b> blue lightning that bursts into embers on a critical hit, a white-gold slash on the blow that drops a foe, a green and gold swirl when you heal, and a rising amber spiral when you gain a level.",
       "<b>Nightmares take shape.</b> As a Nightmare fight opens, a hooded thing in rags rises over the board and calls up violet fire: every Nightmare boss, and now and then on the road.",
       "<b>A new title film:</b> the cloaked figure walks toward the root tunnel with the game's name painted into the shot.",
       "None of them hold a fight up for more than a second, and a tap or any key skips one. Turn them off under Settings > <b>Fight flashes</b> (they start off if your device asks for less motion). The clips are tiny and have no sound.",
@@ -5200,7 +5200,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     h += row("Text size", "Makes the story, the sheet and the menus bigger or smaller.", opt("ts", TEXT_SIZES.map(z => [z[0], z[1]]), textSize()));
     h += row("First-time notes", "A short note the first time each part of the game turns up. <b>Guide me</b> adds notes on the basics too. Every note you've seen is in the journal's Field guide.", opt("guide", [["guide", "Guide me"], ["some", "Only new systems"], ["know", "Off"]], tipState.off ? "know" : tipState.guide === "guide" ? "guide" : "some"));
     h += row("Fight rolls", "<b>Instant</b>: the move you pick lands at once, and the dice roll themselves. <b>Roll the dice yourself</b>: tap Roll for every swing and every blow at you, and watch them spin.", opt("inst", [["1", "Instant"], ["0", "Roll the dice yourself"]], instOn ? "1" : "0"));
-    h += row("Fight flashes", "Short painted flashes: smoke that gathers and bursts before a Rootbreaker or a heavy blow, a slash on the killing blow, a swirl when you heal, and a rising spiral when you gain a level. Tap to skip one.", opt("wu", [["1", "On"], ["0", "Off"]], wuOn() ? "1" : "0"));
+    h += row("Fight flashes", "Short painted flashes: smoke that gathers and bursts before a Rootbreaker or a heavy blow, lightning on a critical hit, a slash on the killing blow, a swirl when you heal, and a rising spiral when you gain a level. Tap to skip one.", opt("wu", [["1", "On"], ["0", "Off"]], wuOn() ? "1" : "0"));
     h += row("Story so far", "A short recap when you continue a save.", opt("recap", [["1", "Show it"], ["0", "Skip it"]], recapOff() ? "0" : "1"));
     if (started) {
       h += row("Battle style · Slot " + SLOT, "How company battles, boardings and raids are fought." + (FOE.on ? " You can change this once this fight is over." : ""), opt("stac", [["classic", "Classic"], ["tactics", "On the grid"], ["ask", "Ask each fight"]], S.tac || "classic"));
@@ -15914,6 +15914,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // screen with a screen blend so their black drops out:
   //   wind   violet and green smoke gathers, then bursts: a Rootbreaker, once it has landed and before its damage shows
   //   quick  the same clip cut to start at the burst: a heavy blow that lands (no seeking, so it works from a file:// zip)
+  //   crit   blue lightning bursts into a ring of embers: a critical hit (unless a Rootbreaker's wind-up is playing)
   //   kill   a white-gold slash and falling motes: the blow that drops a foe
   //   heal   a green and gold swirl: whenever heal() restores HP
   //   level  a rising amber-gold spiral: a level gained
@@ -15923,7 +15924,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // wait. A tap or any key skips one. Settings > Fight flashes turns them all off (off to begin with if
   // the device asks for reduced motion). If a clip can't load or play, the game just carries on.
   const WU_KEY = "labyrinth-of-roots-windup";
-  const FX_CLIPS = { wind: ["fx/windup.mp4", 950], quick: ["fx/windup-quick.mp4", 250], kill: ["fx/killblow.mp4", 0], heal: ["fx/heal.mp4", 0], level: ["fx/levelup.mp4", 0], rise: ["fx/dread.mp4", 0] };
+  const FX_CLIPS = { wind: ["fx/windup.mp4", 950], quick: ["fx/windup-quick.mp4", 250], crit: ["fx/crit.mp4", 350], kill: ["fx/killblow.mp4", 0], heal: ["fx/heal.mp4", 0], level: ["fx/levelup.mp4", 0], rise: ["fx/dread.mp4", 0] };
   const wuOn = () => { try { const v = localStorage.getItem(WU_KEY); if (v) return v === "1"; } catch (e) {} try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
   const fxVids = {}, fxBad = {};
   let fxSkip = null;
@@ -15954,7 +15955,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const v = fxGet(k), hold = FX_CLIPS[k] ? FX_CLIPS[k][1] : 0;
     if (!v) return Promise.resolve();
     Object.values(fxVids).forEach(o => { if (o !== v && !o.paused) { o.pause(); o.classList.remove("on", "wait"); } });
-    fxPlace(v, k === "wind" || k === "quick" || k === "kill");
+    fxPlace(v, k === "wind" || k === "quick" || k === "crit" || k === "kill");
     v.classList.add("on");
     try { v.currentTime = 0; } catch (e) {}
     const p = v.play();
@@ -15973,7 +15974,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The power-attack wind-up: the whole gather for a Rootbreaker, straight to the burst for a heavy blow.
   const wuPlay = (big) => FOE.on ? fxPlay(big ? "wind" : "quick") : Promise.resolve();
   // Load the fight clips as a fight opens, so the first Rootbreaker doesn't wait on the network.
-  function wuPrep() { ["wind", "quick", "kill"].forEach(fxGet); }
+  function wuPrep() { ["wind", "quick", "crit", "kill"].forEach(fxGet); }
   // Boss fights get Rootbreaker (2026-11-16). A boss is a story foe with 40 or more HP before level
   // scaling (no road beast has that many), or one of the earlier chapters' smaller bosses, named here.
   const BOSS_NAMES = /^(Ryytaa the Ender|The Warden Golem|The Wringer|Hesper Coyle|Corvin Dray|Korr-Vesh|Ser Oswin|The Gravepike|The Blackjackal|Corwen Lisk|Thessk|Grell$|The Thorn Prince|The Echo of|Captain Dorran Vesk|The Hollow-Crown Sentinel|The Silent General|The Curator|The Underdream|Mardek Corvane|Maelis)/;
@@ -16085,8 +16086,10 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const blow0 = /^Axe damage/.test(label), slam0 = /^Slam damage/.test(label);
     const w = wpnStrike(count, sides, bonus, label);
     if (w) ({ count, sides, bonus, label } = w);
-    if (/\(critical\)/.test(label)) count *= 2;
+    const crit0 = /\(critical\)/.test(label);
+    if (crit0) count *= 2;
     if (FOE.on && (FOE.chain >= 3 || (FOE.gMul > 1 && (w || blow0)))) await wuPlay(FOE.chain >= 3);
+    else if (FOE.on && crit0) await fxPlay("crit");
     let { total, txt, rb } = await comboDamage(count, sides, bonus, label);
     if (w) {
       const add = [];
