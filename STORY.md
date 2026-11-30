@@ -1409,3 +1409,13 @@ From chapter index 5 (The Glass Assize) on, each chapter gets one twist in `S.tw
 - **sealed**: the puzzle skip's slow path costs two days.
 
 NEWS v175; tip `twist`.
+
+### Wave 4: upsets (30 November 2026)
+
+The chapters are hand-written, so their story beats keep their order; what breaks the seven-part rhythm is an upset dealt per run for each chapter from index 5 (`S.up[k]`, `upDeal`), landing before a part's own story at a random part from the chapter's third to its second-last (`upAt(i)` inside the play loop's try, so a fall replays it). Never the same upset two chapters running.
+
+- **called**: the most advanced live realm plot. Ride (2 × `rmvDays` days, the plot set back two stages, the chapter boss +1/6 HP) or stay (the plot is lost on the spot). Falls back to hunted if no plot is running.
+- **hunted**: a 24 HP hunter (before level scaling) (`hkFight`, escapable, no reads). Win: the chapter boss starts at 80% HP, feat uphunter. Retreat: the boss gets +1/6 HP and reads a move sooner.
+- **taken**: the highest-bond companion who isn't Burr. Survival to track (a failure costs a day), then force (a fight), guile (Stealth DC 14) or word (Persuasion DC 14); a failed check means the fight. Win: bond +2, feat uptaken. Falls back to hunted if you have no companion.
+
+Boss effects go through `twFoe` (the same boss filter as the twists) via `upBoss()`. Journal page "Twists and upsets". NEWS v176; tip `upset`.
