@@ -17825,6 +17825,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   const vlHere = () => (typeof regAt === "function" ? regAt(chapterAt(storyPart())) : "") || "";
   const vlFar = (it, reg) => !!reg && vlDef(it).reg !== reg;
   const vlWorth = (it, reg) => Math.round(it.v * (vlFar(it, reg) ? 1.5 : 1));
+  const vlThe = (it) => { const n = vlDef(it).n; return /^(The|A) /.test(n) ? n.replace(/^The /, "the ").replace(/^A /, "a ") : "the " + (VL_ONE[it.k] ? n : n.toLowerCase()); };
   const vlName = (it) => (VL_ONE[it.k] ? "<b>" + vlDef(it).n + "</b>" : vlDef(it).n);
   function vlDrop() {
     if (!S.axe || !FOE.on) return "";
@@ -17845,7 +17846,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (V.bag.length > VL_MAX) {
       const low = V.bag.reduce((a, b) => (b.v < a.v ? b : a));
       V.bag.splice(V.bag.indexOf(low), 1);
-      left = " (your pack won't hold more than " + VL_MAX + " valuables, so you leave the " + vlDef(low).n.toLowerCase() + " behind)";
+      left = " (your pack won't hold more than " + VL_MAX + " valuables, so you leave " + vlThe(low) + " behind)";
     }
     tip("valuables");
     return (VL_ONE[k] ? "one of a kind: " : "") + vlName(it) + " (" + it.v + " gold" + (D.hot ? ", hot" : "") + ")" + left;
@@ -17865,19 +17866,19 @@ body.in-fight.in-lab #bfx { background: none !important; }
     for (;;) {
       if (!V.bag.length) return;
       const clean = V.bag.filter(it => !vlDef(it).hot), all = clean.reduce((t, it) => t + Math.round(vlWorth(it, reg) * 0.8), 0);
-      const c = await choose(V.bag.map((it, i) => ({ key: "i" + i, label: (vlDef(it).hot ? "Try to pass off the " : "Sell the ") + vlDef(it).n, tag: vlDef(it).hot ? "hot · Deception DC 14 · " + Math.round(vlWorth(it, reg) * 0.5) + " gold if it works" : Math.round(vlWorth(it, reg) * 0.8) + " gold" + (vlFar(it, reg) ? " · far from home" : ""), plain: true }))
+      const c = await choose(V.bag.map((it, i) => ({ key: "i" + i, label: (vlDef(it).hot ? "Try to pass off " : "Sell ") + vlThe(it), tag: vlDef(it).hot ? "hot · Deception DC 14 · " + Math.round(vlWorth(it, reg) * 0.5) + " gold if it works" : Math.round(vlWorth(it, reg) * 0.8) + " gold" + (vlFar(it, reg) ? " · far from home" : ""), plain: true }))
         .concat(clean.length > 1 ? [{ key: "all", label: "Sell everything clean", tag: all + " gold" }] : []).concat([{ key: "no", label: "That's all", plain: true }]));
       if (c === "no") return;
       const sell = (it, g) => { V.bag.splice(V.bag.indexOf(it), 1); S.coins += g; V.sold++; V.earned += g; if (vlFar(it, reg) && g >= 50) grant("vlfar"); renderSheet(); };
       if (c === "all") { clean.forEach(it => sell(it, Math.round(vlWorth(it, reg) * 0.8))); await mech(who + " buys " + clean.length + " pieces for " + all + " gold.", "loot"); continue; }
       const it = V.bag[+c.slice(1)], D = vlDef(it);
-      if (!D.hot) { const g = Math.round(vlWorth(it, reg) * 0.8); sell(it, g); await mech(who + " turns the " + D.n.toLowerCase() + " over twice and pays " + g + " gold.", "loot"); continue; }
-      const r = await check({ label: "Deception check (passing off the " + D.n.toLowerCase() + ")", mod: 2, dc: 14, cta: "Keep a straight face" });
+      if (!D.hot) { const g = Math.round(vlWorth(it, reg) * 0.8); sell(it, g); await mech(who + " turns " + vlThe(it) + " over twice and pays " + g + " gold.", "loot"); continue; }
+      const r = await check({ label: "Deception check (passing off " + vlThe(it) + ")", mod: 2, dc: 14, cta: "Keep a straight face" });
       if (r.ok) { const g = Math.round(vlWorth(it, reg) * 0.5); sell(it, g); await mech(who + " looks at you for a long moment, and pays " + g + " gold, and doesn't write it down.", "loot"); }
       else {
         V.bag.splice(V.bag.indexOf(it), 1); V.seized++;
         const fine = Math.min(S.coins, 10); S.coins -= fine; renderSheet();
-        await mech(who + " knows exactly whose it is. The " + D.n.toLowerCase() + " goes into a drawer to be returned, and you pay " + fine + " gold to leave without the watch.", "hurt");
+        await mech(who + " knows exactly whose it is. " + vlThe(it).replace(/^./, c => c.toUpperCase()) + " goes into a drawer to be returned, and you pay " + fine + " gold to leave without the watch.", "hurt");
       }
     }
   }
