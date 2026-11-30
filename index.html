@@ -4355,6 +4355,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
     h += clSection(rs);
     h += echoSection(rs);
+    h += rmvSection(rs);
     h += rvSection(rs);
     h += ngSection(rs);
     h += drSection();
@@ -4567,8 +4568,16 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
-    { ver: "172", name: "Through the Roots", date: "29 Nov 2026", items: [
+    { ver: "173", name: "Through the Roots", date: "30 Nov 2026", items: [
       "<b>A loading screen for the 3D board</b> (Adrian's ask), in place of the plain one. The title painting, the hooded figure at the mouth of the roots, drifts slowly while a gold bar fills, with how much is loaded, a line about what's being set out (the foe's own name, when a story fight comes over), and a new fight tip every few seconds. It stays up until the board is actually drawn, so you never see an empty screen in between."
+    ] },
+    { ver: "172", name: "The Realm Moves", date: "29 Nov 2026", items: [
+      "<b>The world stops waiting for you</b> (Adrian: \"I feel like the game is predictable\"). From The Glass Assize on, plots are running in the towns you've already passed through, each at its own pace on the calendar. Every day you spend, in a chapter, on the road or asleep at an inn, moves every one of them on.",
+      "<b>Ride back, or don't.</b> Between chapters, and from the roads back (<i>See how the realm is moving</i>), you can go back to a town and act against its plot a day at a time: <b>force</b>, <b>guile</b> or <b>word</b>. Each plot has one weak spot. Ask around for a day to learn it, and how long they need.",
+      "<b>Signs, not numbers.</b> A bridge penny at the gate, a miller with a new coat and an empty mill, a milestone that reads blank. Who is behind a plot, which town, how fast it runs and where it's weak are dealt fresh each time, so no two runs go the same way.",
+      "<b>Lost plots leave scars.</b> Mother Scathe's Lockjaws take a town's gate and toll you at it; Factor Mabon Croll corners the grain and everything costs half as much again; the Grey Clerks seal the inn. Later, the Hinge's bell-wrights can drown a town off the roads back, and the Quire can rub one off the map. Plots you end make the town yours: a sixth off everything there, for good.",
+      "<b>Tavish Orme, the Understudy.</b> Lean on one approach and he tells every plot in the realm to be ready for it. Later he takes the place of the companion you trust most, and gives you bad advice over breakfast. There are tells. <b>Test</b> a companion to catch him, but the real one won't thank you for asking.",
+      "A new journal page, <b>The realm moves</b>, three feats (Ridden Back, Nothing Left Behind, Not Your Face) and two new echoes."
     ] },
     { ver: "171", name: "The Lamplighter's Round", date: "29 Nov 2026", items: [
       "<b>A thriller for the Inquirer of Rahdaria</b> (Adrian: \"I want to add more Detective missions\"). Twelve years ago Cinder Row burned and nine died, and five witnesses swore a lamplighter named Jubal Tenney to the gallows. Now somebody is killing the five, one town at a time, and leaving a lamp lit in each window, with a knotted wick, and writing to you about it.",
@@ -6114,6 +6123,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "lrhunters", name: "Six Posters", desc: "Beat or fool all six hunters.", test: () => false },
     { id: "lrfool", name: "Wrong Road", desc: "Lay a false trail that fools a hunter's own method.", test: () => false },
     { id: "lrclean", name: "A Clean Slate", desc: "Clear the price on your head at a city watch house.", test: () => false },
+    { id: "rmvfirst", name: "Ridden Back", desc: "Ride back to a town you'd left behind and end the plot running there.", test: () => false },
+    { id: "rmvfive", name: "Nothing Left Behind", desc: "End five plots in the towns of the realm.", test: () => false },
+    { id: "rmvmask", name: "Not Your Face", desc: "Catch Tavish Orme, the Understudy, wearing a companion's face.", test: () => false },
     { id: "lrmagpie", name: "Magpie Catcher", desc: "Run down a magpie and take the whole sack.", test: () => false },
     { id: "lrcache", name: "Chalk and Earth", desc: "Read a chalk mark right and open a thieves' cache.", test: () => false },
     { id: "lrcant", name: "Fluent in Chalk", desc: "Learn all twelve marks of the thieves' cant.", test: () => false },
@@ -6550,6 +6562,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
       ids: ["rvmeet", "rvwin5", "rvclean", "rvhelp", "rvrob", "rvstone", "rvend", "rvpartner", "rvduel", "ngfirst", "ngthird", "ngch", "ngremix", "ngend", "drfirst", "drstreak3", "drstreak7", "drscore", "drclean", "drmerriel", "drfriend"] },
     { id: "lamplighter", name: "The Lamplighter's Round", ver: "65", desc: "A thriller for the Inquirer: five who swore a lamplighter to the gallows, five lamps lit in their windows, and a sixth in Rahdaria.",
       ids: ["lldone", "llboth", "llcandle", "llobject", "llroute", "llgrid", "llcipher", "llwatch", "llweld", "llliars", "llroof"] },
+    { id: "realm", name: "The Realm Moves", ver: "66", desc: "Plots that run on the calendar in the towns you've left, scars where you didn't go back, and the Understudy who learns how you work.",
+      ids: ["rmvfirst", "rmvfive", "rmvmask"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -6968,6 +6982,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // New systems: add a TIPS entry and call tip("key") where the system first appears.
   const TIP_KEY = "labyrinth-of-roots-tips";
   const TIPS = {
+    realm: ["The realm moves", "Plots are running in towns you've already passed through, and every day you spend moves them on. Between chapters, or from the roads back, ride back to one and act against it a day at a time, with force, guile or word. You won't see numbers, only signs; asking around costs a day and tells you where they're weak. Whatever you leave finishes without you, and the town keeps the scar. And somebody is watching how you work."],
     rival: ["Your rival", "Merriel Haverick turns up early in every chapter with a contest: a race, a game of High Stone, a puzzle against her time, a blunted-blade bout, a trade, or trouble she can't get out of. Win, lose, help, rob or lie to her: she remembers it next time, and once you've met her six times it all comes due at the Needle's Reckoning on the roads back."],
     highstone: ["High Stone", "Three rounds, a stone from one to six each. If she pushes a second stack in, the round is worth two and you can call or fold; if she taps the table, you show. The dealer takes evens. Once a game you can read her (Insight) and once you can palm a better stone (Sleight of Hand), and if she catches you, you lose."],
     ng: ["The Second Descent", "New Game+: the whole story again from Part I. Your name, face, past and background go with you, and one heirloom more each time. Foes are tougher, some puzzles are remixed (the change is written on the puzzle), and the start of each chapter shows what you chose there last time."],
@@ -10176,6 +10191,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
           { key: "vcpros", label: "Listen for singing stones", tag: "prospect · attune · feed" + ((S.cl && S.cl.raw || []).length ? " · " + S.cl.raw.length + " raw" : ""), plain: true, show: vcOn() },
           { key: "vctal", label: "Your talents", tag: (cl() ? vcTalLeft() : 0) + " point" + ((cl() ? vcTalLeft() : 0) === 1 ? "" : "s") + " to spend · " + (cl() ? talBrList() : ""), plain: true, show: !!cl() && vcTalPts() > 0 },
           { key: "kith", label: "See to your kith", tag: kithList().length + " of " + kithCap() + " · " + (S.cl && S.cl.feed || 0) + " feed" + (kithList().some(k => kthHunger(k) > 0) ? " · hungry mouths" : "") + ((S.cl && S.cl.lit || []).length ? " · a pair at the kennel" : ""), plain: true, show: kithOn() && kithList().length > 0 },
+          { key: "realm", label: "See how the realm is moving", tag: rmvLive().length + " plot" + (rmvLive().length === 1 ? "" : "s") + " running in the towns · ride back to one, a day at a time", plain: true, show: rmvOn() && rmvLive().length > 0 },
           { key: "town", label: "Visit a town or sanctuary", tag: townsOpen().length + " places · inns, markets, smiths, healers", plain: true, show: townsOpen().length > 0 },
           { key: "stones", label: "Look for Deafstones", tag: stonesLeft().length + " tablet" + (stonesLeft().length === 1 ? "" : "s") + " still to find", plain: true, show: stonesLeft().length > 0 },
           { key: "cw", label: S.cw && S.cw.met ? "Follow the Cairnwright's milestones" : "Listen to the old woman with the list", tag: !(S.cw && S.cw.met) ? "a treasure hunt · seven milestones and a cache" : S.cw.n < 7 ? S.cw.n + " of 7 milestones read" : "the Toll-House cache", plain: true, show: cwOpen() },
@@ -10218,6 +10234,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
         else if (c === "mine") await mnHub();
         else if (c === "rc") { await rcHub(); SND.musPlace("roads"); }
         else if (c === "me") { await meHub(); SND.musPlace("roads"); }
+        else if (c === "realm") await rmvBoard(null);
         else if (c === "home") { if (hmOwn()) await hmHome(); else await hmFirst(); }
         else if (c === "board") await wbHub();
         else if (c === "spoor") { if (!(await kthSpoorHub())) took = 0; }
@@ -14407,6 +14424,315 @@ body.in-fight.in-lab #bfx { background: none !important; }
         get intro() { return S.pz && S.pz.ending === "rise" ? "Your ship. Hawl has your hammock slung, and Gannet has saved you a fish, and Ninian has the ledger out. Nobody takes a tithe aboard her any more." : "At the edge of the still water round Stillwater, nothing makes a sound, and nothing comes for you. You sleep in a boat on the glassy sea and wake up rested."; } }
     ]
   };
+  // ---------- the realm moves: plots that run on the calendar without you ----------
+  // Adrian's revamp (29 Nov 2026, direction C): the world stops waiting. From Lastwell on, plots are
+  // running in towns you have already passed through, each on its own pace on the calendar. Every day
+  // you spend (chapters, roads, rests) moves them on. At each break between chapters, and from the
+  // roads back, you can ride back to one and act against it, a day at a time; whatever you leave
+  // finishes without you and scars the town for good (rmvTownIn, rmvMul, rmvShut, townsOpen).
+  // You never see a number: each plot shows a sign in the world, and asking around costs a day.
+  // Who, where, how fast and where each plot is weak are dealt per plot, so no two runs match.
+  // Tavish Orme, the Understudy, watches how you work: lean on one approach and every plot is ready
+  // for it. Later he takes the place of the companion you trust most, and lies to you over breakfast.
+  // State: S.rmv = { fronts: [front], uses: {force, guile, word}, read, readDay, sw: swap, breaks,
+  // dealt, said: [front ids whose news was told], won, lost }.
+  // front = { id, p: power, reg, ti: index in TOWNS[reg], st: stage 0-4, due: day of next stage,
+  // pace, weak, known, end: null | "won" | "lost", endDay }.
+  const RMV_FROM = 5; // the break before The Glass Assize: Lastwell and the fen are behind you
+  const RMV_APPR = { force: ["Force", "break it by strength"], guile: ["Guile", "get round it unseen"], word: ["Word", "talk someone round"] };
+  const RMV_POWERS = {
+    gang: { name: "Mother Scathe's Lockjaws", short: "the Lockjaws", from: 0, plot: "taking over the gate of {t}, one toll at a time",
+      signs: ["A few hard faces drinking slowly at the inn.", "Someone has started charging a bridge penny at the gate of {t}.", "The watch at {t} has been paid to stay home at night.", "There's a chain across the gate of {t}, and a woman with a ledger beside it."],
+      lost: "The Lockjaws hold {t} now. Mother Scathe sits by the gate with her ledger, and every traveller pays to get in.",
+      scar: "A chain across the gate and Mother Scathe's ledger: a toll to get in, and dearer stalls.",
+      won: "You break the Lockjaws' hold on {t}. The chain comes down off the gate, and Mother Scathe walks out of town with her ledger under her arm.",
+      clue: { force: "There are fewer Lockjaws at {t} than they let on. Half the faces at the gate are hired by the day.", guile: "Mother Scathe's ledger is the whole hold on {t}: who's paid, who owes, whose door to kick. It sleeps under her pillow.", word: "The Lockjaws are mostly the sons of {t}. Their mothers would listen to someone who talked sense." } },
+    factor: { name: "Factor Mabon Croll", short: "the Factor", from: 0, plot: "buying up every sack of grain in {t} before the winter",
+      signs: ["Bread in {t} is the price it always is.", "A factor's clerk has been buying grain in {t}, paying over the odds.", "The miller at {t} has a new coat, and an empty mill.", "There's a queue at the bakers of {t} before dawn, and a sign: NO FLOUR."],
+      lost: "Factor Croll owns every sack of grain in {t}. Bread costs half as much again, and his warehouses have guards.",
+      scar: "Croll's grain: everything in the town costs half as much again.",
+      won: "Croll's grain goes back to the millers of {t} at a fair price, and the Factor leaves town in a hired cart.",
+      clue: { force: "Croll's warehouse doors at {t} are old, and his guards are older.", guile: "Croll keeps his buying-book in the warehouse office at {t}. No book, no contracts.", word: "The farmers round {t} sold to Croll because nobody else asked. Ask them." } },
+    clerks: { name: "the Grey Clerks", short: "the Grey Clerks", from: 0, plot: "seizing the deeds of {t} for a debt nobody remembers owing",
+      signs: ["The town clerk at {t} is bored, as usual.", "Men in grey have been reading the deed-rolls in the hall at {t}.", "Notices are nailed to doors all over {t}: ASSESSED.", "The inn at {t} has a grey seal across its door."],
+      lost: "The Grey Clerks hold the deeds of {t}. The inn is sealed, and nobody can say who the town belongs to now.",
+      scar: "Sealed by the Grey Clerks: the inn is shut.",
+      won: "You show the Grey Clerks' debt for the forgery it is, and the seals come off the doors of {t}.",
+      clue: { force: "The Grey Clerks carry the seized deeds of {t} in a strongbox, with two guards who aren't paid enough.", guile: "The whole debt of {t} is one roll in the Grey Clerks' wagon. Steal it, and there's no debt.", word: "The Grey Clerks' debt is dated the year the old hall at {t} burned. Somebody there will remember." } },
+    rival: { name: "Merriel Haverick", short: "Merriel", from: 0, rival: true, plot: "digging for the founder's lost seal under {t}",
+      signs: ["No sign of her yet.", "Someone in {t} asked after you by name, and described your boots.", "Her needle-mark is cut into the inn door at {t}.", "Merriel has hired diggers at {t}."],
+      lost: "Merriel found the founder's seal under {t}. She writes to tell you, with a little drawing of your face, disappointed.",
+      scar: "Merriel has the seal, and she's a step sharper for it.",
+      won: "You find the founder's seal under {t} first and give it back to the town. Merriel pays her bet, and says she'll remember this.",
+      clue: { force: "Merriel's diggers at {t} are hired muscle who don't like her. Scare them and they'll walk.", guile: "Merriel is digging in the wrong cellar at {t}. Let her keep at it while you find the right one.", word: "The owner of the cellar at {t} hasn't sold to her yet. He'd sell to you." } },
+    hinge: { name: "the Hinge's bell-wrights", short: "the bell-wrights", from: 13, plot: "hanging a Hinge bell to lean a Cascade over {t}",
+      signs: ["Quiet. Rope is cheap at the chandler's in {t}.", "Every coil of new rope in {t} has been bought by one buyer.", "Someone has built a bell-frame in the old tower at {t}.", "Silver threads are leaning in the sky above {t}."],
+      lost: "The bell rang at {t}. The Cascade leaned and the water came down. The road to {t} is gone.",
+      scar: "Drowned. The road is gone for good.",
+      won: "You bring the bell down at {t}. Idony Rusk's people scatter, and the threads in the sky stand straight again.",
+      clue: { force: "The bell-frame at {t} is only pinned at one corner. A maul would bring it down.", guile: "The bell-wrights at {t} sleep in shifts, and the night shift drinks.", word: "Half the bell-wrights at {t} are Ostle men paid in promises. They'd listen to a better one." } },
+    quire: { name: "the Quire", short: "the Quire", from: 14, plot: "rubbing {t} off the map",
+      signs: ["The milestones outside {t} still read true.", "People in {t} keep forgetting the names of their streets.", "The milestone outside {t} reads blank.", "A draughtsman sits on the hill above {t}, drawing it out with a dry pen."],
+      lost: "{t} has been rubbed off the map. You remember going there, but nobody there remembers you.",
+      scar: "Unmapped: nobody remembers you, the market has forgotten its stalls, and it all costs more.",
+      won: "You take the draughtsman's pen above {t}. The street names come back one by one, and the Quire has one less hand.",
+      clue: { force: "The draughtsman above {t} works alone and has never held a weapon.", guile: "His pen is the whole trick. Without it he's just a man on a hill above {t}.", word: "The draughtsman thinks he's saving {t} from something. Ask him what." } }
+  };
+  const RMV_READ = {
+    force: "Word has gone round that you come in through the front door. Every plot in the realm has doubled its guards.",
+    guile: "Somebody has described your night work to them. Locks are changed and the dogs are loose, in every town with a plot in it.",
+    word: "They've been warned that you talk people round. Their people have stopped answering strangers."
+  };
+  const RMV_TELLS = {
+    tyra: ["Tyra calls you by your full name, which she never does.", "Tyra hasn't touched her lockpicks all day."],
+    ishbel: ["Ishbel eats with her right hand. She's left-handed.", "Ishbel can't remember the way to the Hollow Hands' den."],
+    isak: ["Isak isn't favouring his bad knee.", "Isak laughs at a joke he would normally hate."],
+    merc: ["{n} doesn't ask about pay, for once.", "{n} sharpens a blade that's already sharp, for an hour."]
+  };
+  const rmv = () => { const R = S.rmv = S.rmv || {}; for (const [k, v] of [["fronts", []], ["uses", { force: 0, guile: 0, word: 0 }], ["read", null], ["readDay", 0], ["sw", null], ["breaks", 0], ["dealt", 0], ["said", []], ["won", 0], ["lost", 0], ["unmasked", 0], ["past", []], ["swNext", 3]]) if (R[k] === undefined) R[k] = v; return R; };
+  const rmvOn = () => !DEMO_END && !!S.axe && !S.stripped && chapterAt(storyPart()) >= RMV_FROM;
+  const rmvPick = (a) => a[d(a.length) - 1];
+  const rmvTown = (F) => (TOWNS[F.reg] || [])[F.ti];
+  const rmvTName = (F) => { const T = rmvTown(F); return T ? T.name : REGIONS[F.reg]; };
+  const rmvFill = (s, F) => s.replace(/\{t\}/g, rmvTName(F));
+  const rmvLive = () => rmv().fronts.filter(F => !F.end);
+  const rmvFrontAt = (T) => rmv().fronts.find(F => F.reg === T.reg && rmvTown(F) && rmvTown(F).name === T.name && F.end) || null;
+  const rmvDrowned = (t) => rmv().fronts.some(F => F.end === "lost" && F.p === "hinge" && F.reg === t.reg && rmvTown(F) && rmvTown(F).name === t.name);
+  // Days' ride from where the story is to a region you've passed: about one day for every two chapters back.
+  const rmvDays = (reg) => Math.max(1, Math.min(6, 1 + Math.ceil(Math.abs(chapterAt(storyPart()) - (TIER[reg] ?? 0)) / 2)));
+  // Bring every plot up to today. A plot whose last stage comes due finishes without you.
+  function rmvTick() {
+    const today = calDay();
+    rmv().fronts.forEach(F => {
+      while (!F.end && today >= F.due) {
+        F.st++; F.due += F.pace;
+        if (F.st >= 4) { F.end = "lost"; F.endDay = F.due - F.pace; rmv().lost++; if (F.p === "rival" && rvMet()) rv().edge++; }
+      }
+    });
+  }
+  // Deal a new plot in a town you've already passed through, where nothing has happened yet.
+  function rmvDeal() {
+    const R = rmv(), k = chapterAt(storyPart());
+    const sites = [];
+    Object.keys(TOWNS).forEach(reg => {
+      if (TIER[reg] === undefined || TIER[reg] >= k) return;
+      (TOWNS[reg] || []).forEach((T, ti) => { if (T.kind === "town" && !R.fronts.some(F => F.reg === reg && F.ti === ti)) sites.push([reg, ti]); });
+    });
+    const used = rmvLive().map(F => F.p);
+    const powers = Object.keys(RMV_POWERS).filter(p => RMV_POWERS[p].from <= k && !used.includes(p) && (!RMV_POWERS[p].rival || rvMet()));
+    if (!sites.length || !powers.length) return null;
+    // The bell-wrights and the Quire never take the big cities with the banks in them: too much would go with them.
+    const p = rmvPick(powers), ok = sites.filter(([reg]) => !["hinge", "quire"].includes(p) || !["rahdaria", "glass", "corrach"].includes(reg));
+    if (!ok.length) return null;
+    const [reg, ti] = rmvPick(ok), pace = 2 + d(3), st = d(2);
+    const F = { id: "f" + (++R.dealt), p, reg, ti, st, pace, due: calDay() + pace + d(2), weak: rmvPick(Object.keys(RMV_APPR)), known: false, end: null, endDay: null };
+    R.fronts.push(F);
+    return F;
+  }
+  // The companion Tavish Orme could pass for: people, not dogs.
+  const rmvHumans = () => coAll().filter(id => id !== "burr" && (["tyra", "ishbel", "isak"].includes(id) || isMerc(id)));
+  const rmvSwapped = () => { const W = rmv().sw; return W ? W.id : null; };
+  const rmvTell = (id) => rmvPick(RMV_TELLS[id] || RMV_TELLS.merc).replace(/\{n\}/g, coName(id));
+  async function rmvNews() {
+    const R = rmv();
+    for (const F of R.fronts.filter(F => F.end === "lost" && !R.said.includes(F.id))) {
+      R.said.push(F.id);
+      await mech("<b>News from " + rmvTName(F) + ".</b> " + rmvFill(RMV_POWERS[F.p].lost, F) + " <i>" + RMV_POWERS[F.p].scar + "</i>", "hurt");
+    }
+  }
+  // Each break: the Understudy's moves, a new plot if fewer than two are running, and the breakfast word.
+  async function rmvTurn() {
+    const R = rmv();
+    R.breaks++;
+    const W = R.sw;
+    if (!W && R.breaks >= R.swNext) {
+      const hs = rmvHumans().sort((a, b) => bondOf(b) - bondOf(a));
+      if (hs.length) { R.sw = { id: hs[0], day: calDay(), at: R.breaks, leaks: 0 }; await say(coName(hs[0]) + " comes back late from the market, and says nothing about where " + pr(hs[0]) + " has been."); }
+    } else if (W && R.breaks >= W.at + 3) {
+      // Never caught: the real one turns up, and Tavish takes what he learned to a new plot.
+      R.past.push({ id: W.id, out: "fled" }); R.sw = null; R.swNext = R.breaks + 3;
+      await say("A boy brings a letter, in " + coName(W.id) + "'s hand, from a cellar in " + rmvPick(["Rahdaria", "Sulmara", "Ashgate"]) + ". When you look up from it, the " + coName(W.id) + " who was sitting beside you has gone, and so has your spare coat.");
+      await mech("<b>Tavish Orme, the Understudy,</b> had been wearing " + coName(W.id) + "'s face for " + (calDay() - W.day) + " days. The real one is safe. He took what he heard to the plots" + (W.leaks ? ", and warned them " + W.leaks + " time" + (W.leaks > 1 ? "s" : "") : "") + ".", "hurt");
+      rmvDeal();
+    }
+    const want = R.breaks === 1 ? 2 : rmvLive().length < 2 ? 1 : 0;
+    for (let i = 0; i < want; i++) rmvDeal();
+  }
+  function rmvWhisper() {
+    const live = rmvLive(), hs = rmvHumans();
+    if (!live.length || !hs.length) return "";
+    const who = rmvPick(hs), F = rmvPick(live), fake = who === rmvSwapped();
+    const a = fake ? rmvPick(Object.keys(RMV_APPR).filter(x => x !== F.weak)) : F.weak;
+    let s = coName(who) + ", over breakfast: “If I were you, I'd go at " + rmvTName(F) + " with " + RMV_APPR[a][0].toLowerCase() + ".”";
+    if (fake && d(3) > 1) s += " " + rmvTell(who);
+    if (rmvSwapped() && coAll().includes("burr") && d(2) === 1) s += " Burr won't go near " + coName(rmvSwapped()) + ", and growls when " + pr(rmvSwapped()) + " sits down.";
+    return s;
+  }
+  const pr = (id) => id === "tyra" || id === "ishbel" || (MERCS[id] && MERCS[id].him === "her") ? "she" : "he";
+  // The board: from a break between chapters (k = the chapter ahead) or from the roads back (k = null).
+  async function rmvBreak(k) {
+    if (!rmvOn() || k < RMV_FROM) return;
+    rmvTick();
+    await rmvTurn();
+    await rmvBoard(k);
+  }
+  async function rmvBoard(k) {
+    const R = rmv();
+    rmvTick();
+    scrollNext = true;
+    add(el("div", "part-head sub", '<span class="num">' + (k == null ? "The roads back" : "Between chapters") + " · " + calDate() + "</span><h2>The Realm Moves</h2>"));
+    tip("realm");
+    await rmvNews();
+    if (!rmvLive().length) { await say("For once, nothing in the realm is coming apart that you know of."); return false; }
+    const lines = rmvLive().map(F => "<b>" + rmvTName(F) + "</b> (" + REGIONS[F.reg] + "): “" + rmvFill(RMV_POWERS[F.p].signs[Math.min(3, F.st)], F) + "”" + (F.known ? " " + RMV_POWERS[F.p].name + " are " + rmvFill(RMV_POWERS[F.p].plot, F) + "." : ""));
+    await say("What's going round the inns: " + lines.join(" "));
+    const w = rmvWhisper(); if (w) await say(w, "dry");
+    let tested = false, went = false;
+    for (;;) {
+      rmvTick();
+      const live = rmvLive();
+      const c = await choose(live.map(F => ({ key: "go:" + F.id, label: "Ride back to " + rmvTName(F), tag: rmvDays(F.reg) + " day" + (rmvDays(F.reg) > 1 ? "s" : "") + " there · " + (F.known ? RMV_POWERS[F.p].short : "something's wrong there") + " · every plot moves while you ride" }))
+        .concat(rmvHumans().map(id => ({ key: "test:" + id, label: "Test " + coName(id), tag: "a day · ask what only the real " + coName(id) + " would know", plain: true, show: !tested && live.length > 0 })))
+        .concat([{ key: "on", label: k == null ? "Leave them to it" : "Ride on to " + CHAPTERS[k].name, tag: k == null ? "back to the roads" : "whatever you leave carries on without you", plain: true }]));
+      if (c === "on") break;
+      if (c.startsWith("test:")) { tested = true; await rmvTest(c.slice(5)); await rmvNews(); continue; }
+      const F = R.fronts.find(x => x.id === c.slice(3));
+      const n = rmvDays(F.reg);
+      went = true;
+      calDawn(n); rmvTick();
+      await mech(n + " day" + (n > 1 ? "s" : "") + " back down the road to " + rmvTName(F) + ". It's " + calDate() + ".");
+      await rmvNews();
+      if (!F.end) await rmvAt(F);
+      if (k != null) { calDawn(n); rmvTick(); await mech(n + " day" + (n > 1 ? "s" : "") + " back to the road ahead. It's " + calDate() + "."); await rmvNews(); }
+      if (!rmvLive().length) break;
+    }
+    save();
+    return went || tested ? true : false;
+  }
+  async function rmvAt(F) {
+    const P = RMV_POWERS[F.p];
+    await say(rmvFill(P.signs[Math.min(3, F.st)], F) + (F.known ? " " + rmvFill(P.clue[F.weak], F) : ""));
+    for (;;) {
+      if (F.end) return;
+      const help = (a) => company().filter(id => rmvHelps(id) === a).map(coName);
+      const c = await choose(Object.keys(RMV_APPR).map(a => ({ key: a, label: RMV_APPR[a][0] + ": " + RMV_APPR[a][1], tag: "a day" + (help(a).length ? " · " + help(a).join(" and ") + " can help" : "") }))
+        .concat([{ key: "ask", label: "Ask around", tag: "a day · no risk · how long they need, and where they're weak", plain: true, show: !F.known },
+          { key: "leave", label: "Leave " + rmvTName(F), plain: true }]));
+      if (c === "leave") return;
+      if (c === "ask") {
+        F.known = true; calDawn(1); rmvTick();
+        const left = Math.max(1, F.due - calDay() + (3 - F.st) * F.pace);
+        await say("You spend the day in the inns and the market. " + P.name + " are " + rmvFill(P.plot, F) + ", and people reckon they'll be done in about " + left + " day" + (left > 1 ? "s" : "") + ". " + rmvFill(P.clue[F.weak], F));
+        await rmvNews(); continue;
+      }
+      await rmvAct(F, c);
+    }
+  }
+  // Which approach a companion is good for.
+  const rmvHelps = (id) => id === "tyra" || id === "ishbel" ? "guile" : id === "isak" || id === "burr" || isMerc(id) ? "force" : "word";
+  async function rmvAct(F, a) {
+    const R = rmv(), P = RMV_POWERS[F.p];
+    let dc = 11 + 2 * F.st + Math.floor(lv() / 8) + (a === F.weak ? -5 : 1);
+    const ready = R.read === a;
+    if (ready) dc += 4;
+    const helpers = company().filter(id => rmvHelps(id) === a);
+    const mod = (a === "force" ? 2 + Math.floor(lv() / 6) : lrMod()) + (helpers.length ? 2 : 0);
+    if (ready) await say("They were ready for " + RMV_APPR[a][0].toLowerCase() + ". Somebody told them how you work.");
+    const r = await check({ label: RMV_APPR[a][0] + " check (" + P.short + " at " + rmvTName(F) + ")", mod, dc, cta: "Try it" });
+    R.uses[a]++;
+    calDawn(1);
+    if (r.ok) {
+      const was = F.st;
+      F.st = Math.max(0, F.st - (r.total >= dc + 5 ? 2 : 1));
+      F.due = Math.max(F.due, calDay() + F.pace);
+      if (was === 0) {
+        F.end = "won"; F.endDay = calDay(); R.won++;
+        await say(rmvFill(P.won, F));
+        const g = 15 + 3 * lv(); S.coins += g; xpGain(30 + 2 * lv()); renderSheet();
+        await mech("The town remembers who ended it: " + g + " gold, and a sixth off everything in " + rmvTName(F) + " from now on.", "loot");
+        grant("rmvfirst"); if (R.won >= 5) grant("rmvfive");
+        if (F.p === "rival" && rvMet()) rv().helped++;
+      } else {
+        await say("You set " + P.short + " back at " + rmvTName(F) + ". " + rmvFill(P.signs[Math.min(3, F.st)], F));
+        if (!F.known && d(2) === 1) { F.known = true; await say("Something you saw while you were at it: " + rmvFill(P.clue[F.weak], F)); }
+      }
+    } else {
+      const hurt = Math.min(S.hp - 1, d(6) + F.st + Math.floor(lv() / 6));
+      S.hp -= Math.max(0, hurt); F.due = Math.max(calDay() + 1, F.due - 1); renderSheet();
+      await say("It goes wrong. " + P.short.charAt(0).toUpperCase() + P.short.slice(1) + " know you're in " + rmvTName(F) + " now, and they're hurrying.");
+      if (hurt > 0) await mech("−" + hurt + " HP.", "hurt");
+    }
+    if (rmvSwapped() && d(5) <= 2) { F.due = Math.max(calDay() + 1, F.due - 2); R.sw.leaks++; }
+    rmvTick();
+    await rmvRead();
+    await rmvNews();
+    achCheck();
+  }
+  // Tavish Orme reads how you work: three times more of one approach than the next, and he's told them.
+  async function rmvRead() {
+    const R = rmv(), u = R.uses, o = Object.keys(u).sort((x, y) => u[y] - u[x]);
+    if (u[o[0]] >= 3 && u[o[0]] >= u[o[1]] + 2 && R.read !== o[0]) {
+      const first = !R.read;
+      R.read = o[0]; R.readDay = calDay();
+      await mech(RMV_READ[o[0]] + (first ? " A stranger in a borrowed coat has been seen at every inn you've stayed at." : ""), "hurt");
+    }
+  }
+  async function rmvTest(id) {
+    const R = rmv();
+    calDawn(1); rmvTick();
+    if (id === rmvSwapped()) {
+      R.past.push({ id, out: "unmasked" }); R.unmasked++;
+      R.read = null; R.uses = { force: 0, guile: 0, word: 0 };
+      await say("You ask " + coName(id) + " about something only the two of you were there for. The answer is nearly right. The face slips, the way a coat slips off a peg, and the man under it is already through the door.");
+      await mech("<b>Tavish Orme, the Understudy.</b> He'd been wearing " + coName(id) + "'s face since " + calDate(R.sw.day) + ". You find the real " + coName(id) + " tied up in a cellar two streets away, furious. Everything he'd learned about how you work goes out of the door with him.", "loot");
+      grant("rmvmask");
+      R.sw = null; R.swNext = R.breaks + 3; // he'll need time to find another face
+    } else {
+      await say("You ask " + coName(id) + " about something only the two of you were there for. " + coName(id) + " answers it, exactly, and looks at you for a long moment afterwards. It really is " + coName(id) + ", and " + pr(id) + "'s hurt you asked.");
+    }
+  }
+  // In the towns: what a finished plot left behind.
+  async function rmvTownIn(T) {
+    const F = rmvFrontAt(T);
+    if (F && F.end === "lost") {
+      const P = RMV_POWERS[F.p];
+      if (F.p === "hinge") { await say("The road to " + T.name + " runs down into still water and doesn't come up. The bell is still in the tower, under the surface."); return false; }
+      if (F.p === "gang") {
+        const toll = calToll(6 + Math.floor(lv() / 2));
+        await say("A chain across the gate, and Mother Scathe beside it with her ledger. She writes your name down before you've said it.");
+        if (S.coins >= toll) { S.coins -= toll; renderSheet(); await mech("The Lockjaws' toll: −" + toll + " gold.", "hurt"); }
+        else await say("“You're not worth the ink,” she says, and lets you through.");
+      } else if (F.p === "factor") await say("The bread in " + T.name + " is grey and dear. Croll's warehouses still have guards on them.");
+      else if (F.p === "clerks") await say("A grey seal across the inn door, and a notice: ASSESSED. Nobody knows who to pay rent to, so nobody does.");
+      else if (F.p === "rival") await say("They still talk in " + T.name + " about the day Merriel Haverick dug up the founder's seal.");
+      else if (F.p === "quire") await say("Nobody in " + T.name + " remembers you. A woman asks if you're lost, kindly, and gives you directions to the street you're standing in.");
+      if (!S.echo || !(S.echo.seen || []).includes("rmvLost")) await echoMark("rmvLost");
+    } else if (F && F.end === "won") {
+      await say(rmvPick(["Somebody in " + T.name + " recognises you and buys you a drink before you've asked for one.", "A child points at you in the street and tells her mother who you are. Her mother already knew.", "The innkeeper waves your money away twice before she takes it, and then takes less."]));
+      if (!S.echo || !(S.echo.seen || []).includes("rmvWon")) await echoMark("rmvWon");
+    }
+    return true;
+  }
+  const rmvMul = (T) => { const F = rmvFrontAt(T); if (!F) return 1; if (F.end === "won") return 5 / 6; return { gang: 1.2, factor: 1.5, quire: 1.25 }[F.p] || 1; };
+  const rmvShut = (T, k) => { const F = rmvFrontAt(T); return !!F && F.end === "lost" && ((F.p === "clerks" && k === "inn") || (F.p === "quire" && k === "market")); };
+  function rmvSection(rs) {
+    const R = rs && rs.rmv;
+    if (!R || !R.fronts || !R.fronts.length) return "";
+    const nm = (F) => { const T = (TOWNS[F.reg] || [])[F.ti]; return T ? T.name : REGIONS[F.reg]; };
+    const fill = (s, F) => s.replace(/\{t\}/g, nm(F));
+    const rows = R.fronts.slice().reverse().map(F => {
+      const P = RMV_POWERS[F.p];
+      const what = F.end === "won" ? "You ended it. " + fill(P.won, F) : F.end === "lost" ? fill(P.lost, F) + " <i>" + P.scar + "</i>" : "Still running: “" + fill(P.signs[Math.min(3, F.st)], F) + "”" + (F.known ? " " + P.name + " are " + fill(P.plot, F) + "." : "");
+      return "<tr><td>" + nm(F) + "</td><td>" + (F.end === "won" ? "Ended" : F.end === "lost" ? "Lost" : "Running") + "</td><td>" + what + "</td></tr>";
+    }).join("");
+    const W = (R.past || []).filter(x => x.out === "fled").slice(-1)[0];
+    const him = R.unmasked ? "You've unmasked Tavish Orme, the Understudy, " + R.unmasked + " time" + (R.unmasked > 1 ? "s" : "") + "." : W ? "Tavish Orme, the Understudy, wore " + coName(W.id) + "'s face and got away with it." : "Someone in a borrowed coat has been seen at the inns you stay at.";
+    return "<section><h3>The realm moves · Slot " + SLOT + "</h3>" +
+      '<p class="j-sub">Plots run in the towns you\'ve passed, on the calendar, whether you\'re there or not. Ride back between chapters or from the roads back to stop one; whatever you leave finishes without you, and the town keeps the scar.</p>' +
+      tiles([[R.won, "plots ended"], [R.lost, "plots lost"], [R.fronts.filter(F => !F.end).length, "running now"], [R.read ? RMV_APPR[R.read][0] : "nothing yet", "what he's read in you"]]) +
+      "<table><thead><tr><th>Town</th><th>State</th><th>What happened</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      '<p class="j-note" style="margin-top:8px">' + him + "</p></section>";
+  }
   // ---------- the world remembers ----------
   // Adrian's rule: no choice folds back into the same story. Every echo below is a choice from an
   // earlier chapter coming back later, changed: people who return, places that stay how you left
@@ -14416,6 +14742,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // A new chapter reads at least two choices from earlier chapters, and adds an entry here for each
   // choice of its own.
   const ECHOES = {
+    // The Realm Moves
+    rmvWon: { ch: "The Realm Moves", why: "You rode back and ended a plot in a town you'd already left behind.", where: "that town", on: () => !!(S.rmv && S.rmv.won) },
+    rmvLost: { ch: "The Realm Moves", why: "You let a plot run its course while you were somewhere else.", where: "that town, for good", on: () => !!(S.rmv && S.rmv.lost) },
     // Walls Worth Taking
     rcRescue: { ch: "Walls Worth Taking", why: "You went over a compound's wall and brought a hostage home.", where: "the town they came from", on: () => !!(S.rc && S.rc.marks.rescued.length) },
     rcFreed: { ch: "Walls Worth Taking", why: "You opened a crimp's pens and walked the pressed out through the gate.", where: "your holding, or the sellswords' hall", on: () => !!(S.rc && S.rc.marks.freed) },
@@ -15115,12 +15444,13 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await meTownLine(T);
     await f50Town(T);
     await hzTownIntro(T);
+    if (!(await rmvTownIn(T))) { light(back); return; }
     if (T.kind === "town" || !(TOWNS[T.reg] || []).some(t => t.kind === "town")) await dryLine("town", { key: T.reg, chance: 45 });
     await burrLine(30);
     if (!(await lrTownIn(T))) { light(back); return; }
-    const has = (k) => T.has.includes(k) && !hzShut(T, k);
+    const has = (k) => T.has.includes(k) && !hzShut(T, k) && !rmvShut(T, k);
     let rested = false, drank = false, roofed = false;
-    const tm = townMul(T) * rcMul(T) * meMul(T) * rfMul(T), free = ctRank() >= 3, P = (n) => Math.max(1, Math.round(cp(n) * tm)), cOff = ctOff() ? " (Contender)" : "";
+    const tm = townMul(T) * rcMul(T) * meMul(T) * rfMul(T) * rmvMul(T), free = ctRank() >= 3, P = (n) => Math.max(1, Math.round(cp(n) * tm)), cOff = ctOff() ? " (Contender)" : "";
     // The calendar: market day and the festivals change the stalls, the inn and the bar.
     const town = T.kind !== "sanctuary", fair = town ? calFair() : null;
     const MP = (n) => Math.max(1, Math.round(mp(n) * tm)), mOff = (calShopOff() ? (calFairOn("barns") ? " (half price at the fair)" : " (market day)") : "") || cOff;
@@ -60904,7 +61234,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const last = DEMO_END || PARTS.length;
     for (let i = fromPart; i < last; i++) {
       S.part = i; digRefill(i);
-      if (i > fromPart) { if (!rmIn()) { await spoilsTurnIn(); await workbench(); } const k = CHAPTERS.findIndex(c => c.from === i); if (k > 0) await calJourney(k); else calPass(1); }
+      if (i > fromPart) { if (!rmIn()) { await spoilsTurnIn(); await workbench(); } const k = CHAPTERS.findIndex(c => c.from === i); if (k > 0) { await rmvBreak(k); await calJourney(k); } else calPass(1); }
       await coBefore(i);
       armBefore();
       await clBefore(i);
