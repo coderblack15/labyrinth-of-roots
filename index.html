@@ -4568,6 +4568,11 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "174", name: "Read and Answered", date: "30 Nov 2026", items: [
+      "<b>Bosses read you.</b> The second part of the revamp. A boss now watches what you do instead of only counting rounds. Swing four times running, or evade, brace or patch yourself up three times running, and it reads you, and tells you so (⚠ on the move it's waiting for). Do that move again and it gets a free blow in first. Do anything else and it has wasted its read, and you get a free blow. Every read comes a move quicker than the last (never quicker than three swings or two of anything else), and once your habits are well known (most of your boss turns the same move), the next boss starts out a move ahead.",
+      "<b>Puzzles no longer hand you a free roll when they beat you.</b> Give up on one or get it wrong, and the roll that gets you round it asks a price first: <b>take your time</b> (a day passes, the plots in the realm move on, and you roll with advantage) or <b>rush it</b> (no time lost, but you roll at disadvantage).",
+      "Two new feats in a new pursuit, <b>Read and Answered</b>: Wrong-Footed (leave a reading boss wide open five times) and No Time to Think (rush five puzzles)."
+    ] },
     { ver: "173", name: "Through the Roots", date: "30 Nov 2026", items: [
       "<b>A loading screen for the 3D board</b> (Adrian's ask), in place of the plain one. The title painting, the hooded figure at the mouth of the roots, drifts slowly while a gold bar fills, with how much is loaded, a line about what's being set out (the foe's own name, when a story fight comes over), and a new fight tip every few seconds. It stays up until the board is actually drawn, so you never see an empty screen in between."
     ] },
@@ -6125,6 +6130,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "lrclean", name: "A Clean Slate", desc: "Clear the price on your head at a city watch house.", test: () => false },
     { id: "rmvfirst", name: "Ridden Back", desc: "Ride back to a town you'd left behind and end the plot running there.", test: () => false },
     { id: "rmvfive", name: "Nothing Left Behind", desc: "End five plots in the towns of the realm.", test: () => false },
+    { id: "rdbreak", name: "Wrong-Footed", desc: "Five times, change it up just when a boss has read you, and leave it wide open.", test: () => false },
+    { id: "pzrush", name: "No Time to Think", desc: "Rush five puzzles you couldn't crack, rolling at disadvantage rather than lose the day.", test: () => false },
     { id: "rmvmask", name: "Not Your Face", desc: "Catch Tavish Orme, the Understudy, wearing a companion's face.", test: () => false },
     { id: "lrmagpie", name: "Magpie Catcher", desc: "Run down a magpie and take the whole sack.", test: () => false },
     { id: "lrcache", name: "Chalk and Earth", desc: "Read a chalk mark right and open a thieves' cache.", test: () => false },
@@ -6564,6 +6571,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
       ids: ["lldone", "llboth", "llcandle", "llobject", "llroute", "llgrid", "llcipher", "llwatch", "llweld", "llliars", "llroof"] },
     { id: "realm", name: "The Realm Moves", ver: "66", desc: "Plots that run on the calendar in the towns you've left, scars where you didn't go back, and the Understudy who learns how you work.",
       ids: ["rmvfirst", "rmvfive", "rmvmask"] },
+    { id: "answered", name: "Read and Answered", ver: "67", desc: "Bosses that learn how you fight, and puzzles that cost you something when they beat you.",
+      ids: ["rdbreak", "pzrush"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -6982,6 +6991,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // New systems: add a TIPS entry and call tip("key") where the system first appears.
   const TIP_KEY = "labyrinth-of-roots-tips";
   const TIPS = {
+    pzcost: ["When a puzzle beats you", "Give up on a puzzle, or get it wrong, and the way round it costs you. Take your time and a day passes (the plots in the realm move on), but you roll with advantage. Rush it and you lose nothing but the odds: you roll at disadvantage."],
+    bossread: ["The boss is reading you", "A boss watches what you do. Swing four times running, or evade, brace or patch yourself up three times running, and it reads you, and says so. Do it again and it gets a free blow in first. Do anything else and it has wasted its read: you get a free blow. Each read comes quicker than the last, and a boss that has heard how you always fight starts a step ahead."],
     realm: ["The realm moves", "Plots are running in towns you've already passed through, and every day you spend moves them on. Between chapters, or from the roads back, ride back to one and act against it a day at a time, with force, guile or word. You won't see numbers, only signs; asking around costs a day and tells you where they're weak. Whatever you leave finishes without you, and the town keeps the scar. And somebody is watching how you work."],
     rival: ["Your rival", "Merriel Haverick turns up early in every chapter with a contest: a race, a game of High Stone, a puzzle against her time, a blunted-blade bout, a trade, or trouble she can't get out of. Win, lose, help, rob or lie to her: she remembers it next time, and once you've met her six times it all comes due at the Needle's Reckoning on the roads back."],
     highstone: ["High Stone", "Three rounds, a stone from one to six each. If she pushes a second stack in, the round is worth two and you can call or fold; if she taps the table, you show. The dealer takes evens. Once a game you can read her (Insight) and once you can palm a better stone (Sleight of Hand), and if she catches you, you lose."],
@@ -7174,6 +7185,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // a guard like \`show: R.hv.x && S.coins >= 12\` comes out undefined, not false, when R.hv.x was never set.
   const shown = o => !("show" in o) || !!o.show;
   function chooseRaw(opts) {
+    PZ.arm = null;
     const main = FOE.menu; FOE.menu = false;
     return new Promise(resolve => {
       const box = el("div", "choices");
@@ -7273,7 +7285,11 @@ body.in-fight.in-lab #bfx { background: none !important; }
   const fmt = (m) => (m >= 0 ? "+" + m : "−" + Math.abs(m));
 
   // A player check against a DC or AC. Returns { ok, kept, total }.
-  function check({ label, mod, dc, target = "DC", adv = false, dis = false, cta = "Roll d20" }) {
+  function check(o) {
+    if (PZ.arm && !o.pzDone && !(FOE.on && o.target === "AC")) return pzCost(o);
+    return checkRaw(o);
+  }
+  function checkRaw({ label, mod, dc, target = "DC", adv = false, dis = false, cta = "Roll d20" }) {
     if (S.lw && S.exh >= (target === "AC" ? 2 : 1)) dis = true;
     if (FOE.on && target === "AC" && FOE.digAdv) { FOE.digAdv = false; adv = true; }
     if (FOE.on && target === "AC" && FOE.pblind > 0) { dis = true; label += " (blinded)"; blindSet(FOE.pblind - 1); }
@@ -10808,7 +10824,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The strongbox lock: three tumblers in some order. Each try is a breath; Lockcraft sets one for you.
-  function rcLock(C, B) {
+  function rcLock(...a) { return pzSkip(rcLockRaw(...a)); }
+  function rcLockRaw(C, B) {
     return new Promise(resolve => {
       const order = [0, 1, 2].sort(() => Math.random() - 0.5), names = ["Raven", "Key", "Wheel"];
       const P = puzzleBox("The strongbox lock", "Three tumblers, and they have to go in the right order. Pick an order and try it: the lock tells you how many sit right (a click for each). Every try is a breath, and the patrols keep walking. Or smash it." + (hasSkill("lock") ? " Lockcraft: you can feel the first one." : ""));
@@ -12162,7 +12179,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
     save();
   }
-  function meDoubtBox(R) {
+  function meDoubtBox(...a) { return pzSkip(meDoubtBoxRaw(...a)); }
+  function meDoubtBoxRaw(R) {
     return new Promise(resolve => {
       const M = S.me, V = ME_VULN[R.v], keys = Object.keys(ME_VULN), hooks = keys.slice().sort(() => Math.random() - 0.5);
       const P = puzzleBox("Talking " + esc(R.n) + " out", "Their <b>Grip</b> is how hard the Mind's Eye holds them: get it to nothing. <b>Trust</b> is how far they'll hear you. Every thing you say is a turn, and when the time runs out the Shepherd takes them inside. Work out what the Mind's Eye found in them, and what Haggith promised. Calling her a liar to someone who doesn't trust you yet only pushes them further in: that's what she told them you'd do.");
@@ -12344,7 +12362,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
     return null;
   }
-  function meRingBox() {
+  function meRingBox(...a) { return pzSkip(meRingBoxRaw(...a)); }
+  function meRingBoxRaw() {
     return new Promise(resolve => {
       const R = meRingMake();
       const P = puzzleBox("The Watching", "Each of the five says one thing. Exactly one of them is lying, and that one is Corse's plant. Name the plant, and only the plant: name an honest one and they go to the Quiet Rooms. They sit in this order round the candle. Tap a seat to choose.");
@@ -15796,7 +15815,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // Mile Nought: a four-dial road cipher. Each letter is shifted by one of the dials, in turn.
-  function cwCipherPuzzle({ plain, key }) {
+  function cwCipherPuzzle(...a) { return pzSkip(cwCipherPuzzleRaw(...a)); }
+  function cwCipherPuzzleRaw({ plain, key }) {
     return new Promise(resolve => {
       const P = puzzleBox("Mile Nought", "The inscription is in Sallow's road-cipher. Four dials sit over it; the 1st letter is shifted by the 1st dial, the 2nd by the 2nd, the 3rd by the 3rd, the 4th by the 4th, and round again from the 5th. Turn the dials until the stone reads true. Sallow keyed it to the one thing he gave his life to: four letters.");
       const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", K = key.split("").map(ch => A.indexOf(ch));
@@ -15827,7 +15847,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The Sand-Eaten Mile: turn the culvert stones until one channel runs from the inlet to the outfall.
-  function cwRoadPuzzle() {
+  function cwRoadPuzzle(...a) { return pzSkip(cwRoadPuzzleRaw(...a)); }
+  function cwRoadPuzzleRaw() {
     return new Promise(resolve => {
       const P = puzzleBox("The culvert stones", "Under the buried milestone, the old road's culvert is a grid of carved channel-stones, turned every which way by the dunes. Tap a stone to turn it a quarter. Run one channel from the inlet (▶ on the left) to the outfall (▶ on the right), and the sand will drain out through it.");
       const R = 4, C = 4, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
@@ -15884,7 +15905,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The Floating Mile: nine toll-weights, one of them false (heavier). Two weighings on the old scale.
-  function cwScalePuzzle() {
+  function cwScalePuzzle(...a) { return pzSkip(cwScalePuzzleRaw(...a)); }
+  function cwScalePuzzleRaw() {
     return new Promise(resolve => {
       const P = puzzleBox("The toll-scale", "Nine lead toll-weights in the stone's box, all alike. One is false: hollow, and packed with something heavier. Tap a weight to put it in the left pan, again for the right, again to take it out, then weigh. The beam is rotten: it will bear two weighings. Then name the false weight.");
       const heavy = d(9) - 1, pan = Array(9).fill(0);
@@ -15926,7 +15948,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { rule: "Only one of the three foremen tells the truth.", say: (a, b, c) => [[a, "The stone is under me."], [b, "It isn't under " + a + "."], [c, "It isn't under me."]], right: 2 },
     { rule: "The stone is under the one foreman who tells the truth.", say: (a, b, c) => [[a, b + " is lying."], [b, c + " is lying."], [c, a + " and " + b + " are both lying."]], right: 1 }
   ];
-  async function cwLiarPuzzle() {
+  function cwLiarPuzzle(...a) { return pzSkip(cwLiarPuzzleRaw(...a)); }
+  async function cwLiarPuzzleRaw() {
     const names = ["Harl Ditton", "Bess Mallory", "Joss Wether"].sort(() => Math.random() - 0.5);
     const V = CW_LIARS[d(CW_LIARS.length) - 1], lines = V.say(...names);
     const P = puzzleBox("The three foremen", "Cut into the causeway in front of them: <i>" + V.rule + " The milestone is under one of us.</i>");
@@ -15939,7 +15962,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     return { ok, right: names[V.right] };
   }
   // The Mirrored Mile: four lens-rings, six sun-signs, no sign twice. Hold it to the sun and count.
-  function cwGlassPuzzle() {
+  function cwGlassPuzzle(...a) { return pzSkip(cwGlassPuzzleRaw(...a)); }
+  function cwGlassPuzzleRaw() {
     return new Promise(resolve => {
       const G = ["☉", "☾", "✦", "◈", "≋", "△"], tries = 8;
       const P = puzzleBox("The mirrored lens", "The milestone is a pane of witness glass in a brass collar of four lens-rings, each cut with six sun-signs (" + G.join(" ") + "). Sallow used each sign once. Set the rings and hold the pane up to the sun: a <b>lit</b> ring has the right sign in the right place, a <b>glimmer</b> is a right sign in the wrong ring. " + tries + " holds before the sun moves off the pane.");
@@ -15971,7 +15995,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The Sung Mile: walk the mile-stones right or down; the miles you walk must add up to the carved total.
-  function cwPathPuzzle() {
+  function cwPathPuzzle(...a) { return pzSkip(cwPathPuzzleRaw(...a)); }
+  function cwPathPuzzleRaw() {
     return new Promise(resolve => {
       const N = 5, num = Array.from({ length: N * N }, () => d(9));
       const steps = ["r", "r", "r", "r", "d", "d", "d", "d"].sort(() => Math.random() - 0.5);
@@ -16007,7 +16032,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The Hanging Mile: hang kinstones on the counter-chain until it balances the milestone exactly.
-  function cwHangPuzzle() {
+  function cwHangPuzzle(...a) { return pzSkip(cwHangPuzzleRaw(...a)); }
+  function cwHangPuzzleRaw() {
     return new Promise(resolve => {
       const w = []; while (w.length < 7) { const v = 2 + d(13); if (!w.includes(v)) w.push(v); }
       const pick = w.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 3 + (d(2) - 1));
@@ -16033,7 +16059,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The Toll-House lock: seven dials, set in the riddle's order from your ledger. Three hauls a day.
-  function cwLockPuzzle(X, hint) {
+  function cwLockPuzzle(...a) { return pzSkip(cwLockPuzzleRaw(...a)); }
+  function cwLockPuzzleRaw(X, hint) {
     return new Promise(resolve => {
       const hauls = 3;
       const P = puzzleBox("The Toll-House lock", "Seven brass dials, 0 to 9, in an iron door in the floor. Over them, Sallow's riddle: <ol class=\"rh-clues\">" +
@@ -16647,6 +16674,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   const BOSS_NAMES = /^(Ryytaa the Ender|The Warden Golem|The Wringer|Hesper Coyle|Corvin Dray|Korr-Vesh|Ser Oswin|The Gravepike|The Blackjackal|Corwen Lisk|Thessk|Grell$|The Thorn Prince|The Echo of|Captain Dorran Vesk|The Hollow-Crown Sentinel|The Silent General|The Curator|The Underdream|Mardek Corvane|Maelis)/;
   function foeIsBoss(name, base, unit) { return BOSS_NAMES.test(name || "") || (!unit && base >= 40); }
   function foeStart(name, max, { hp, unit = "", scale = true } = {}) {
+    PZ.arm = null;
     const base = max, lvd = scale, grow = scale && !unit;
     FOE.lk = scale ? foeLvkFor(nextReg) : lvk(); FOE.reg = nextReg; nextReg = null;
     if (grow) max = Math.max(1, Math.round(max * foeMult() * isakFoeMult(foeIsBoss(name, base, unit))));
@@ -19000,7 +19028,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (tc().schem.length) return learnSkill("trap", "The margins of the schematic are a whole lesson in a trapper's cramped hand: how to cock a spring without losing a finger, how to read a frame, which knot holds a ton.");
   }
   // The rig mini-game. Resolves true when the trap is built.
-  function rigGame(k, { slips = 1, title } = {}) {
+  function rigGame(...a) { return pzSkip(rigGameRaw(...a)); }
+  function rigGameRaw(k, { slips = 1, title } = {}) {
     const T = SCHEMS[k];
     return new Promise(resolve => {
       const P = puzzleBox(title || "Rig " + theName(T.name), "Study the schematic, then fit the parts in the order it shows. " + (slips ? slips + " slip" + (slips > 1 ? "s" : "") + " allowed." : "No slips allowed."));
@@ -19202,7 +19231,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // crooked one. Undermining (a skill), Load Paths (an insight), rain, storms and tremors all help.
   // sabotage({ what, size: "small"|"large"|"huge", vs: "one"|"troops", count }) returns
   // { found, hit, dmg, downed, crush }. In hkFight, give a foe F.terrain = [text, size] to offer it.
-  function keystoneHunt({ what, n, strikes }) {
+  function keystoneHunt(...a) { return pzSkip(keystoneHuntRaw(...a)); }
+  function keystoneHuntRaw({ what, n, strikes }) {
     return new Promise(resolve => {
       const P = puzzleBox("Find the keystone", "Somewhere in " + what + " is the one stone holding it all up. Test a stone and it creaks: the number is how many stones it is from the keystone, counting up, down and across. " + strikes + " strikes.");
       const g = el("div", "pgrid keystone");
@@ -19229,7 +19259,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The drop. Resolves { frac: share of targets under it (0..1), crush: dead centre (single foe) }.
-  function dropTiming({ vs = "one", count = 1, zone = 24, title = "Bring it down", hint }) {
+  function dropTiming(...a) { return pzSkip(dropTimingRaw(...a)); }
+  function dropTimingRaw({ vs = "one", count = 1, zone = 24, title = "Bring it down", hint }) {
     return new Promise(resolve => {
       const P = puzzleBox(title, hint || (vs === "one" ? "It's pacing. Let go when it's in the shadow; dead centre crushes." : "They're marching through. Let go when the most of them are in the shadow."));
       const track = el("div", "drop-track"), z = el("div", "drop-zone");
@@ -21251,7 +21282,37 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // ---------- puzzles ----------
+  // A puzzle you give up on (or get wrong) no longer hands you a free roll. The next check it falls back on
+  // asks you to choose: take your time (a day passes, the realm moves, roll with advantage) or rush it
+  // (roll at disadvantage). The arm lasts until that check, the next choice, puzzle, fight or part.
+  const PZ = { arm: null };
+  function pzSkip(pr) {
+    return Promise.resolve(pr).then(r => {
+      if (!FOE.on && !DEMO_END && (r === false || (r && typeof r === "object" && r.ok === false))) PZ.arm = { day: calDay() };
+      return r;
+    });
+  }
+  const pzStat = () => (S.pzc = S.pzc || { slow: 0, rush: 0 });
+  async function pzCost(o) {
+    PZ.arm = null; tip("pzcost");
+    const plots = rmvOn() && rmvLive().length;
+    const c = await choose([
+      { key: "slow", label: "Take your time over it", tag: "a day passes" + (plots ? " · the plots in the realm move on" : "") + " · roll with advantage" },
+      { key: "rush", label: "Rush it, now", tag: "no time lost · roll at disadvantage", plain: true }
+    ]);
+    const Z = pzStat();
+    if (c === "slow") {
+      Z.slow++; calPass(4);
+      await mech("The puzzle beat you, so you do it the long way. <b>A day passes.</b>" + (plots ? " Somewhere behind you, the plots in the realm get a day nearer done." : ""), "hurt");
+      if (plots) rmvTick();
+      return check(Object.assign({}, o, { adv: !o.dis, dis: false, pzDone: true }));
+    }
+    Z.rush++;
+    if (Z.rush === 5) grant("pzrush");
+    return check(Object.assign({}, o, { adv: false, dis: true, pzDone: true }));
+  }
   function puzzleBox(title, hint) {
+    PZ.arm = null;
     const box = el("div", "puzzle");
     box.append(el("div", "what", title), el("div", "hint", hint));
     if (ngPzWhy) { box.append(el("div", "hint ng-remix", "<b>Remixed for the " + ngName() + ":</b> " + ngPzWhy)); ngPzWhy = null; }
@@ -21265,7 +21326,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   function pbtn(label, cls) { const b = el("button", cls || "", label); b.type = "button"; return b; }
 
   // The rune-sealed cellar: every stone you press flips itself and its neighbors.
-  function cellarPuzzle() {
+  function cellarPuzzle(...a) { return pzSkip(cellarPuzzleRaw(...a)); }
+  function cellarPuzzleRaw() {
     return new Promise(resolve => {
       const P = puzzleBox("The cellar seal", "Nine rune stones are set in the hatch. Press one and it turns, and so do the stones beside it (up, down, left and right). Light all nine to open the seal. The stones grind as they turn: every 4 presses raises the Hunt by 1.");
       const on = Array(9).fill(true);
@@ -21288,7 +21350,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // Scribing: watch the strokes, then trace them back from memory.
-  function scribePuzzle(len) {
+  function scribePuzzle(...a) { return pzSkip(scribePuzzleRaw(...a)); }
+  function scribePuzzleRaw(len) {
     return new Promise(resolve => {
       const P = puzzleBox("Scribe the rune", "Nine points of a rune. Watch the strokes light up in order, then touch the points in the same order. " + len + " strokes. A wrong stroke spoils the ink.");
       const seq = []; while (seq.length < len) { const n = d(9) - 1; if (n !== seq[seq.length - 1]) seq.push(n); }
@@ -21334,7 +21397,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (rot.filter(Boolean).length >= 6) return { R, C, rot, known: Array(R * C).fill(false), stood: Array(R * C).fill(false) };
     }
   }
-  function beamsPuzzle(B, lanternUses) {
+  function beamsPuzzle(...a) { return pzSkip(beamsPuzzleRaw(...a)); }
+  function beamsPuzzleRaw(B, lanternUses) {
     return new Promise(resolve => {
       const { R, C, rot } = B;
       const P = puzzleBox("The rafters", "You start at the loft (bottom left). Reach the chain at the top right. Step only up, down, left or right. A number shows how many rotten boards touch the board you stand on, corners included. Tapping a board with the axe haft tells you if it is rotten, but the knock raises the Hunt by 1." + (lanternUses ? " The lantern can show you " + lanternUses + " rotten board" + (lanternUses > 1 ? "s" : "") + "." : ""));
@@ -21395,7 +21459,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // The well-keeper's lock: four rings, six runes each.
-  function winchPuzzle() {
+  function winchPuzzle(...a) { return pzSkip(winchPuzzleRaw(...a)); }
+  function winchPuzzleRaw() {
     return new Promise(resolve => {
       const P = puzzleBox("The well-keeper's lock", "Four iron rings on the winch, six runes on each: " + RUNES.map(r => GLYPH[r] + " " + r).join(", ") + ". Turn each ring to the right rune and haul. Every wrong haul raises the Hunt by 2, but you'll feel how many rings catch.");
       const val = [0, 0, 0, 0];
@@ -22255,7 +22320,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     '<path d="M18 300l10-110c2-18 12-26 22-26s20 8 22 26l10 110z" fill="#5b2a5a"/><circle cx="50" cy="150" r="14" fill="#c9a98a"/><path d="M36 196c10 10 18 12 28 0" stroke="#d9e3ea" stroke-width="4" fill="none"/>' +
     '<rect x="70" y="210" width="10" height="14" rx="2" fill="#f0c86e"/><circle cx="75" cy="217" r="18" fill="#f0c86e" opacity=".18"/>' +
     '<path d="M0 100l300-20M0 200l300 15M100 0l-10 300M200 0l12 300" stroke="#0b0d10" stroke-width="2" opacity=".5"/>';
-  function shardPuzzle(numbers) {
+  function shardPuzzle(...a) { return pzSkip(shardPuzzleRaw(...a)); }
+  function shardPuzzleRaw(numbers) {
     return new Promise(resolve => {
       const P = puzzleBox("The witness pane", "Palace glass remembers what it saw. This pane was broken into nine shards and one is lost. Slide a shard into the gap until the picture is whole." + (numbers ? " Your Lockcraft eye catches the clerks' numbers scratched on the backs." : "") + " The watchman passes every 20 moves: each pass raises your Heat by 1.");
       const t = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // t[pos] = tile; 8 is the gap
@@ -22311,7 +22377,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
     return { hit: false, path };
   }
-  function beamPuzzle(L, { title, hint, target, limit = 0, forceLabel }) {
+  function beamPuzzle(...a) { return pzSkip(beamPuzzleRaw(...a)); }
+  function beamPuzzleRaw(L, { title, hint, target, limit = 0, forceLabel }) {
     return new Promise(resolve => {
       const R = L.rows.length, C = L.rows[0].length;
       const P = puzzleBox(title, hint + " " + L.from + " Tap a mirror (╱ or ╲) to turn it. Dark glass (▪) swallows the light." + (limit ? " You have " + limit + " turns before the sun moves on." : ""));
@@ -22350,7 +22417,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // The ledger cipher: two dials. Letters in odd places are shifted by the first, even places by the second.
   const LEDGER_TEXT = "PAID THE NIGHT WARDEN OF THE PALACE DOOR FORTY CROWNS. BOUGHT THE MARL DEBT. THE BOY WILL SAY WHAT HE IS TOLD.";
-  function cipherPuzzle(hint) {
+  function cipherPuzzle(...a) { return pzSkip(cipherPuzzleRaw(...a)); }
+  function cipherPuzzleRaw(hint) {
     return new Promise(resolve => {
       const K = ngOn() ? [2, 7] : [7, 2]; // H, C (on a Second Descent the clerks swap them: C, H)
       const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -22387,7 +22455,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // High Glass: call the next card higher or lower. Ties go to the house.
   const CARD = (v) => v + (v === 1 ? " · Ash" : v === 11 ? " · Warden" : v === 12 ? " · Judge" : v === 13 ? " · Sun" : "");
-  function highGlass({ stake, need = 0, peek = false, title }) {
+  function highGlass(...a) { return pzSkip(highGlassRaw(...a)); }
+  function highGlassRaw({ stake, need = 0, peek = false, title }) {
     return new Promise(resolve => {
       const P = puzzleBox(title || "High Glass", "The dealer turns glass cards from 1 (Ash) to 13 (Sun). Call whether the next card is higher or lower. Ties go to the house." + (need ? " You need " + need + " right in a row." : " Every right call adds " + stake + " gold to the pot. Cash out whenever you like; one wrong call and you lose the pot and your stake.") + (peek ? " Cardsharp: you can peek at the next card once." : ""));
       let cur = d(13), next = d(13), streak = 0, peeked = false;
@@ -26035,6 +26104,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await d3Offer(F, st);
     if (FOE.hp > 0 && (F.fdB || F.field) && fdOn(F)) await fdStart(F, st, F.fdB);
     gStart(F, st);
+    await rdStart(F, st);
     while (FOE.hp > 0 && !st.fled) {
       st.round++; fightTurn();
       if (st.round > 1) add(el("div", "fs-rd", "Round " + st.round));
@@ -26055,6 +26125,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (F.before) { await F.before(st); if (FOE.hp <= 0 || st.fled) break; }
       if (FOE.ln) await wrnHeal();
       if (st.tellBlow || st.counter) { await counterBlow(F, st); if (FOE.hp <= 0) break; }
+      await rdRound(F, st);
       const opts = (F.noAtk && F.noAtk(st)) || st.rmNoAtk ? [] : [{ key: "atk", label: (glaive ? "Swing the Moltglaive" : wpnKey() === "axe" ? "Swing the axe" : "Strike with " + wThe(wDef(wpnKey()).name)) + (glaive ? "" : '<span class="tri-row">' + trIcos(wpnKey()) + "</span>"), tag: glaive ? "1d10 + 3, +1d6 vs Hesk" : "" }];
       if (st.g && !F.heads && opts.some(o => o.key === "atk")) {
         opts.push({ key: "g-jab", label: "Quick jab", tag: "+2 to hit · half damage · your gauge stays half full", plain: true });
@@ -26091,6 +26162,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       sdFilter(opts, st);
       pzFilter(opts, st);
       if (F.filter) F.filter(opts, st);
+      rdTag(opts, st);
       if (opts.some(o => /^mun-/.test(o.key))) tip("mines");
       if (!F.company) tip("menu");
       // Low on HP in a fight you can leave: the retreat pop-up offers itself, once until you're back over half.
@@ -26106,6 +26178,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       }
       if (c === BELT_WON) break;
       isakSee(c, st);
+      await rdNote(F, st, c); if (st.fled) break;
       const gMove = c === "g-jab" || c === "g-heavy" ? c : null;
       if (gMove) { c = "atk"; FOE.gMul = gMove === "g-jab" ? 0.5 : 1.5; }
       const rmHpB = FOE.hp;
@@ -26422,6 +26495,66 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Slip a blow with Evade, or take one on a Brace, and you get a free counter at the start of your next
   // turn: a swing with advantage that doesn't cost your turn. Both feed your combo, and one that lands
   // staggers a wind-up or a howl as a heavy blow would.
+  // ---------- the boss reads you ----------
+  // A boss (one foe, 40+ HP, not a road beast) watches what you do. Do the same thing too many times
+  // running (swing, evade, brace or patch yourself up) and it reads you, and says so. Do it again and it
+  // gets a free blow in first; change it up and it has committed to the read and is left open. Each read
+  // comes quicker than the last, and a boss that has heard how you fight starts the fight one step on.
+  const RD_CAT = { atk: "atk", "g-jab": "atk", "g-heavy": "atk", cls: "atk", kin: "atk", evade: "evade", hbrace: "hbrace", mend: "heal", band: "heal", breath: "heal" };
+  const RD_SAY = {
+    atk: ["has watched you swing the same way {n} times running, and is waiting for the next one.", "swing", "Swing again and the answer lands first."],
+    evade: ["has watched you dance back {n} times, and has stopped swinging at where you are and started swinging at where you'll be.", "evade", "Evade again and you get caught on the step."],
+    hbrace: ["has watched you dig in behind your guard {n} times, and is getting set to go round it.", "brace", "Brace again and the blow comes round your guard."],
+    heal: ["has watched you drop back to patch yourself up, and won't let you do it for free again.", "patch yourself up", "Try it again and the blow comes while your hands are busy."]
+  };
+  const rdBoss = (F) => !F.heads && !F.road && !F.company && !F.noRead && (F.hp || 0) >= 40;
+  const rdHab = () => (S.rdHab = S.rdHab || { atk: 0, evade: 0, hbrace: 0, heal: 0 });
+  const rdWho = (F) => { const w = F.who || "it"; return w[0].toUpperCase() + w.slice(1); };
+  async function rdStart(F, st) {
+    if (!rdBoss(F)) return;
+    st.rd = { run: [], cut: 0, read: null, said: false, reads: 0 };
+    const H = rdHab(), tot = H.atk + H.evade + H.hbrace + H.heal, top = Object.keys(H).sort((a, b) => H[b] - H[a])[0];
+    if (tot >= 15 && H[top] >= tot * 0.6) {
+      st.rd.cut = 1;
+      await mech("<b>" + rdWho(F) + " has heard how you fight.</b> Word gets round: it will read you a move sooner than it would.", "hurt");
+    }
+  }
+  async function rdRound(F, st) {
+    const R = st.rd; if (!R || !R.read || R.said) return;
+    R.said = true; tip("bossread");
+    const L = RD_SAY[R.read];
+    await say("<b>" + rdWho(F) + "</b> " + L[0].replace("{n}", R.run.length));
+    await mech("⚠ " + rdWho(F) + " has read you. " + L[2] + " Do anything else and the read is wasted: a free blow for you.", "hurt");
+  }
+  function rdTag(opts, st) {
+    const R = st.rd; if (!R || !R.read) return;
+    opts.forEach(o => { if (RD_CAT[o.key] === R.read) o.tag = (o.tag ? o.tag + " · " : "") + "⚠ it's reading this"; });
+  }
+  async function rdNote(F, st, c) {
+    const R = st.rd; if (!R) return;
+    const k = RD_CAT[c] || null;
+    if (k) rdHab()[k]++;
+    if (R.read) {
+      const was = R.read;
+      R.read = null; R.said = false; R.run = []; R.reads++; R.cut++;
+      if (k === was) {
+        await say(rdWho(F) + " was waiting for it.");
+        await foeSwing(F, st, { label: rdWho(F) + " reads you", why: "You were read before you moved." });
+      } else if (k || c === "gems" || c === "book" || c === "shard") {
+        const Z = (S.rdc = (S.rdc || 0) + 1);
+        st.tellBlow = true;
+        await mech("You change it up. " + rdWho(F) + " has committed to the read and is wide open: a free blow next turn.", "combo");
+        if (Z === 5) grant("rdbreak");
+      }
+      return;
+    }
+    if (!k) return;
+    R.run = R.run.length && R.run[R.run.length - 1] === k ? R.run.concat(k) : [k];
+    // Swinging is the ordinary thing to do, so it takes four in a row to be read (never fewer than three);
+    // the rest take three (never fewer than two). Each read, and a reputation, takes one off.
+    if (R.run.length >= Math.max(k === "atk" ? 3 : 2, (k === "atk" ? 4 : 3) - R.cut)) R.read = k;
+  }
+
   async function counterBlow(F, st) {
     const tell = st.tellBlow; st.tellBlow = false; st.counter = false;
     if (FOE.hp <= 0 || st.fled || F.heads) return;
@@ -28370,7 +28503,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   ];
   const nap = (ms) => new Promise(r => setTimeout(r, ms));
   // Hesk song: listen to a phrase, then sing it back (or backwards). A wrong note costs a slip.
-  function songPuzzle({ title, hint, len, reverse = false, slips = 2, forceLabel }) {
+  function songPuzzle(...a) { return pzSkip(songPuzzleRaw(...a)); }
+  function songPuzzleRaw({ title, hint, len, reverse = false, slips = 2, forceLabel }) {
     return new Promise(resolve => {
       const P = puzzleBox(title, hint);
       const seq = Array.from({ length: len }, () => d(4) - 1);
@@ -28417,7 +28551,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // The Singing Door: guess its four-note phrase. It hums back how many notes are true (right note,
   // right place) and how many are near (right note, wrong place). Song lessons reveal opening notes.
-  function toneLock({ known, tries = 8 }) {
+  function toneLock(...a) { return pzSkip(toneLockRaw(...a)); }
+  function toneLockRaw({ known, tries = 8 }) {
     return new Promise(resolve => {
       const pool = [0, 1, 2, 3, 4];
       const code = [];
@@ -28457,7 +28592,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // The snaking tunnel: a maze under fog. Spore pockets lie in it; the Daylamp shows them early.
-  function tunnelMaze({ lamp, pockets = 6, listens = 3 }) {
+  function tunnelMaze(...a) { return pzSkip(tunnelMazeRaw(...a)); }
+  function tunnelMazeRaw({ lamp, pockets = 6, listens = 3 }) {
     return new Promise(resolve => {
       const W = 7, H = 7, N = W * H;
       const open = Array.from({ length: N }, () => ({}));
@@ -28547,7 +28683,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // Shaft Nine: set timber props so that every cracked span of roof is braced.
-  function shoringPuzzle({ props = 4, limit = 16 }) {
+  function shoringPuzzle(...a) { return pzSkip(shoringPuzzleRaw(...a)); }
+  function shoringPuzzleRaw({ props = 4, limit = 16 }) {
     return new Promise(resolve => {
       const W = 5, N = 25;
       const plus = (i) => { const r = Math.floor(i / W), c = i % W; return [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([y, x]) => y >= 0 && y < W && x >= 0 && x < W).map(([y, x]) => y * W + x); };
@@ -28605,7 +28742,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
   };
   const LAND = { C: ["▲", "a cairn"], T: ["ᛉ", "a dead tree"], B: ["●", "a boulder"], "~": ["≈", "water"], S: ["⁂", "a slag heap"] };
-  function digPuzzle(M, { digs = 4, riddle }) {
+  function digPuzzle(...a) { return pzSkip(digPuzzleRaw(...a)); }
+  function digPuzzleRaw(M, { digs = 4, riddle }) {
     return new Promise(resolve => {
       const P = puzzleBox(M.name, "North is up. ▲ cairn · ᛉ dead tree · ● boulder · ≈ water" + (M.rows.join("").includes("S") ? " · ⁂ slag heap" : "") + ". " + riddle + " You have " + digs + " digs before the light goes. A miss tells you how many paces off you are (counting only north, south, east and west).");
       const grid = el("div", "pgrid dig"); grid.style.gridTemplateColumns = "repeat(6, 48px)";
@@ -29668,7 +29806,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- puzzles: the dials, the scales, the shadow gates, the pin ----------
   // The Hour-House: four stopped clocks and four levers. Each lever winds some of the clocks forward
   // one hour. Bring every hand to twelve. (The links are chosen so there's exactly one answer.)
-  function dialPuzzle({ extra = 10 } = {}) {
+  function dialPuzzle(...a) { return pzSkip(dialPuzzleRaw(...a)); }
+  function dialPuzzleRaw({ extra = 10 } = {}) {
     return new Promise(resolve => {
       const LEV = [[0, 1], [1, 2], [2, 3], [0, 1, 3]], ABC = ["A", "B", "C", "D"], RN = ["I", "II", "III", "IV"];
       const val = [0, 0, 0, 0];
@@ -29704,7 +29843,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // The Shade Market's scales: nine folded shadows, one of them heavier (a sliver of the Blackjackal).
   // Two weighings. Tap a shadow to put it on the left pan, again for the right, again to take it off.
-  function scalesPuzzle({ weighings = 2 } = {}) {
+  function scalesPuzzle(...a) { return pzSkip(scalesPuzzleRaw(...a)); }
+  function scalesPuzzleRaw({ weighings = 2 } = {}) {
     return new Promise(resolve => {
       const bad = d(9) - 1, pan = Array(9).fill(0);
       const P = puzzleBox("The Assayer's Scales", "Nine folded shadows on the counter, and one of them is heavier than a shadow has any right to be. You have " + weighings + " weighings on the balance. Tap a shadow once for the left pan, twice for the right, three times to take it off. When you know, point to it.");
@@ -29754,7 +29894,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // A shadow gate: the light falls from one side across a 5×5 floor of glyphs. Set three
   // shutter-stones. Each stone throws shadow on the two cells behind it. Every ☾ must lie in shadow,
   // and every ☼ must stay in the light. Each stone you set or lift costs a move.
-  function shadowGate({ dir = "e", moves = 10, title = "The Shadow Gate" } = {}) {
+  function shadowGate(...a) { return pzSkip(shadowGateRaw(...a)); }
+  function shadowGateRaw({ dir = "e", moves = 10, title = "The Shadow Gate" } = {}) {
     return new Promise(resolve => {
       const W = 5, N = 25, STONES = 3;
       const step = { e: [0, -1], w: [0, 1], n: [1, 0], s: [-1, 0] }[dir];
@@ -29812,7 +29953,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // Pin the shadow: the Blackjackal hides among five shadows. Swing the lamp, and every shadow
   // swings with it, all but his, which follows a heartbeat late.
-  function pinShadow({ swings = 2, count = 5 } = {}) {
+  function pinShadow(...a) { return pzSkip(pinShadowRaw(...a)); }
+  function pinShadowRaw({ swings = 2, count = 5 } = {}) {
     return new Promise(resolve => {
       const who = d(count) - 1;
       const P = puzzleBox("Pin the shadow", "He's gone into one of the shadows on the wall. Swing the lamp, and watch: every true shadow swings with the light at once. His is a heartbeat late. Then strike the one he's in.");
@@ -30537,7 +30679,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- puzzles: the balance, the root-knot, the Drift, the tide-table ----------
   // The balance beam: a load hangs on the left. Hang your stones on the hooks so the beam hangs level.
   // A stone pulls by its weight times its hook's distance from the middle.
-  function balancePuzzle({ title = "The Balance", lead = "", tests = 4 } = {}) {
+  function balancePuzzle(...a) { return pzSkip(balancePuzzleRaw(...a)); }
+  function balancePuzzleRaw({ title = "The Balance", lead = "", tests = 4 } = {}) {
     return new Promise(resolve => {
       const W = [1, 2, 3, 4, 5];
       let load = 0, at = 0;
@@ -30612,7 +30755,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { s: 15, ps: [[2,2,2,1],[3,2,2,0],[1,0,2,1],[3,0,2,1],[2,5,2,0],[4,3,3,1],[0,4,2,0],[2,4,2,0],[0,2,2,1]] },
     { s: 13, ps: [[2,0,2,1],[0,2,3,1],[1,2,3,0],[3,1,2,0],[4,5,2,0],[2,4,2,0],[4,2,2,1],[1,3,2,1],[1,0,2,1],[2,5,2,0]] }
   ];
-  function rootKnot({ title = "The Root-Knot", lead = "", spare = 12 } = {}) {
+  function rootKnot(...a) { return pzSkip(rootKnotRaw(...a)); }
+  function rootKnotRaw({ title = "The Root-Knot", lead = "", spare = 12 } = {}) {
     return new Promise(resolve => {
       const L = KNOTS[d(KNOTS.length) - 1];
       const ps = L.ps.map(p => p.slice());
@@ -30660,7 +30804,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // The Drift: a field of floating stones that circles the Undermoon. The rows drift with every
   // step you take, and the stone you're on carries you with it. Cross to the far ledge.
-  function driftPuzzle({ title = "The Drift", spare = 4 } = {}) {
+  function driftPuzzle(...a) { return pzSkip(driftPuzzleRaw(...a)); }
+  function driftPuzzleRaw({ title = "The Drift", spare = 4 } = {}) {
     return new Promise(resolve => {
       const C = 6, R = 6, dirs = [0, 1, -1, 1, -1, 0];
       let rows, best;
@@ -30737,7 +30882,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // The tide-table: the tide-readers' cords record the Lift, turn by turn. The pull follows a pattern.
   // Read it, and set the next three readings.
-  function tidePuzzle({ tries = 2 } = {}) {
+  function tidePuzzle(...a) { return pzSkip(tidePuzzleRaw(...a)); }
+  function tidePuzzleRaw({ tries = 2 } = {}) {
     return new Promise(resolve => {
       const PATS = [[2, -1], [1, 1, -2], [3, -2, 1, -1], [-1, 2, 2, -2], [2, 2, -3]];
       let seq;
@@ -31729,7 +31875,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- puzzles ----------
   // The cisterns: four cisterns water seven terraces through the old channels. Two were poisoned.
   // Name the two that explain every dead terrace and no green one.
-  function cisternPuzzle() {
+  function cisternPuzzle(...a) { return pzSkip(cisternPuzzleRaw(...a)); }
+  function cisternPuzzleRaw() {
     return new Promise(resolve => {
       const R = rh(), pr = [];
       for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) pr.push([i, j]);
@@ -31769,7 +31916,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // The ledger: each day the store should hold yesterday's stock less what was issued. Find the two
   // nights grain walked out of the store.
-  function ledgerPuzzle() {
+  function ledgerPuzzle(...a) { return pzSkip(ledgerPuzzleRaw(...a)); }
+  function ledgerPuzzleRaw() {
     return new Promise(resolve => {
       const days = 7, bad = new Set();
       while (bad.size < 2) bad.add(d(days - 1));
@@ -31839,7 +31987,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
       c.t === "far" ? nm(c.s) + " and " + nm(c.b) + " couldn't see each other: there was a post between them, at least." : nm(c.s) + "'s post was west of " + nm(c.b) + "'s.";
     return { lines: cs.map(say_), pos };
   }
-  function rotaPuzzle() {
+  function rotaPuzzle(...a) { return pzSkip(rotaPuzzleRaw(...a)); }
+  function rotaPuzzleRaw() {
     return new Promise(resolve => {
       const R = rh(), { lines } = rotaClues(R.c4who);
       const P = puzzleBox("The Watch Rota", "Four soldiers stood four posts along the inner wall that night, west to east: " + RH_POSTS.join(", ") + ". The rota itself is torn, but you have what each of them and their sergeant say. Set each soldier at a post, then name the one in Cistern Lane. Two tries.");
@@ -31870,7 +32019,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // The knock: the Velvet Ledger's door answers a pattern of four sounds. Each wrong pattern, the
   // doorkeeper taps back how many were right, and how many were right but in the wrong place.
-  function knockPuzzle() {
+  function knockPuzzle(...a) { return pzSkip(knockPuzzleRaw(...a)); }
+  function knockPuzzleRaw() {
     return new Promise(resolve => {
       const SND_ = ["Knock", "Scrape", "Tap"];
       const code = Array.from({ length: 4 }, () => d(3) - 1), guess = [0, 0, 0, 0], tries = 7;
@@ -31900,7 +32050,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The soil: each amendment moves the salt and the sourness of a terrace's soil. Spread a mix of up
   // to four (each at most once) that brings both to zero. Two terraces, two tries each.
   const AMEND = [["Gypsum", -2, 0], ["Lime", 0, -2], ["Bone meal", -1, -1], ["Pine needles", 0, 2], ["Fresh-water flush", -3, 1], ["Kelp ash", 1, -2], ["Charcoal", -1, 1]];
-  function soilPuzzle(name) {
+  function soilPuzzle(...a) { return pzSkip(soilPuzzleRaw(...a)); }
+  function soilPuzzleRaw(name) {
     return new Promise(resolve => {
       let salt = 0, sour = 0;
       for (let t = 0; t < 200; t++) {
@@ -31937,7 +32088,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The lead-letters: Bathyr signals are pressed into lead in letters shifted round the alphabet.
   // Turn Tamsk's wheel until the message reads.
   const LEAD_MSG = ["THE CRATES GO TO THE OLD SALT KILNS", "KEEL DIGS THE TRENCHES AT THE EBB"];
-  function leadPuzzle() {
+  function leadPuzzle(...a) { return pzSkip(leadPuzzleRaw(...a)); }
+  function leadPuzzleRaw() {
     return new Promise(resolve => {
       const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
       const shifts = LEAD_MSG.map(() => 3 + d(20));
@@ -36204,7 +36356,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The listening game: a 5 × 5 patch of ground, and a stone under one square. Lay your ear to a square
   // and you hear how near it is (the rings: 4 loud, 3, 2, 1 faint, none). Six listens to find it; every
   // listen you didn't need makes a better stone. Then sing it loose, or dig it out.
-  function vcListen(reg, short) {
+  function vcListen(...a) { return pzSkip(vcListenRaw(...a)); }
+  function vcListenRaw(reg, short) {
     return new Promise(resolve => {
       const N = 5, tries = short ? 5 : 6, at = d(N * N) - 1, ax = at % N, ay = Math.floor(at / N);
       const P = puzzleBox("Listen for the stone", "Somewhere under this ground a stone is singing. Tap a square to lay your ear to it: the rings say how close it is (four rings, it's right next to you; none, it's far off). Tap the square it's under to find it. " + tries + " listens. The fewer you need, the finer the stone.");
@@ -37270,7 +37423,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     ink: ["a smear of ink, dragged on", "an ink spot", "a spilt inkpot, months old", "Where it ends"]
   };
   const visionBonus = () => (bg("historian") ? 1 : 0) + (company().includes("rowan") ? 2 : 0) + (hasGear("mantle") ? 1 : 0) + (hasGear("lens") ? 1 : 0);
-  function visionHunt({ title, hint, kind = "feet", len = 7, decoys = 3, extra = 3 }) {
+  function visionHunt(...a) { return pzSkip(visionHuntRaw(...a)); }
+  function visionHuntRaw({ title, hint, kind = "feet", len = 7, decoys = 3, extra = 3 }) {
     return new Promise(resolve => {
       const N = 6, K = VKIND[kind];
       // A self-avoiding trail from the bottom row upward.
@@ -37737,7 +37891,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (R.hv.garrison) rkMeet("brannagh");
     if (!X.q[3]) X.q[3] = 1;
   }
-  function rkPuzzle() {
+  function rkPuzzle(...a) { return pzSkip(rkPuzzleRaw(...a)); }
+  function rkPuzzleRaw() {
     return new Promise(resolve => {
       const X = rx(), ids = X.rk.slice().sort(() => Math.random() - .5), on = new Set();
       const P = puzzleBox("The Rat King's faces", "The Saltwife: no ring (a white band where it was), whistles when he's pleased, counts coin with his thumb, every time. Mark every face you've met that could be him, and none that couldn't. Two tries.");
@@ -37798,7 +37953,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The duty logs: each company's roll, its dead and missing this month, and the rations it drew.
   // Honest companies draw for the living. One draws for the dead (Harrow's). One draws less than its
   // roll says it should (Stone's Watch, hiding deserters). Name the company drawing for dead men.
-  function logsPuzzle() {
+  function logsPuzzle(...a) { return pzSkip(logsPuzzleRaw(...a)); }
+  function logsPuzzleRaw() {
     return new Promise(resolve => {
       const names = ["The Iron Company (Capt. Harrow)", "The City Watch (Capt. Stone)", "The Gate Company", "The Harbour Company", "The Stair Company"];
       const rows = names.map((n, i) => { const roll = 40 + d(30), dead = 2 + d(9); return { n, roll, dead, drew: i === 0 ? roll : i === 1 ? roll - dead - 3 - d(5) : roll - dead }; });
@@ -38204,7 +38360,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Medic: triage. Each patient has two or three things wrong; treat them in the order that kills fastest.
   const TRIAGE = { breath: ["lips blue, gasping", "Stabilise"], bleed: ["blood pumping bright from the thigh", "Bandage"], bone: ["a shin bent where there's no joint", "Splint"], cut: ["a long clean cut, bleeding slow", "Suture"] };
   const TRIAGE_ORDER = ["breath", "bleed", "bone", "cut"];
-  function triagePuzzle(n) {
+  function triagePuzzle(...a) { return pzSkip(triagePuzzleRaw(...a)); }
+  function triagePuzzleRaw(n) {
     return new Promise(resolve => {
       const pts = Array.from({ length: n }, () => TRIAGE_ORDER.filter(() => d(2) === 1)).map(a => a.length >= 2 ? a : TRIAGE_ORDER.slice().sort(() => Math.random() - .5).slice(0, 2).sort((x, y) => TRIAGE_ORDER.indexOf(x) - TRIAGE_ORDER.indexOf(y)));
       const P = puzzleBox("Triage at the Lion Gate", "Sister Wren's rule, chalked on the gate: what kills fastest first. Each patient, tap the treatments in the right order. One slip per patient and you can recover; two and you've lost them.");
@@ -38235,7 +38392,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // Catapult: find the formation on a 5×5 field. Each shot tells you long or short, left or right.
-  function catapultPuzzle(shots) {
+  function catapultPuzzle(...a) { return pzSkip(catapultPuzzleRaw(...a)); }
+  function catapultPuzzleRaw(shots) {
     return new Promise(resolve => {
       const N = 5, tr = d(N) - 1, tc_ = d(N) - 1;
       const P = puzzleBox("The Queen's Arm", "The old catapult on the Third Terrace. Their formation is somewhere on the field below, in the smoke. Pick a square to throw at; the spotters call back how far off you were. " + shots + " stones.");
@@ -38260,7 +38418,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // Recon: cross seven columns of their lines. Each lantern sweeps its column on its own beat.
-  function reconPuzzle() {
+  function reconPuzzle(...a) { return pzSkip(reconPuzzleRaw(...a)); }
+  function reconPuzzleRaw() {
     return new Promise(resolve => {
       const W = 7, L = Array.from({ length: W }, (_, c) => c === 0 || c === W - 1 ? null : { p: 2 + d(3) - 1, o: d(4) - 1 });
       const lit = (c, t) => L[c] && (t + L[c].o) % L[c].p === 0;
@@ -38293,7 +38452,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // Sapper: three charges, three kinds of fuse. Make them all go at the same count.
-  function fusePuzzle() {
+  function fusePuzzle(...a) { return pzSkip(fusePuzzleRaw(...a)); }
+  function fusePuzzleRaw() {
     return new Promise(resolve => {
       const T = 2 + d(3), rates = [1, 2, 3].sort(() => Math.random() - .5), dist = rates.map(r => r * T);
       const FN = ["Slow match (1 yard a count)", "Cord fuse (2 yards a count)", "Quick-fuse (3 yards a count)"];
@@ -38320,7 +38480,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // Trench digger: four ways from their trenches to the gate. You have the strength for two cuts.
   // Every way must cross a cut. Rock can't be dug.
-  function trenchPuzzle() {
+  function trenchPuzzle(...a) { return pzSkip(trenchPuzzleRaw(...a)); }
+  function trenchPuzzleRaw() {
     return new Promise(resolve => {
       const N = 5;
       let paths, rock, sol;
@@ -38572,7 +38733,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // ---------- Inquiry V: the False Messenger ----------
-  function ordersPuzzle() {
+  function ordersPuzzle(...a) { return pzSkip(ordersPuzzleRaw(...a)); }
+  function ordersPuzzleRaw() {
     return new Promise(resolve => {
       const HANDS = ["slanted", "upright"], SEALS = ["the tower, green wax", "the tower, red wax"], TIMES = ["Morning", "Noon", "Dusk", "the third bell of night", "Midnight"];
       const real = () => ({ hand: "slanted", seal: SEALS[0], time: ["Morning", "Noon", "Dusk", "Midnight"][d(4) - 1], co: d(6), fake: "" });
@@ -38617,7 +38779,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     X.books++;
     await rxSpiesDone();
   }
-  function impostorPuzzle() {
+  function impostorPuzzle(...a) { return pzSkip(impostorPuzzleRaw(...a)); }
+  function impostorPuzzleRaw() {
     return new Promise(resolve => {
       const ROLES = [
         { who: "a clerk of the Master of Waters", ok: ["wet to the elbow", "carrying a brass water-gauge"], bad: ["dry as paper", "carrying a ledger"] },
@@ -38677,7 +38840,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // ---------- Inquiry VI: the Silent General ----------
-  function hillPuzzle() {
+  function hillPuzzle(...a) { return pzSkip(hillPuzzleRaw(...a)); }
+  function hillPuzzleRaw() {
     return new Promise(resolve => {
       const names = ["Gull Knoll", "the Old Gibbet", "Shepherd's Rise", "the Two Thorns", "Kiln Head"];
       let hills, ans;
@@ -38751,7 +38915,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- Inquiry VII: the Kingdom That Never Existed ----------
   const THREAD_OF = { cur1: "stave", cur2: "archive", cur3: "stave", cur4: "scholar", cur5: "archive", cur6: "ink" };
   const THREADS = { stave: "a five-lined stave", archive: "the Archive", scholar: "an old scholar", ink: "ink-black nails" };
-  function boardPuzzle() {
+  function boardPuzzle(...a) { return pzSkip(boardPuzzleRaw(...a)); }
+  function boardPuzzleRaw() {
     return new Promise(resolve => {
       const X = rx(), ids = X.cur.slice(), pick = {};
       const P = puzzleBox("The case board", "Every loose thread you've found. For each one, mark what it shares with the others. Then you'll see who's holding them.");
@@ -38892,7 +39057,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // ---------- the Relicsong Vault, and the Curator ----------
   const TONE_N = ["the root line", "the reed line", "the bell line", "the thread line", "the ember line"];
-  function vaultPuzzle() {
+  function vaultPuzzle(...a) { return pzSkip(vaultPuzzleRaw(...a)); }
+  function vaultPuzzleRaw() {
     return new Promise(resolve => {
       const code = Array.from({ length: 4 }, () => d(5) - 1), guess = [0, 0, 0, 0], tries = 8;
       const P = puzzleBox("The Vault door", "A round door of grey stone with five lines cut across it, like a stave. Under each line, a stud that sings a note when you press it. The door wants four notes. After each wrong phrase it hums: ● for a note in its place, ○ for a right note in the wrong place. " + tries + " tries.");
@@ -39171,7 +39337,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- Sounding: the tap language ----------
   // A phrase is shown (or named), then hidden; you tap it back on the stone. Feedback says how many
   // beats you had right from the start. show: how many times you can see it again; words: show the words, not the taps.
-  function tapGame({ title, hint, pat, tries = 3, show = 1, words = null }) {
+  function tapGame(...a) { return pzSkip(tapGameRaw(...a)); }
+  function tapGameRaw({ title, hint, pat, tries = 3, show = 1, words = null }) {
     return new Promise(resolve => {
       if (hasGear("tapstone") && !words) show++;
       const P = puzzleBox(title, hint);
@@ -39232,7 +39399,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // A lead door: compose a phrase from the words you know. Rules: need (words it must hold), weight
   // (the sum of its taps), first/last, never (a word it mustn't hold), max words. Any phrase that keeps
   // every rule opens it. Returns { ok, forced }.
-  function doorPuzzle({ title, hint, need = [], weight, first, last, never = [], max = 4, tries = 3 }) {
+  function doorPuzzle(...a) { return pzSkip(doorPuzzleRaw(...a)); }
+  function doorPuzzleRaw({ title, hint, need = [], weight, first, last, never = [], max = 4, tries = 3 }) {
     return new Promise(resolve => {
       const P = puzzleBox(title, hint);
       const line = el("div", "sd-taps sd-mine"), pal = el("div", "sd-pal");
@@ -39270,7 +39438,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // A flight of 6 landings, 4 steps wide. Some steps are hollow. Each landing's count of hollow steps
   // is pressed into its edge, and each column's count into the top. Tap a step to hear it (you have
   // a few taps), or step onto the next landing beside where you stand. A hollow step drops you back.
-  function stairPuzzle({ taps = 5 } = {}) {
+  function stairPuzzle(...a) { return pzSkip(stairPuzzleRaw(...a)); }
+  function stairPuzzleRaw({ taps = 5 } = {}) {
     return new Promise(resolve => {
       const R = 6, C = 4;
       let hol;
@@ -39335,7 +39504,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // ---------- the hush: young Vaelric's breath, held in the band ----------
   // Turn-based: the note drifts; breathe in or out to keep it inside the band. Eight breaths.
-  function hushPuzzle({ breaths = 8 } = {}) {
+  function hushPuzzle(...a) { return pzSkip(hushPuzzleRaw(...a)); }
+  function hushPuzzleRaw({ breaths = 8 } = {}) {
     return new Promise(resolve => {
       const P = puzzleBox("The hush", "Twelve wardens in a ring, whispering one note. Yours has to sit inside the others, not above them, not below. Each breath the night pulls your note one way or the other. Breathe in to lift it, out to lower it, or hold. Keep it in the band.");
       const bar = el("div", "pgrid tones"); bar.style.gridTemplateColumns = "repeat(11, 26px)";
@@ -40006,7 +40176,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Five sails, five belaying pins. Each pin works the lines of two sails (or one), and throwing it
   // sets a furled sail or brings in a set one. Make the sails match the bosun's call in the moves
   // given. hide: how many pins' lines are fouled (you don't know what they work until you try).
-  function sailsPuzzle({ title = "Make sail", hide = 0, spare = 2 } = {}) {
+  function sailsPuzzle(...a) { return pzSkip(sailsPuzzleRaw(...a)); }
+  function sailsPuzzleRaw({ title = "Make sail", hide = 0, spare = 2 } = {}) {
     return new Promise(resolve => {
       const SAILS = ["jib", "fore", "main", "mizzen", "spanker"];
       const PINS = [[0, 1], [1, 2], [2, 3], [3, 4], [4]];
@@ -40056,7 +40227,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- the powder room: which cartridge is damp? ----------
   // Eight cartridges, one heavy with damp. Two weighings on Gannet's little brass balance: put
   // cartridges on the left or right pan (click to move them), weigh, then name the damp one.
-  function powderPuzzle({ weighs = 2 } = {}) {
+  function powderPuzzle(...a) { return pzSkip(powderPuzzleRaw(...a)); }
+  function powderPuzzleRaw({ weighs = 2 } = {}) {
     return new Promise(resolve => {
       const N = 8, damp = d(N) - 1;
       const P = puzzleBox("The damp cartridge", "Eight paper cartridges, and one of them took the sea through a split seam: it's heavier than the rest, and it'll hang fire in a gun. Gannet's brass balance has two pans. Click a cartridge to put it on the left pan, again for the right, again to take it off. You get " + weighs + " weighings. Then name the damp one.");
@@ -40102,7 +40274,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // You and Dace each roll three bones and see only your own. Take turns calling the total of all
   // six: each call must be higher than the last. Instead of calling, you can say "Liar": the bones
   // come up, and if the total is less than the call, the caller loses the hand. First to two hands.
-  function bonesGame({ who = "Dace", peek = false } = {}) {
+  function bonesGame(...a) { return pzSkip(bonesGameRaw(...a)); }
+  function bonesGameRaw({ who = "Dace", peek = false } = {}) {
     return new Promise(resolve => {
       const P = puzzleBox("Bones", "You and " + who + " each shake three bones in a cup and look at your own. Take turns calling what all six add up to, at least: each call must be higher than the last. Or call <b>Liar</b>, and the cups come up. If the six come to less than the call, whoever made it loses the hand. First to two hands." + (peek ? " You've a quick hand: once a game, you can try for a look at one of " + who + "'s bones." : ""));
       const mine = el("div", "sd-taps"), log = el("div", "lockhist");
@@ -40158,7 +40331,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // A grid of water with rocks in it. Each move, the ship goes a square the way you steer, and then
   // the current sets it a square more, the way the tide-table says for that move. Touch a rock and
   // you're thrown back where you were, with the hull stove in. Reach the cove before the moves run out.
-  function reckonPuzzle({ moves = 12 } = {}) {
+  function reckonPuzzle(...a) { return pzSkip(reckonPuzzleRaw(...a)); }
+  function reckonPuzzleRaw({ moves = 12 } = {}) {
     return new Promise(resolve => {
       const W = 7, H = 6, DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0], "·": [0, 0] };
       let rocks, start = [0, H - 1], goal = [W - 1, 0], tide;
@@ -40214,7 +40388,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // ---------- the shares: dividing a prize by the Articles ----------
   // A dial for an answer: −10, −1, +1, +10. Two tries for each question.
-  function dialAnswer({ title, hint, ans, start = 0 }) {
+  function dialAnswer(...a) { return pzSkip(dialAnswerRaw(...a)); }
+  function dialAnswerRaw({ title, hint, ans, start = 0 }) {
     return new Promise(resolve => {
       const P = puzzleBox(title, hint);
       const show = el("div", "sd-taps"); P.body.appendChild(show);
@@ -40235,7 +40410,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // ---------- the signal: a Saltwrit hoist, worked out from two you've seen ----------
-  function flagPuzzle({ key = 0 } = {}) {
+  function flagPuzzle(...a) { return pzSkip(flagPuzzleRaw(...a)); }
+  function flagPuzzleRaw({ key = 0 } = {}) {
     return new Promise(resolve => {
       const FL = { red: ["🟥", "red"], blue: ["🟦", "blue"], black: ["⬛", "black"], gold: ["🟨", "gold"], white: ["⬜", "white"], green: ["🟩", "green"] };
       const MEAN = { red: "the enemy", blue: "hold off", gold: "come in", black: "at dawn", white: "at night", green: "the pressed men" };
@@ -40265,7 +40441,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // ---------- the count-ropes: retying what the Hushed untied ----------
-  function knotPuzzle({ len = 5, tries = 3, looks = 1 } = {}) {
+  function knotPuzzle(...a) { return pzSkip(knotPuzzleRaw(...a)); }
+  function knotPuzzleRaw({ len = 5, tries = 3, looks = 1 } = {}) {
     return new Promise(resolve => {
       const K = { eye: "◯", eight: "∞", hitch: "⌇", stop: "●" };
       const ks = Object.keys(K), pat = [...Array(len)].map(() => ks[d(ks.length) - 1]);
@@ -41148,7 +41325,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- puzzles ----------
   // The thread's message: knots in a silver thread, each with a word and a number of turns. The
   // thread was wound from the least-turned knot to the most. Read them in that order.
-  function threadPuzzle() {
+  function threadPuzzle(...a) { return pzSkip(threadPuzzleRaw(...a)); }
+  function threadPuzzleRaw() {
     return new Promise(resolve => {
       const WORDS = ["Ostle Ford", "the Tollmill", "a sleeper", "named Ysolt", "she has drawn", "what the Cascade", "will do", "to the east"];
       const turns = []; while (turns.length < WORDS.length) { const n = 1 + d(12); if (!turns.includes(n)) turns.push(n); }
@@ -41174,7 +41352,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // Ysolt's bearings: she speaks only in the language of maps. Find the square she means from two
   // (or three) bearings off the landmarks on the millpond floor.
-  function bearingPuzzle({ marks = 2, tries = 3 } = {}) {
+  function bearingPuzzle(...a) { return pzSkip(bearingPuzzleRaw(...a)); }
+  function bearingPuzzleRaw({ marks = 2, tries = 3 } = {}) {
     return new Promise(resolve => {
       const N = 6, LM = [["M", "the millwheel"], ["C", "the chapel bell"], ["O", "the hanging oak"], ["S", "the sluice"]];
       const cells = new Set(), pos = {};
@@ -41207,7 +41386,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // Ysolt's sheets: nine squares of map, shuffled and turned. Turn each one (tap) until every road and
   // river runs on into the next sheet, and nothing runs off the edge.
-  function sheetsPuzzle({ turns = 30 } = {}) {
+  function sheetsPuzzle(...a) { return pzSkip(sheetsPuzzleRaw(...a)); }
+  function sheetsPuzzleRaw({ turns = 30 } = {}) {
     return new Promise(resolve => {
       const N = 3, E = [1, 2, 4, 8]; // N E S W
       const tiles = Array(N * N).fill(0);
@@ -41243,7 +41423,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The masked dinner: five of the Hinge, five masks. Match them from what you overheard.
-  function masksPuzzle(fifth) {
+  function masksPuzzle(...a) { return pzSkip(masksPuzzleRaw(...a)); }
+  function masksPuzzleRaw(fifth) {
     return new Promise(resolve => {
       const PEOPLE = [["farrant", "Dame Odile Farrant", "who holds the granaries of Rahdaria"], ["strand", "Lady Imelda Strand", "of the glass guild of Sulmara"], ["hale", "Paymaster Cyprian Hale", "who keeps the Saltwrit's purse"], ["calloway", "Master Joss Calloway", "who built the canals of the east"], ["fifth", fifth[0], fifth[1]]];
       const MASKS = ["Hare", "Heron", "Wolf", "Moth", "Key"];
@@ -41269,7 +41450,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The counter-peal: the great bell rings the Leaning's peal once. Ring it back, backwards.
-  function pealPuzzle({ len = 6, tries = 3 } = {}) {
+  function pealPuzzle(...a) { return pzSkip(pealPuzzleRaw(...a)); }
+  function pealPuzzleRaw({ len = 6, tries = 3 } = {}) {
     return new Promise(resolve => {
       const BELLS = ["Treble", "Second", "Third", "Tenor"], G = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ"];
       const pat = [...Array(len)].map(() => d(4) - 1), goal = pat.slice().reverse();
@@ -42034,7 +42216,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The road through a place that came back wrong: six landmarks, shuffled. Put them back in the
   // order the road-song gives (west to east), by swapping two at a time, then walk it. Clues are drawn
   // at random until only one order fits.
-  function orderPuzzle({ n = 6, tries = 3 } = {}) {
+  function orderPuzzle(...a) { return pzSkip(orderPuzzleRaw(...a)); }
+  function orderPuzzleRaw({ n = 6, tries = 3 } = {}) {
     return new Promise(resolve => {
       const ALL = ["the milestone", "the mill", "the chapel", "the ford", "the hanging oak", "the gibbet", "the tithe barn", "the well"];
       const items = ALL.slice().sort(() => Math.random() - 0.5).slice(0, n);
@@ -42081,7 +42264,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Under the white, the first map's legend is cut in survey stones: a line of the Quire's letters.
   // Some letters you know off older maps. Give the rest a letter each (tap to turn through the letters
   // that are left) until the line reads. Two readings.
-  function legendPuzzle({ tries = 2 } = {}) {
+  function legendPuzzle(...a) { return pzSkip(legendPuzzleRaw(...a)); }
+  function legendPuzzleRaw({ tries = 2 } = {}) {
     return new Promise(resolve => {
       const LINES = ["WHAT IS DRAWN IS HELD", "WE DREW IT TO HOLD IT STILL", "THE MAP HOLDS THE LAND STILL"];
       const line = LINES[d(LINES.length) - 1];
@@ -44189,7 +44373,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Fog in the Saltbones: the chart gives the channel's soundings at high water; it's low water now,
   // so the true heading reads two fathoms less than the chart. At each step one heading shows white
   // water (rocks), and two don't. Cast the lead (casts are limited) and steer.
-  function fogPuzzle({ casts = 6, steps = 5 } = {}) {
+  function fogPuzzle(...a) { return pzSkip(fogPuzzleRaw(...a)); }
+  function fogPuzzleRaw({ casts = 6, steps = 5 } = {}) {
     return new Promise(resolve => {
       const chart = [...Array(steps)].map(() => 5 + d(5));
       const HD = ["port", "ahead", "starboard"];
@@ -44229,7 +44414,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // The Constant Ann's log: five loose pages. Put them in order. Two of the moons are torn away, and
   // the water casks run down, except where the rain filled two of them.
-  function logPuzzle() {
+  function logPuzzle(...a) { return pzSkip(logPuzzleRaw(...a)); }
+  function logPuzzleRaw() {
     return new Promise(resolve => {
       const PAGES = [
         ["🌑", "First day out of Rahdaria. <b>Casks: 14.</b> Captain Ambery keeps to his cabin with the chart and won't let the mates in."],
@@ -44267,7 +44453,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Wreckers' lights: the true Saltbones Light shows long, short, short, then dark, over and over.
   // One false light shows a near miss; the other is a lantern swung by hand, which is right for a
   // cycle and then isn't. Watch longer (twice at most) before you steer.
-  function lightsPuzzle() {
+  function lightsPuzzle(...a) { return pzSkip(lightsPuzzleRaw(...a)); }
+  function lightsPuzzleRaw() {
     return new Promise(resolve => {
       const L = "▬", S1 = "●", Dk = "·";
       const TRUE = [L, S1, S1, Dk];
@@ -44300,7 +44487,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // The chart: four pieces, each with an edge on every side. Lay them two by two so that every edge
   // that touches another piece matches it, and the open sea is all round the outside.
-  function chartPuzzle() {
+  function chartPuzzle(...a) { return pzSkip(chartPuzzleRaw(...a)); }
+  function chartPuzzleRaw() {
     return new Promise(resolve => {
       const SYM = { sea: "〰", reef: "▲", sand: "∴", cliff: "▮", river: "≈" };
       // edges: [N, E, S, W]. Solved layout: 0 TL, 1 TR, 2 BL, 3 BR.
@@ -44345,7 +44533,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The knot-lock: three ropes of knots on the hoard door. Add them up, and the lock wants the sea's tenth.
-  function knotLock({ legend = false } = {}) {
+  function knotLock(...a) { return pzSkip(knotLockRaw(...a)); }
+  function knotLockRaw({ legend = false } = {}) {
     return new Promise(resolve => {
       const K = { o: ["●", 1], f: ["∞", 5], dbl: ["◎", 10] };
       let ropes;
@@ -45161,7 +45350,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The tide over three bars. Rule of twelfths: the tide makes 1, 2, 3, 3, 2, 1 twelfths of its range in the
   // six hours after low water, and goes out the same way. Cross the bars an hour apart; at each one the water
   // (low-water depth + the tide) must be at least her draught.
-  function shTidePuzzle(draught) {
+  function shTidePuzzle(...a) { return pzSkip(shTidePuzzleRaw(...a)); }
+  function shTidePuzzleRaw(draught) {
     return new Promise(resolve => {
       const H = [0, 1, 3, 6, 9, 11, 12, 11, 9, 6, 3, 1, 0];
       let bars, good;
@@ -45380,7 +45570,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
   };
   // The Hesk answer: the timber-choir sings a phrase, and the answer follows one hidden rule. Two examples, then three to answer.
-  function shSongPuzzle() {
+  function shSongPuzzle(...a) { return pzSkip(shSongPuzzleRaw(...a)); }
+  function shSongPuzzleRaw() {
     return new Promise(resolve => {
       const T = ["high", "mid", "low"], G = { high: "▲", mid: "■", low: "▼" };
       const down = (x) => T[(T.indexOf(x) + 1) % 3], up = (x) => T[(T.indexOf(x) + 2) % 3];
@@ -45406,7 +45597,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // The Tolling Hour's rooms: a 3×3 grid, each room costs breath to swim through. Swim from the hatch to the
   // spring room; coming back the same way costs the same again.
-  function shBreathPuzzle() {
+  function shBreathPuzzle(...a) { return pzSkip(shBreathPuzzleRaw(...a)); }
+  function shBreathPuzzleRaw() {
     return new Promise(resolve => {
       const cost = Array.from({ length: 9 }, () => d(3));
       cost[0] = 1; cost[8] = 1;
@@ -45435,7 +45627,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Keast Bank: a hidden hill in a 5×5 sea. A cast of the lead anywhere gives the depth, which is 3 fathoms
   // over the top and 4 more for every square away from it (across and down counted together). Find the top
   // in five casts or fewer, and anchor on it.
-  function shSoundPuzzle() {
+  function shSoundPuzzle(...a) { return pzSkip(shSoundPuzzleRaw(...a)); }
+  function shSoundPuzzleRaw() {
     return new Promise(resolve => {
       const N = 5, top = d(N * N) - 1, ty = top / N | 0, tx = top % N;
       const depth = (i) => 3 + 4 * (Math.abs((i / N | 0) - ty) + Math.abs(i % N - tx));
@@ -50935,7 +51128,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The room on screen. Returns { ok, why: "drown" | "crack" | "quit", moves }.
   // o: { free: free flips (the Flip Charm), title, hint }
   const RM_GLYPH = { "#": "", ".": "", "~": "", w: "●", "=": "═", _: "", P: "▢", p: "▢", D: "▥", d: "▥", K: "⚷", a: "◇", b: "◆", U: "∩", T: "⋰", X: "◎", L: "╧" };
-  function rmRoomPuzzle(key, o = {}) {
+  function rmRoomPuzzle(...a) { return pzSkip(rmRoomPuzzleRaw(...a)); }
+  function rmRoomPuzzleRaw(key, o = {}) {
     return new Promise(resolve => {
       const M = rm(), defs = RM_ROOMS[key], def = defs[(M.shift + (o.seed || 0)) % defs.length];
       const R = rmRoomInit(def, (M.shift + (o.seed || 0)) % 2 === 1);
@@ -51069,7 +51263,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
     return lit;
   }
-  function rootPuzzle({ H = 5, W = 6, pairs = 1, budget = null, title = "Root routing", hint = "" } = {}) {
+  function rootPuzzle(...a) { return pzSkip(rootPuzzleRaw(...a)); }
+  function rootPuzzleRaw({ H = 5, W = 6, pairs = 1, budget = null, title = "Root routing", hint = "" } = {}) {
     return new Promise(resolve => {
       const T = rtMake(H, W, pairs);
       const P = puzzleBox(title, hint || ("Living roots run under the floor like pipes. Tap a root to turn it a quarter. Carry the warmth from the brazier on the left (" + (pairs > 1 ? "both of them" : "◉") + ") along the roots to the door on the right" + (pairs > 1 ? ", each to its own door, without the two lines touching" : "") + "." + (budget ? " The frost kills the roots after <b>" + budget + "</b> turns." : "")));
@@ -51125,7 +51320,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { t: "<i>Half a ring before the Cascade, on the middle day of the season, I first heard the ice drip.</i> (A ring has four seasons; the middle day is the sixth.)", y: 999, s: 1, d: 6 },
     { t: "<i>The last frost before the tearing, on the last day of its season, two rings short of the thousandth.</i>", y: 998, s: 3, d: 12 }
   ];
-  function ringCountPuzzle({ drag = false, tries = 3 } = {}) {
+  function ringCountPuzzle(...a) { return pzSkip(ringCountPuzzleRaw(...a)); }
+  function ringCountPuzzleRaw({ drag = false, tries = 3 } = {}) {
     return new Promise(resolve => {
       const C = RC_CLUES[d(RC_CLUES.length) - 1];
       const v = { y: 990 + d(10) - 1, s: d(4) - 1, d: d(12) };
@@ -51160,7 +51356,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- frost mirrors: bounce the light to the crystal ----------
   // Ice mirrors in a grid, each one / or \ (tap to turn). The light comes in from the left. Each mirror
   // takes only so many reflections before it cracks (the number on it). Returns { ok }.
-  function mirrorPuzzle({ H = 6, W = 7, decoys = 3, tries = 3 } = {}) {
+  function mirrorPuzzle(...a) { return pzSkip(mirrorPuzzleRaw(...a)); }
+  function mirrorPuzzleRaw({ H = 6, W = 7, decoys = 3, tries = 3 } = {}) {
     return new Promise(resolve => {
       let L = null;
       for (let guard = 0; guard < 600 && !L; guard++) {
@@ -51232,7 +51429,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- frozen witnesses: one of the three is lying ----------
   // Three people frozen in the moment of the Cascade, each pointing at who opened which door. One of
   // them lies (in both times, if you flip). Find the door. Generated so only one door fits.
-  function witnessPuzzle({ flip = false } = {}) {
+  function witnessPuzzle(...a) { return pzSkip(witnessPuzzleRaw(...a)); }
+  function witnessPuzzleRaw({ flip = false } = {}) {
     return new Promise(resolve => {
       const DOOR = ["the left door", "the middle door", "the right door"], WHO = ["the warden", "the miller's girl", "the soldier"];
       const mkS = () => {
@@ -51261,7 +51459,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // ---------- rewind the roots: play the light back in reverse ----------
-  function rewindPuzzle({ lens = [3, 4, 5], twice = false } = {}) {
+  function rewindPuzzle(...a) { return pzSkip(rewindPuzzleRaw(...a)); }
+  function rewindPuzzleRaw({ lens = [3, 4, 5], twice = false } = {}) {
     return new Promise(resolve => {
       const N = 6, P = puzzleBox("Rewind the roots", "Six roots in the door light up one after another, then go dark. Touch them back in <b>reverse</b> order to rewind them. Each rewind opens a petal of the door. A wrong root, and that petal freezes shut" + (twice ? ". Some roots light twice." : "."));
       const ring = el("div", "rw-ring"); P.body.appendChild(ring);
@@ -51299,7 +51498,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Ice blocks on scales that hold doors shut. You move one block a turn (or wait). At the end of each
   // turn every block melts a pound lighter, and a scale whose load is exactly its mark tips and wedges
   // its door open, freezing whatever's on it in place. Wedge all three. Generated from a plan that works.
-  function weightsPuzzle({ blocks = 5, slack = 3 } = {}) {
+  function weightsPuzzle(...a) { return pzSkip(weightsPuzzleRaw(...a)); }
+  function weightsPuzzleRaw({ blocks = 5, slack = 3 } = {}) {
     return new Promise(resolve => {
       let gen = null;
       for (let guard = 0; guard < 3000 && !gen; guard++) {
@@ -51351,7 +51551,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // ---------- whiteout: a fog room, crossed from memory ----------
-  function whiteoutPuzzle({ len = 6 } = {}) {
+  function whiteoutPuzzle(...a) { return pzSkip(whiteoutPuzzleRaw(...a)); }
+  function whiteoutPuzzleRaw({ len = 6 } = {}) {
     return new Promise(resolve => {
       const ARW = ["↑", "→", "↓", "←"], seq = [...Array(len)].map(() => d(4) - 1);
       const P = puzzleBox("Whiteout", "Fog off the ice, so thick you can't see your own boots. For a moment, before it closes, you can see the path across: " + len + " steps. Then you'll have to walk it from memory.");
@@ -51873,7 +52074,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // Reading the ledger and the gossip: which waystation is the caravan making for? One clue in each
   // line; together, only one waystation fits.
-  function caravanPuzzle() {
+  function caravanPuzzle(...a) { return pzSkip(caravanPuzzleRaw(...a)); }
+  function caravanPuzzleRaw() {
     return new Promise(resolve => {
       const WS = [
         { n: "Tallowby", k: "salt", road: "north", inn: true },
@@ -52061,7 +52263,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     else await say("Maelis nods, as if they expected it. In the morning they're gone, and so is their map, and their tracks go north.");
   }
   // Inventing Kindling: five mixes of salt to ash; one burns. Three tries, and each tells you which way.
-  function kindlePuzzle() {
+  function kindlePuzzle(...a) { return pzSkip(kindlePuzzleRaw(...a)); }
+  function kindlePuzzleRaw() {
     return new Promise(resolve => {
       const MIX = [[1, 3], [1, 2], [1, 1], [2, 1], [3, 1]], best = d(5) - 1;
       const P = puzzleBox("Salt and ash", "Grey salt makes a fire spit and flare; ash makes it slow and steady. Somewhere between, there's a mix that won't go out in the wind. Try a pinch of each mix in the coals. You've enough for three tries.");
@@ -53791,7 +53994,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // (they're stitched together). Set every one back the way it was. You can't see the way it was
   // except by looking through the rings, a few times, for a breath each; and you can always see how
   // many are right.
-  function rsTear(o) {
+  function rsTear(...a) { return pzSkip(rsTearRaw(...a)); }
+  function rsTearRaw(o) {
     return new Promise(resolve => {
       const n = o.things.length, G = o.glyphs || ["◇", "◈", "◆"], looks0 = o.looks ?? rsLooks();
       const P = puzzleBox(o.title, o.hint);
@@ -53844,7 +54048,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- the ring-lock: words on turning rings ----------
   // Rings of letters turn past a slot. Turning one ring drags the ring below it the other way.
   // Set the slot to read the word.
-  function rsRings(o) {
+  function rsRings(...a) { return pzSkip(rsRingsRaw(...a)); }
+  function rsRingsRaw(o) {
     return new Promise(resolve => {
       const W = o.word.toUpperCase(), R = W.length, L = 8, ABC = "ABCDEFGHIKLMNOPRSTUVWY";
       const rings = [], off = [];
@@ -54486,7 +54691,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const back = p.slice(1, -1).reverse();
     return p.concat(back);
   }
-  function lhWatch(key, o = {}) {
+  function lhWatch(...a) { return pzSkip(lhWatchRaw(...a)); }
+  function lhWatchRaw(key, o = {}) {
     tip("watch");
     const R = LH_ROUNDS[key], H = R.map.length, W = R.map[0].length;
     return new Promise(resolve => {
@@ -54608,7 +54814,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const M = new Set(["1,1", "4,2", "2,3", "0,4", "5,0", "3,4"]);
     return { M, num: (x, y) => nb(x, y).filter(([a, b]) => M.has(a + "," + b)).length, nb };
   }
-  function lhFloor(o = {}) {
+  function lhFloor(...a) { return pzSkip(lhFloorRaw(...a)); }
+  function lhFloorRaw(o = {}) {
     tip("floor");
     const W = 6, H = 6, F = lhFloorMake(W, H, o.plates || 8);
     return new Promise(resolve => {
@@ -54657,7 +54864,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Four pins, each set to one of five heights. Try the pins and the lock answers: a click for each pin at
   // the right height, a tick for each right height on the wrong pin. Eight tries; past the fifth, the
   // lock bites.
-  function lhPins(o = {}) {
+  function lhPins(...a) { return pzSkip(lhPinsRaw(...a)); }
+  function lhPinsRaw(o = {}) {
     tip("pins");
     return new Promise(resolve => {
       const N = 4, K = 5, secret = Array.from({ length: N }, () => d(K)), cur = Array(N).fill(1), known = new Set();
@@ -54701,7 +54909,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // Grell's cage hangs off a boom over the falls. Its counterweight is a cistern: with the right weight in it,
   // the boom swings the cage in to the ledge. Pour between three cisterns (each pour runs until one's empty
   // or the other's full) to leave exactly the right measure in the counterweight.
-  function lhSluices(o = {}) {
+  function lhSluices(...a) { return pzSkip(lhSluicesRaw(...a)); }
+  function lhSluicesRaw(o = {}) {
     tip("sluice");
     const SETS = [[8, 5, 3, 4], [10, 7, 3, 5], [12, 7, 5, 6], [9, 7, 4, 6]];
     const solve = (cap, tgt) => { const start = [cap[0], 0, 0], key = (s) => s.join(","), seen = new Map([[key(start), 0]]), q = [start]; while (q.length) { const s = q.shift(), n = seen.get(key(s)); if (s[0] === tgt) return n; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if (i === j) continue; const t = s.slice(), m = Math.min(t[i], cap[j] - t[j]); if (!m) continue; t[i] -= m; t[j] += m; if (!seen.has(key(t))) { seen.set(key(t), n + 1); q.push(t); } } } return 99; };
@@ -55385,7 +55594,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // A grid of root-tunnels. You see your map; the map is wrong in places, and every few steps the roots
   // move and it's wronger. Walk into a root your map didn't show and it costs you. Your companion can
   // see the true paths, a little way round: ask, and it's right, every time, and the Heart grows.
-  function htMaze() {
+  function htMaze(...a) { return pzSkip(htMazeRaw(...a)); }
+  function htMazeRaw() {
     tip("htpaths");
     const H = ht(), W = 7, Hh = 7, who = htW().name;
     return new Promise(resolve => {
@@ -55651,7 +55861,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // two squares of him, or cutting within three, and he hears you. If he walks into you while you're
   // holding still, he walks through. Cut his three knots (the eyes he sees the paths by) and he's done.
   const HT_HALL = ["k..#..k", ".......", "#.#.#.#", "...k...", ".#...#.", "...S..."];
-  function htKingGrid() {
+  function htKingGrid(...a) { return pzSkip(htKingGridRaw(...a)); }
+  function htKingGridRaw() {
     tip("htking");
     const H = ht(), W = 7, Hh = HT_HALL.length;
     return new Promise(resolve => {
@@ -56290,7 +56501,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
   }
   // Laying out the case: pick exactly the cards that prove it. A card that proves nothing costs you a try.
-  function dcLay({ k, title, hint, need, pick, tries = 3 }) {
+  function dcLay(...a) { return pzSkip(dcLayRaw(...a)); }
+  function dcLayRaw({ k, title, hint, need, pick, tries = 3 }) {
     return new Promise(resolve => {
       const C = dcCase(k), have = C.clues.slice();
       const P = puzzleBox(title, hint + " Pick " + pick + ". " + tries + " tries before they stop listening.");
@@ -56359,7 +56571,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     return true;
   }
   // A logic grid: rows × columns, each cell cycles through its column's values. Check up to three times.
-  function dcGrid({ title, hint, rows, cols, vals, clues, answer, checks = 3, tipKey }) {
+  function dcGrid(...a) { return pzSkip(dcGridRaw(...a)); }
+  function dcGridRaw({ title, hint, rows, cols, vals, clues, answer, checks = 3, tipKey }) {
     if (tipKey) tip(tipKey);
     return new Promise(resolve => {
       const P = puzzleBox(title, hint);
@@ -56396,7 +56609,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // A plain pick-one puzzle box: a question, a few options, a number of tries.
-  function dcPick({ title, hint, body, opts, right, tries = 2, done }) {
+  function dcPick(...a) { return pzSkip(dcPickRaw(...a)); }
+  function dcPickRaw({ title, hint, body, opts, right, tries = 2, done }) {
     return new Promise(resolve => {
       const P = puzzleBox(title, hint);
       if (body) P.body.appendChild(typeof body === "string" ? el("div", "dc-body", body) : body);
@@ -56449,7 +56663,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     ["Old Thursk", "quern", "north well"], ["the Wellbys", "mill", "south well"]
   ];
   const DC_FLOUR = { mill: "grinds at Haskin's mill", quern: "grinds at home, with a hand-quern", bought: "buys bread from the Orlenford carrier" };
-  function dcVillage() {
+  function dcVillage(...a) { return pzSkip(dcVillageRaw(...a)); }
+  function dcVillageRaw() {
     tip("dcvillage");
     return new Promise(resolve => {
       const looks = 7 + (bg("historian") ? 1 : 0);
@@ -56667,7 +56882,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   };
   const DC_CHARTER = { g: 1, t: 1, and: 1, d: 0, y: 0 };
   const DC_FORM = { g: ["a short g", "a long-tailed g"], t: ["two strokes across tt", "one stroke across tt"], and: ["a looped and-sign", "an and-sign like a 7"], d: ["a straight d", "a hooked d"], y: ["a plain y", "a dotted y"] };
-  function dcScribe() {
+  function dcScribe(...a) { return pzSkip(dcScribeRaw(...a)); }
+  function dcScribeRaw() {
     tip("dcscribe");
     return new Promise(resolve => {
       const looks = 3 + (bg("historian") ? 1 : 0);
@@ -56721,7 +56937,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     ["“Some clerk wrote it out fair, in good faith. Which clerk hardly matters.”", "chand"],
     ["“My lord Ravell has never so much as seen the Ferrand ring.”", "cbook"]
   ];
-  function dcHearing(k) {
+  function dcHearing(...a) { return pzSkip(dcHearingRaw(...a)); }
+  function dcHearingRaw(k) {
     tip("dchearing");
     return new Promise(resolve => {
       const C = dcCase(k), have = C.clues.slice();
@@ -56891,7 +57108,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { s: ["tall", "keys", "monk", "no", "compline"], opts: ["The tall brother with keys was not at Compline.", "The keys were not tall.", "The brother at Compline had no keys."], right: 0 },
     { s: ["carry", "well"], opts: ["Somebody drew water from the well.", "Carried to the well.", "The well was carried."], right: 1 }
   ];
-  function dcSigns(known) {
+  function dcSigns(...a) { return pzSkip(dcSignsRaw(...a)); }
+  function dcSignsRaw(known) {
     tip("dcsigns");
     return new Promise(resolve => {
       const P = puzzleBox("Brother Wulfram's signs", "The night porter keeps the Rule of silence. He'll answer in signs. Below are the signs you learned on the cellarer's board" + (known.length < 12 ? ", and the ones you didn't, as you see them" : "") + ". Read each sentence. Two wrong and he stops signing.");
@@ -57036,7 +57254,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     ["Saltmere Salters, Lady Day", "VVVvvv", "VVVvvv", false], ["Hobbes and Daughter", "VVvvvv", "VVvv", true], ["the Brine Pans at Gull Point", "VVVVv", "VVVVv", false],
     ["Mother Strake's boilery", "VVVvv", "VVvv", true], ["the Saltmere Salters, Midsummer", "VVVVVvv", "VVVvv", true], ["Ancel the carter", "Vvvv", "Vvvv", false]
   ];
-  function dcTally() {
+  function dcTally(...a) { return pzSkip(dcTallyRaw(...a)); }
+  function dcTallyRaw() {
     tip("dctally");
     return new Promise(resolve => {
       const P = puzzleBox("The tally sticks", "Each payment of the salt tax is notched across a hazel stick, and the stick is split down its length: the salter keeps one half, the customs house the other. Laid together, the notches must meet. V is a pound, v a shilling. Mark every customs half that's been recut, then check. Two checks.");
@@ -57211,7 +57430,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // The old tunnels: walk them, listening. Rock carries sound in a straight line, so the knocking is
   // loudest where you're nearest Robin as the crow flies, even when the tunnels don't go that way.
   const DC_TUNNELS = ["S....#..", "##.#.#.#", "...#....", ".#.####.", ".#....#.", ".###.T#."];
-  function dcKnock(C) {
+  function dcKnock(...a) { return pzSkip(dcKnockRaw(...a)); }
+  function dcKnockRaw(C) {
     tip("dcknock");
     return new Promise(resolve => {
       const G = DC_TUNNELS.map(r => r.split("")), H = G.length, W = G[0].length;
@@ -57365,7 +57585,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     ["The watchman's lodge, by the cot", "Hard black crusty lumps that crumble to a gritty powder, and a stink of burnt hair that makes you gag.", true],
     ["The cloth store, south bay", "Cinders of rope, and a few charred laths. Under them, nothing at all.", false]
   ];
-  function dcAsh() {
+  function dcAsh(...a) { return pzSkip(dcAshRaw(...a)); }
+  function dcAshRaw() {
     tip("dcash");
     return new Promise(resolve => {
       const P = puzzleBox("What burned", "Six piles of ash from the Clothiers' Hall. Burnt wool stinks of burnt hair and leaves hard, crusty lumps. Mark every pile that was wool. Two checks.");
@@ -57618,7 +57839,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- Part CXXXIII: the Counting House ----------
   // Fit the seven halves: each half's burned end has to meet the next one's. Tap them in order.
   const DC_ENDS = { haverly: ["▏", "◣"], castellane: ["◣", "◆"], orlenford: ["◆", "◥"], saltmere: ["◥", "●"], copperdeep: ["●", "◤"], thornwick: ["◤", "▲"], vellmarch: ["▲", "▕"] };
-  function dcJoin() {
+  function dcJoin(...a) { return pzSkip(dcJoinRaw(...a)); }
+  function dcJoinRaw() {
     tip("dcjoin");
     return new Promise(resolve => {
       const P = puzzleBox("Seven halves", "Each half of the Saint's tally sticks has two burned ends, cut to fit the next. Lay them end to end: start with the one whose end is flat, and each one after has to fit the last. Three mistakes and the burned ends crumble.");
@@ -57665,7 +57887,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (K8 && K8.fate === "free") E.push({ k: "lisbet", name: "Lisbet Cullis, on the stand", what: "Her own courier, who swore on Kettledrop's register to tell them everything.", n: (D.rep.vellmarch || 0) >= 1 ? 2 : -1 });
     return E;
   }
-  function dcJury() {
+  function dcJury(...a) { return pzSkip(dcJuryRaw(...a)); }
+  function dcJuryRaw() {
     tip("dcjury");
     return new Promise(resolve => {
       const E = dcEvidence();
@@ -57904,7 +58127,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // One quick decision: a bar runs, and you tap (or hold) while it's in the gold.
   // kind "tap": one tap in the window. "hold": press and keep holding until the bar is full.
   // "swerve": n glints come one at a time; tap each before it passes.
-  function dcQuick({ title, hint, label, kind = "tap", win = 1500, n = 3 }) {
+  function dcQuick(...a) { return pzSkip(dcQuickRaw(...a)); }
+  function dcQuickRaw({ title, hint, label, kind = "tap", win = 1500, n = 3 }) {
     tip("dcquick");
     return new Promise(resolve => {
       const P = puzzleBox(title, hint);
@@ -57957,7 +58181,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // The Mirage: two riders on the shimmer. The real one throws a shadow and kicks up dust.
-  function dcMirage() {
+  function dcMirage(...a) { return pzSkip(dcMirageRaw(...a)); }
+  function dcMirageRaw() {
     return new Promise(resolve => {
       const P = puzzleBox("Two riders", "Heat shimmer. One rider ahead on the left, one on the right, and a lake glittering where no lake should be. One of them is her. The other is the sky lying on the sand.");
       P.box.classList.add("dc-mirage");
@@ -58366,7 +58591,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   // Pairing: tap something on the left, then what it goes with on the right. Check up to `tries` times.
-  function ubMatch({ title, hint, left, right, answer, tries = 3 }) {
+  function ubMatch(...a) { return pzSkip(ubMatchRaw(...a)); }
+  function ubMatchRaw({ title, hint, left, right, answer, tries = 3 }) {
     return new Promise(resolve => {
       const P = puzzleBox(title, hint + " " + tries + " checks.");
       P.box.classList.add("ub-match");
@@ -58397,7 +58623,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // Lips and words: each witness says three things; one of them is a lie. Elsabet tells you what
   // their face did. Mark the lie in each. Every lie you catch shows you who they glanced at.
-  function ubLips({ title, hint, wit, checks = 2 }) {
+  function ubLips(...a) { return pzSkip(ubLipsRaw(...a)); }
+  function ubLipsRaw({ title, hint, wit, checks = 2 }) {
     return new Promise(resolve => {
       const P = puzzleBox(title, hint);
       P.box.classList.add("ub-lips");
@@ -58424,7 +58651,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // Your journal: tap each page you think is forged. Then check.
-  function ubPages({ title, hint, pages, checks = 2 }) {
+  function ubPages(...a) { return pzSkip(ubPagesRaw(...a)); }
+  function ubPagesRaw({ title, hint, pages, checks = 2 }) {
     tip("ubjournal");
     return new Promise(resolve => {
       const P = puzzleBox(title, hint);
@@ -59082,7 +59310,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // ---------- the puzzles ----------
   // Put things in order: tap them one after another. Tap a numbered one to take it, and every one after it, back.
-  function llOrder({ title, hint, facts, items, answer, tries = 3, word }) {
+  function llOrder(...a) { return pzSkip(llOrderRaw(...a)); }
+  function llOrderRaw({ title, hint, facts, items, answer, tries = 3, word }) {
     return new Promise(resolve => {
       const P = puzzleBox(title, hint + " " + tries + " checks.");
       P.box.classList.add("ll-order");
@@ -59114,7 +59343,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // The Lamplighter's cipher: every letter moved on along the alphabet. Turn the dial until it reads.
   const llShift = (t, n) => t.replace(/[A-Z]/g, ch => String.fromCharCode((ch.charCodeAt(0) - 65 + n + 26) % 26 + 65));
-  function llCipher({ title, hint, plain, key, tries = 3 }) {
+  function llCipher(...a) { return pzSkip(llCipherRaw(...a)); }
+  function llCipherRaw({ title, hint, plain, key, tries = 3 }) {
     tip("llcipher");
     return new Promise(resolve => {
       const ct = llShift(plain, key);
@@ -59141,7 +59371,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     });
   }
   // Objection: pick something the witness said, and the evidence that says otherwise.
-  function llPress({ title, hint, says, cards, pairs, need, strikes = 3 }) {
+  function llPress(...a) { return pzSkip(llPressRaw(...a)); }
+  function llPressRaw({ title, hint, says, cards, pairs, need, strikes = 3 }) {
     tip("llpress");
     return new Promise(resolve => {
       const P = puzzleBox(title, hint + " " + strikes + " wrong objections and the court stops listening.");
@@ -59173,7 +59404,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // A walk through the streets: one square a quarter-bell, past the places he was seen, to a door.
   // grid: strings; "#" a wall, "." a lane, "S" where he started, "1"/"2" where he was seen, "A"–"D" doors.
-  function llRoute({ title, hint, grid, steps, marks, doors, right, checks = 3, block }) {
+  function llRoute(...a) { return pzSkip(llRouteRaw(...a)); }
+  function llRouteRaw({ title, hint, grid, steps, marks, doors, right, checks = 3, block }) {
     tip("llroute");
     return new Promise(resolve => {
       const P = puzzleBox(title, hint + " " + checks + " checks.");
@@ -59876,7 +60108,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   // ---------- Part CXXXIV: The Bead in the Gum ----------
   // The pack: tap a thing to add a load of it, tap again to take it out. Your back, Saffry's and each porter's.
-  function tbPacking(cap) {
+  function tbPacking(...a) { return pzSkip(tbPackingRaw(...a)); }
+  function tbPackingRaw(cap) {
     tip("tbpack");
     return new Promise(resolve => {
       const T = tb(), P = puzzleBox("The expedition's pack", "Everything you take, somebody carries. You can carry <b>" + cap + " loads</b> between you. Tap a thing to add a load; tap − to take one out. Whatever you leave on the plank walk at Brindle Landing stays there.");
@@ -59973,7 +60206,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     glassd: { g: "—", name: "glassy water", safe: true, glassy: true },
     glassr: { g: "—", name: "glassy water", hit: 1, glassy: true }
   };
-  function tbRapids(o) {
+  function tbRapids(...a) { return pzSkip(tbRapidsRaw(...a)); }
+  function tbRapidsRaw(o) {
     tip("tbrapids");
     return new Promise(resolve => {
       const W = 5, H = o.rows || 8;
@@ -60111,7 +60345,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     R: { g: "▪", name: "good rock" }, M: { g: "≈", name: "moss" }, C: { g: "‖", name: "a crack" }, O: { g: "⌒", name: "an overhang" },
     L: { g: "▬", name: "a ledge" }, B: { g: "", name: "blank wall" }, F: { g: "≋", name: "the falls" }
   };
-  function tbClimb(o) {
+  function tbClimb(...a) { return pzSkip(tbClimbRaw(...a)); }
+  function tbClimbRaw(o) {
     tip("tbclimb");
     return new Promise(resolve => {
       const M = TB_FACE, H = M.length, W = M[0].length, DRY = 4, WET = 3, CYC = DRY + WET;
@@ -60277,7 +60512,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     S: ["◯", "a sinkhole"], W: ["≈", "a spring"], A: ["⛺", "an old camp"], N: ["✂", "a nest of something"], C: ["⚑", "a camp with a flag"],
     H: ["⌂", "a hut"], K: ["⊞", "a carved stone"], G: ["⛩", "a gate in the trees"], R: ["▬", "the rim, where you came up"]
   };
-  function tbMap(o) {
+  function tbMap(...a) { return pzSkip(tbMapRaw(...a)); }
+  function tbMapRaw(o) {
     return new Promise(resolve => {
       const T = tb(), M = TB_TOP, N = M.length;
       const P = puzzleBox("The top of the Table", "Tap a square next to you to go there: one watch. North and south run along the rows. East and west push through a row, and the pruners cut whatever comes through out of line, except at a gap (✚). Four watches make a day. " + (o.first ? "Somewhere up here is the city Dellan saw, and maybe the Ardley survey." : ""));
@@ -60454,7 +60690,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // back a notch (and the last turns the first). Set the left edge of the door to read the four seasons of a
   // seed, top to bottom: the seed, the root, the shoot, the flower.
   const TB_STAGES = [["◉", "a seed"], ["⌇", "a root"], ["↟", "a shoot"], ["❀", "a flower"], ["●", "a fruit"], ["⇣", "a falling leaf"]];
-  function tbRings() {
+  function tbRings(...a) { return pzSkip(tbRingsRaw(...a)); }
+  function tbRingsRaw() {
     tip("tbrings");
     return new Promise(resolve => {
       const K = 4, n = 6;
@@ -60493,7 +60730,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // that isn't a bed pours into the hall.
   const TB_N = 1, TB_E = 2, TB_S = 4, TB_W = 8;
   const tbRot = (m) => ((m << 1) | (m >> 3)) & 15;
-  function tbChannels(o) {
+  function tbChannels(...a) { return pzSkip(tbChannelsRaw(...a)); }
+  function tbChannelsRaw(o) {
     tip("tbwater");
     return new Promise(resolve => {
       const N = 5, IN = 2, BEDS = [0, 2, 4];
@@ -60573,7 +60811,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   const TB_GREAT = ["◉", "⋔", "✿", "∴", "▽", "≋", "⌒"];
   const TB_MEAN = { "◉": "the mother seed", "⋔": "take", "✿": "the rows", "∴": "die", "▽": "the low land", "≋": "the rain", "⌒": "drink" };
   const TB_WORDS = ["?", "the mother seed", "take", "the rows", "die", "the low land", "the rain", "drink", "hold", "not", "plant", "grow again"];
-  function tbScript(o) {
+  function tbScript(...a) { return pzSkip(tbScriptRaw(...a)); }
+  function tbScriptRaw(o) {
     tip("tbscript");
     return new Promise(resolve => {
       const known = tbLines();
@@ -61240,7 +61479,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       await clBefore(i);
       await wxSet(null);
       if (axeDue(i)) await axeEnds();
-      checkpoint(); jPart(i); achCheck({ part: true }); SND.region(CHAPTERS[chapterAt(i)].slug); guideNudge(i);
+      PZ.arm = null; checkpoint(); jPart(i); achCheck({ part: true }); SND.region(CHAPTERS[chapterAt(i)].slug); guideNudge(i);
       for (;;) {
         try { await lvNews(); await wayside(i); await ngMemory(i); await rvMeet(i); await bnStory(i); await wildEncounter(i); await hzScene(i); await wxSet(null); await PARTS[i](); await stoneAfter(i); break; }
         catch (e) { if (e !== FALLEN && e !== RM_FALL) throw e; S = JSON.parse(CHECK); jRewind(); await fallen(); checkpoint(); }
