@@ -1396,3 +1396,16 @@ State is `S.rmv`; the journal page is "The realm moves"; feats rmvfirst, rmvfive
 - **Bosses read you.** In the shared fight engine (`hkFight`), any single foe with 40+ HP that isn't a road beast or a company battle watches your moves in four kinds: swing (any attack, jab, heavy blow, calling strike), evade, brace, and patching yourself up (mend, bandage, catch your breath). Four swings running, or three of any other kind, and it reads you: it says so, and the waiting move is tagged ⚠. Do it again and it gets a free swing before your move. Do anything else and you get the free tell-blow next turn. Each read needs one move fewer, down to three swings or two of anything else. Across fights, `S.rdHab` counts your boss moves; once one kind is 60% of 15+, later bosses start a move ahead. A fight can opt out with `noRead: true`. Bosses with their own engines (the Glass Judge, Corvin Dray and the older chapter bosses) don't read yet.
 - **Puzzle skips cost something.** Every top-level puzzle function is wrapped (`nameRaw` plus `pzSkip`). One that ends with `false` or `{ ok: false }` outside a fight arms `PZ.arm`, and the next non-attack check asks first: take your time (a day passes, realm plots tick, roll with advantage) or rush it (roll at disadvantage). The arm is cleared by any choice menu, new puzzle, fight or part, so it only lands on the fallback roll.
 - Feats rdbreak and pzrush, pursuit `answered` ver 67, tips `bossread` and `pzcost`, NEWS v174.
+
+### Wave 3: chapter twists (30 November 2026)
+
+From chapter index 5 (The Glass Assize) on, each chapter gets one twist in `S.tw[k]`, dealt at the break before it (`twBreak`) or lazily (`twNow`), never one of the previous two chapters' twists. The player sees only the sign; the journal's Twists page names it once the chapter is done. Nothing applies on the roads back or in the labyrinth below.
+
+- **forewarned**: bosses (any `foeStart` with 40+ max HP, scaled, no unit, not a road/company/crowd `hkFight`) get 7/6 HP, and the boss read starts one move sooner.
+- **beaten**: those bosses start at 75% HP; the chapter-end XP bonus is halved.
+- **hand**: after the chapter's last part, inside the part's try so a fall replays, a generated paymaster (`TW_HANDS`) fights you through `hkFight` (46 HP before the usual level scaling, like the Glass Judge's 40). Win: gold, XP, feat twhand. Never dealt for the last chapter.
+- **friend**: the first failed non-attack check of the chapter becomes a success. At the next break she asks for 20 + 2×level gold; refusing deals a new realm plot.
+- **hunted**: wild encounters +45% chance.
+- **sealed**: the puzzle skip's slow path costs two days.
+
+NEWS v175; tip `twist`.
