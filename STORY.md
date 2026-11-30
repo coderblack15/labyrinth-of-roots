@@ -1378,3 +1378,15 @@ Adrian asked (15 November 2026) what we could do about shipbuilding and ship que
 **Fights at sea** now have a wind (the weather gauge), a sky (fair, calm, squall, fog, night) and ground (open, shoals, narrows, a shore battery), located damage (rudder, mast, fire), and new moves (rake, claw to windward, lure her over the bar, false lamps, the fireship, the harpoon, the fire party, break off). After the seven captains the sea keeps sending ships: rovers, merchantmen and convoys, Saltwrit frigates when your price is high, two at once when it's higher.
 
 **The ships, painted (v112).** Adrian painted all sixteen kinds of ship on one sheet; each is cut out and shows in Your fleet, along the slips when a keel is laid, framed when a ship is launched, side by side at the start of every sea fight, when a fireship comes in, and in the journal.
+
+## The Realm Moves: plots that run without you
+
+Adrian's revamp (29 November 2026), after he said the game had become predictable. From the break before The Glass Assize on, plots run in towns you have already passed through, on the calendar, whether you're there or not.
+
+- **Plots.** Mother Scathe's Lockjaws (a gang taking a town's gate), Factor Mabon Croll (cornering the grain), the Grey Clerks (seizing deeds for a forged debt), Merriel Haverick (digging for a town's founder's seal, once you've met her), and later the Hinge's bell-wrights (after Half the East) and the Quire (after The Unmapped). Which plot, which town, how fast it runs and its weak spot (force, guile or word) are dealt fresh for each plot.
+- **Signs, not numbers.** Each plot shows a sign in the world that worsens over four stages. Asking around for a day reveals its weak spot and roughly how long it needs.
+- **Riding back.** Between chapters and from the roads back, ride to a town (about a day per two chapters back), then act a day at a time. Success sets the plot back; success when it is nearly undone ends it. Failure costs HP (never below 1) and speeds it up.
+- **Scars.** A lost plot changes the town for good: the Lockjaws toll the gate, Croll's grain makes everything half as dear again, the Grey Clerks seal the inn, Merriel is a step sharper, the bell-wrights drown the town off the roads back, the Quire leaves it unmapped. An ended plot gives gold, XP and a sixth off in that town for good.
+- **Tavish Orme, the Understudy.** He reads how you work: use one approach three times more than the next and every plot is ready for it (+4 DC). From the third break he takes the place of your most trusted human companion. His breakfast advice is wrong, and there are tells (Burr growls at him). Test a companion (a day) to unmask him; if you don't, the real one escapes after three breaks and he warns a new plot.
+
+State is `S.rmv`; the journal page is "The realm moves"; feats rmvfirst, rmvfive, rmvmask; pursuit `realm` ver 66; NEWS v172.
