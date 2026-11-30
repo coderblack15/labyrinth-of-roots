@@ -4573,6 +4573,14 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "180", name: "Come Back to Haunt You", date: "30 Nov 2026", items: [
+      "<b>Warnings the story made now come true</b>, on the roads back. Adrian asked for past encounters that come back to haunt you.",
+      "<b>The Blackjackal comes back</b> if you let him crawl away: in a town after the Undermoon, someone you're talking to has a shadow that moves a heartbeat late. Pin him, hear what he's selling, or let him go again. If you sewed him into your shadow, one night on the road he asks to be let out.",
+      "<b>Idony Rusk wants another bout.</b> Beat her in Half the East and she wants it back; lose, and she wants to see if it was a fluke.",
+      "<b>Ashgate remembers.</b> Let Hadley Coke's salt carts go under the landslide and the salt guild wants paying for them. Name the wrong one for the cradles and they're waiting for you in the square, ruined. Never name anyone, and whoever it was sends someone up the switchbacks after you.",
+      "<b>Ammaret remembers</b> who you named in the square, if you were wrong.",
+      "Each is a new entry in the journal's <b>The world remembers</b>, and most are debts you can settle. New feat: <b>Nothing Stays Buried</b>."
+    ] },
     { ver: "179", name: "Worth Fencing", date: "30 Nov 2026", items: [
       "<b>Valuables</b>, from Adrian's idea that loot was going to waste. Downed foes can drop thirty kinds of valuable, all made in this realm: warden's brooches, Hesk song-beads, Sulmara court-seals, shadows folded under glass, braided kinstones, Skerra tithe-coins, rime-pearls and more. Bosses drop them more often. They stay in your Bag (up to ten) until you choose to sell.",
       "<b>Clean or hot.</b> Anything that marks its owner is hot. A town's jeweller, or <b>Ansby Quillet</b> the appraiser where each new chapter's road comes in, pays well for clean pieces. Try to pass off a hot one and it's a Deception check; fail it and the piece is taken, and you pay to leave.",
@@ -6176,6 +6184,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "vlfar", name: "Long Haul", desc: "Sell a valuable far from where it was found, for 50 gold or more.", test: () => false },
     { id: "nkcoats", name: "Changed Coats", desc: "In The Kept Noon, name the Blackjackal's host after he has changed coats.", test: () => false },
     { id: "nkraids", name: "Not on My Bell", desc: "In The Kept Noon, stop three Dimmer raids.", test: () => false },
+    { id: "haunted", name: "Nothing Stays Buried", desc: "Meet three of the things that come back to haunt you on the roads back.", test: () => !!(S.echo && ["jackalFree", "jackalSewn", "ruskBack", "saltCarts", "hkLoose", "hkWronged", "nkShamed"].filter(k => S.echo.seen.includes(k)).length >= 3) },
     { id: "hkculprit", name: "Who Broke the Cradles", desc: "In the Corrach Three, find out who has been breaking the Hesk cradles, and see them finished.", test: () => false },
     { id: "uphunter", name: "Return to Sender", desc: "Beat the hunter sent to stop you partway through a chapter.", test: () => false },
     { id: "uptaken", name: "Came Back for Them", desc: "Get a taken companion back from the charcoal-burners.", test: () => false },
@@ -6624,7 +6633,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "answered", name: "Read and Answered", ver: "67", desc: "Bosses that learn how you fight, and puzzles that cost you something when they beat you.",
       ids: ["rdbreak", "pzrush", "twhand", "uphunter", "uptaken", "hkculprit", "nkcoats", "nkraids"] },
     { id: "valuables", name: "Worth Fencing", ver: "68", desc: "Valuables made by the realm's own peoples: sold clean to honest buyers, or hot to the fences.",
-      ids: ["vlone", "vlthree", "vlfence", "vlfar"] },
+      ids: ["vlone", "vlthree", "vlfence", "vlfar", "haunted"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -15097,7 +15106,15 @@ body.in-fight.in-lab #bfx { background: none !important; }
     // Merriel Haverick, your rival
     rvHelped: { ch: "Merriel Haverick", why: "You got your rival out of trouble, and she paid you back.", where: "the next time she found you", on: () => !!(S.rv && S.rv.helped) },
     rvRobbed: { ch: "Merriel Haverick", why: "You helped yourself to your rival's things, and she took them back.", where: "the next time she found you", on: () => !!(S.rv && S.rv.robbed) },
-    rvLied: { ch: "Merriel Haverick", why: "You sent your rival the wrong way, and she found out.", where: "the next time she found you", on: () => !!(S.rv && S.rv.lied) }
+    rvLied: { ch: "Merriel Haverick", why: "You sent your rival the wrong way, and she found out.", where: "the next time she found you", on: () => !!(S.rv && S.rv.lied) },
+    // Come back to haunt you (NEWS v180): warnings the story made and never kept
+    jackalFree: { ch: "The Kept Noon", why: "You let the Blackjackal crawl away into the deep dark. His kind come back to whoever let them go.", where: "a town, after the Undermoon", on: () => !!(S.nk && S.nk.jackal === "free") && storyPart() >= 55, debt: true },
+    jackalSewn: { ch: "The Kept Noon", why: "You sewed the Blackjackal into your own shadow, and he's been patient.", where: "a road at night, after the Undermoon", on: () => !!(S.nk && S.nk.jackal === "sewn") && storyPart() >= 55 },
+    ruskBack: { ch: "Half the East", why: "You fought Idony Rusk, the Hinge's Knife, and she never forgot how it went.", where: "the roads round Rahdaria", on: () => !!(S.hn && S.hn.rusk && S.hn.done) },
+    saltCarts: { ch: "The Corrach Three", why: "You met the landslide in the road and let Hadley Coke's carts go under the scree.", where: "Ashgate", on: () => !!(S.hz && S.hz.scene && S.hz.scene.slide === "buried"), debt: true },
+    hkLoose: { ch: "The Corrach Three", why: "You never said who was breaking the cradles, and they didn't stop being who they were.", where: "the Corrach roads", on: () => !!(S.hk2 && S.hk2.end === "loose" && HK_CUL[S.hk2.cul]), debt: true },
+    hkWronged: { ch: "The Corrach Three", why: "You named the wrong one for breaking the cradles, in front of Ashgate.", where: "Ashgate", on: () => !!(S.hk2 && S.hk2.end === "wronged" && HK_CUL[S.hk2.named]), debt: true },
+    nkShamed: { ch: "The Kept Noon", why: "You named an innocent in the square at Ammaret.", where: "Ammaret", on: () => !!(S.nk && S.nk.k2 && SUSPECTS[S.nk.k2.shamed]), debt: true }
   };
   const wr = () => (S.echo = S.echo || { seen: [], paid: [] });
   const echoSeen = (id) => !!(S.echo && S.echo.seen.includes(id));
@@ -15126,12 +15143,15 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (T.reg === "glass" && S.verdict === "guilty") return 1.5;
     if (T.reg === "rahdaria" && S.rh && S.rh.branch === "fire" && S.rh.done) return 1.25;
     if (T.reg === "mere" && !S.kingFled) return 1.1;
+    if (T.reg === "noon" && echoSeen("nkShamed") && debtOpen("nkShamed")) return 1.1;
+    if (T.reg === "corrach" && echoSeen("saltCarts") && debtOpen("saltCarts")) return 1.1;
     return 1;
   }
   const echoInnFree = (T) => (T.reg === "corrach" && T.name === "Ashgate" && !!S.freed) || rcInnFree(T);
   const echoBarFree = (T) => (T.reg === "glass" && S.verdict === "free");
   // A town visit, after its intro.
   async function echoTown(T) {
+    await hauntTown(T);
     await pastStory();
     await pastErrand(T);
     await clEchoTown(T);
@@ -15196,6 +15216,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
   // The roads back: a debt or a remembered thing can be waiting on the road. True if it took the walk.
   async function echoRoad(r) {
+    if (await hauntRoad(r)) return true;
     const head = (t) => { const h = el("div", "part-head sub", '<span class="num">The roads back · ' + REGIONS[r] + "</span><h2>" + t + "</h2>"); scrollNext = true; add(h); };
     if ((r === "fen" || r === "glass") && debtOpen("collector") && d(3) === 1) {
       head("A man in violet gloves");
@@ -15247,6 +15268,145 @@ body.in-fight.in-lab #bfx { background: none !important; }
       return true;
     }
     return false;
+  }
+  // ---------- come back to haunt you (NEWS v180) ----------
+  // Adrian (2026-11-30): past encounters that come back. These are warnings the story made and never
+  // kept: Vaelric's "his kind always come back", Idony Rusk's "you think you'll see her again", the salt
+  // guild that "will remember those carts", and the people the rewrites let you wrong.
+  const htHead = (t, reg) => { const h = el("div", "part-head sub", '<span class="num">The world remembers · ' + (REGIONS[reg] || "") + "</span><h2>" + t + "</h2>"); scrollNext = true; add(h); };
+  async function hauntTown(T) {
+    if (T.kind !== "town") return;
+    if (debtOpen("jackalFree") && T.reg !== "noon" && d(echoSeen("jackalFree") ? 8 : 3) === 1) await htJackal(T);
+    else if (T.reg === "corrach" && T.name === "Ashgate" && echoDue("saltCarts")) await htSalt();
+    else if (T.reg === "corrach" && T.name === "Ashgate" && debtOpen("hkWronged") && (echoDue("hkWronged") || d(2) === 1)) await htWronged();
+    else if (T.reg === "noon" && debtOpen("nkShamed") && (echoDue("nkShamed") || d(2) === 1)) await htShamed();
+    else if (T.reg === "corrach" && T.name === "Ashgate" && echoSeen("saltCarts") && debtOpen("saltCarts")) await htSaltPay();
+  }
+  async function hauntRoad(r) {
+    if (echoDue("jackalSewn") && calNight() && d(4) === 1) { htHead("A shadow that wants out", r); await htSewn(); return true; }
+    if (r === "rahdaria" && echoDue("ruskBack") && d(3) === 1) { htHead("The Hinge's Knife", r); await htRusk(); return true; }
+    if (r === "corrach" && echoDue("hkLoose") && d(3) === 1) { htHead("Somebody sent from Ashgate", r); await htLoose(); return true; }
+    return false;
+  }
+  // The Blackjackal, let go in Ammaret, wearing someone in a town on the roads back.
+  async function htJackal(T) {
+    const again = echoSeen("jackalFree");
+    await echoMark("jackalFree");
+    if (again) await say("Him again.");
+    const host = ["the landlord", "the woman selling bread at the gate", "the boy who holds your horse", "the town's night-watchman"][d(4) - 1];
+    await say("It's late in " + T.name + ", and the lamps are lit. You're talking to " + host + ", and they're laughing at something you said, and the shadow on the wall behind them laughs too. A heartbeat late. It has ears.");
+    if (vaelricSpeaks()) await voice("\"I told you,\" Vaelric says, very quietly. \"His kind always come back.\"");
+    await say("\"Warden's friend,\" says " + host + ", in a voice like a coin rolling on stone. \"You let me go. I've been grateful. I've also been hungry. There's so much dark up here.\"", "voice");
+    const c = await choose([
+      { key: "pin", label: "Get a lamp up, and pin him", tag: "a puzzle, then a fight" },
+      { key: "deal", label: "Hear what he's selling", tag: "he'll leave " + host + " alone · a price", plain: true },
+      { key: "go", label: "Let him go again", tag: "he'll be somewhere else tomorrow", plain: true }
+    ]);
+    if (c === "go") { await say("You look away. When you look back, " + host + " is rubbing their eyes, puzzled, and the shadow on the wall is only a shadow. Somewhere down the street a dog starts barking, and stops."); S.nk.jackal2 = "again"; return; }
+    if (c === "deal") {
+      await say("\"There's a man two towns over who buried his brother's share of a salt claim under his own hearth,\" the Blackjackal says. \"I wore him for a week. I know where. You can have it. All I want is to keep this coat until spring.\"", "voice");
+      const k = await choose([{ key: "take", label: "Take the deal", tag: "gold · and " + host + " stays worn" }, { key: "no", label: "\"No.\"", tag: "pin him instead", plain: true }]);
+      if (k === "take") { S.nk.jackal2 = "deal"; await gold(3, 6 + 10, "The hearthstone comes up where he said it would."); await debtPaid("jackalFree", "you took his price, and somebody in " + T.name + " walks round with a shadow that laughs late."); return; }
+    }
+    await say("You snatch the lamp off the hook and swing it up, and every shadow in the room swings with it. All but one.");
+    const r = await pinShadow({ swings: hasLight() ? 2 : 1, count: 5 });
+    if (!r.ok) await say("You strike the wrong one, and he peels off the wall behind you.");
+    await hkFight(SHADES({ name: "The Blackjackal", hp: 30 + Math.round(lv() / 2) - (r.ok ? 10 : 0), ac: 15, atk: 6, n: 1, s: 8, type: "necrotic", who: "the Blackjackal", whoShort: "The Blackjackal",
+      hitWhy: "His hand goes into your chest like into cold water.", miss: "You feel him go past your ear, laughing.", hitLine: "He comes apart where the blade went through, and pulls himself back together slower." }));
+    await say(host.charAt(0).toUpperCase() + host.slice(1) + " sits down hard on the floor, and asks what day it is. The scrap of dark on the boards has its ears flat. \"Again?\" it says. \"Really?\"");
+    const k = await choose([
+      { key: "burn", label: "Burn him out under the lamp", tag: "for good this time" },
+      { key: "jar", label: "Seal him in a noon-jar", tag: "a jar of kept light · you keep him", plain: true, show: !!(S.nk && S.nk.jars > 0) }
+    ]);
+    if (k === "jar") { S.nk.jars--; S.nk.jackal2 = "jarred"; await say("You unstopper a noon-jar and he goes into the light with a sound like a sigh, and the light goes grey, and stays grey. When you shake the jar, something in it shakes back."); }
+    else { S.nk.jackal2 = "burned"; await say("You hold him under the lamp till there's nothing on the boards but a smell like a snuffed wick."); }
+    xpGain(40);
+    await debtPaid("jackalFree", S.nk.jackal2 === "jarred" ? "the Blackjackal rides in a jar at your belt." : "the Blackjackal is gone, and this time nobody let him.");
+  }
+  // The Blackjackal, sewn into your shadow, asks to be let out.
+  async function htSewn() {
+    await echoMark("jackalSewn");
+    await say("You've made camp. The fire is down to coals, and your shadow on the rock behind you is long and thin, and it is sitting up on its own. Its ears are up.");
+    await say("\"Warden's friend,\" it says, from somewhere just behind your own head. \"I've been very good. I've laughed at all your jokes, a little late. Cut three stitches and I'll go, and you'll never hear me again. Or don't, and I'll stay, and one night I'll stop being good.\"", "voice");
+    const c = await choose([
+      { key: "cut", label: "Cut the three stitches", tag: "he goes free · you lose the Jackal's Shadow" },
+      { key: "keep", label: "\"You'll stay, and you'll be good.\"", tag: "Wisdom save DC 14 · keep him", plain: true }
+    ]);
+    if (c === "cut") { S.nk.jackal = "free"; S.nk.jackal2 = "cut"; await say("Three stitches, the way Oriel did it, backwards. He stands up off the rock, stretches like a cat, and walks off into the dark between the trees without looking back."); await mech("He's free. His kind come back to whoever let them go.", "hurt"); return; }
+    const r = await check({ label: "Wisdom save (holding him in)", mod: 2, dc: 14, cta: "Hold on" });
+    if (r.ok) { S.nk.jackal2 = "kept"; await say("You put your hand flat on the rock, on him, and hold him there till the coals go grey. When the sun comes up he's only a shadow again. Your shadow. It still laughs late."); xpGain(25); }
+    else { S.nk.jackal2 = "slipped"; await hurt(1, 8, "psychic", "For a moment, your hand isn't yours, and it reaches for the knife."); await say("You get it back. He settles. He doesn't apologise."); }
+  }
+  // Idony Rusk wants another bout.
+  async function htRusk() {
+    await echoMark("ruskBack");
+    const won = S.hn.rusk === "won";
+    await say("A small square woman in a fencing jacket is sitting on a milestone, with a sabre across her knees and her scar pulling her mouth into its smile. Idony Rusk. The Hinge is gone, and she's still here.");
+    await say(won ? "\"You put me on my knee in front of him,\" she says. \"I've thought about it every day. I've got better. Have you?\"" : "\"I put you through a window,\" she says. \"Everybody said it was a fluke. I'd like to know.\"", "voice");
+    const c = await choose([{ key: "fight", label: "Draw", tag: "a fury bout" }, { key: "no", label: "\"Not today.\"", tag: "she'll call you something", plain: true }]);
+    if (c === "no") { await say("\"Coward,\" she says, cheerfully, and slides off the milestone, and walks away toward Rahdaria. You hear later she told every salle on the roads."); return; }
+    const r = await furyFight({ taunt: "rusk", id: "echo:rusk", name: "Idony Rusk", hp: 44, dmg: [1, 6, 3], gap: 1400, windup: 6600, him: "she", soft: 0.5,
+      counter: "You stop for half a breath, and her sabre's in the gap.", heavy: "Both sabres come down at once, and you don't catch them." });
+    S.hn.rusk2 = r.won ? "won" : "lost";
+    if (r.won) { xpGain(60); await say("She ends up on her back on the road, laughing again. \"Twice,\" she says. \"All right. Twice.\" She unbuckles the left sabre and throws it at your feet. \"Keep it. I'll come for it.\""); await gold(2, 6 + 10, "The sabre's hilt is worth more than the blade, and a smith takes it gladly."); }
+    else await say("She doesn't put you through anything this time. She just stops with her point at your throat, and looks pleased, and walks off. \"Not a fluke,\" she says over her shoulder.");
+  }
+  // Ashgate's salt guild, and Hadley Coke's buried carts.
+  async function htSalt() {
+    await echoMark("saltCarts");
+    await say("Outside the salt guild's hall, a broad woman is waiting for you with her arms folded: Hadley Coke, the carters' foreman, from the landslide. Abel Marsh is beside her, on a crutch.");
+    await say("\"Two carts and a season's salt,\" she says. \"Abel's leg. You stood in the road and let it come down on us. The guild's put your name in the book. Sixty gold squares it, and we never say your name again.\"", "voice");
+    await htSaltPay(true);
+  }
+  async function htSaltPay(first) {
+    if (!first) await say("Hadley Coke sees you in the street, and says nothing, and doesn't need to. Prices in Ashgate are a tenth higher for you while the salt guild's book has your name in it.");
+    const c = await choose([{ key: "pay", label: "Pay the guild sixty gold", tag: S.coins >= 60 ? "your name comes out of the book" : "you don't have it", show: S.coins >= 60 }, { key: "no", label: "Walk on", tag: "prices in the Corrach Three stay a tenth higher", plain: true }]);
+    if (c === "pay") { S.coins -= 60; renderSheet(); await debtPaid("saltCarts", "Hadley Coke draws a line through your name. Abel Marsh shakes your hand, which you didn't expect."); }
+    else if (first) await mech("The salt guild keeps your name in its book: prices in the Corrach Three are a tenth higher for you.", "hurt");
+  }
+  // The one you wrongly named for breaking the cradles.
+  async function htWronged() {
+    await echoMark("hkWronged");
+    const W = HK_CUL[S.hk2.named], R = HK_CUL[S.hk2.cul];
+    const fall = { halloran: "The Reeve lost his chain. He sits in the square in his good coat with nothing to do, and people cross the road.", rook: "Rook lost the board. Somebody else keeps it now, and her hunters have gone to them.", merrow: "Merrow's bank is shut. The Coffer-House door has a chain on it and a notice from the guild." }[S.hk2.named] || "";
+    await say(fall + " " + W.name + " sees you, and gets up, and comes over. \"It was " + R.short + ",\" " + W.short + " says. \"Everyone knows now. Nobody's said sorry. You could be the first.\"");
+    const c = await choose([
+      { key: "board", label: "Stand at the Reckoning Board and say it out loud", tag: "Persuasion DC 13 · clear their name" },
+      { key: "gold", label: "Give them forty gold", tag: S.coins >= 40 ? "it isn't sorry, but it helps" : "you don't have it", show: S.coins >= 40, plain: true },
+      { key: "no", label: "Walk past", plain: true }
+    ]);
+    if (c === "no") { await say(W.short + " watches you go. In Ashgate, they'll say you're the one who got it wrong, and wouldn't say so."); return; }
+    if (c === "gold") { S.coins -= 40; renderSheet(); await debtPaid("hkWronged", W.short + " takes the money without a word."); return; }
+    const r = await check({ label: "Persuasion check (in front of Ashgate)", mod: 1, dc: 13, cta: "Say it" });
+    if (r.ok) { xpGain(30); await debtPaid("hkWronged", "you say it at the board in front of half the town: you named the wrong one. By evening, " + W.short + " has had six people buy them a drink."); }
+    else await say("Half the square listens. The other half was already sure. " + W.short + " nods at you anyway, which is more than you expected.");
+  }
+  // Whoever broke the cradles, never named, sends someone after you.
+  async function htLoose() {
+    await echoMark("hkLoose");
+    const R = HK_CUL[S.hk2.cul], B = R.boss || {};
+    await say("On the switchbacks above Ashgate, somebody is waiting for you who knows exactly who you are. " + (B.name || R.name) + ". You never said the name in the square, and " + R.short + " has been wondering ever since what you knew.");
+    await say("\"Nothing personal,\" " + (B.who || R.short) + " says. \"It's only that you were there, and you might remember.\"", "voice");
+    await hkFight(Object.assign({ bloom: 0, who: B.who || R.short, whoShort: B.whoShort || R.short, hitWhy: "It lands, hard.", miss: "It misses.", hitLine: "That one hurt." }, B, { hp: (B.hp || 40) + Math.round(lv() / 2), name: B.name || R.name }));
+    await say("Among what they were carrying there's a letter in " + R.short + "'s hand, about the cradles, that says everything you never said. You send it down to the Reckoning Board with a carter.");
+    xpGain(40);
+    await debtPaid("hkLoose", "a month later the board has " + R.name + "'s name on it, and the cradles stop breaking.");
+  }
+  // Ammaret, and the one you named in the square.
+  async function htShamed() {
+    await echoMark("nkShamed");
+    const i = S.nk.k2.shamed, W = SUSPECTS[i];
+    await say(W.short + " is in the street when you come in, and stops, and stands quite still, with those wide wet eyes on you. In Ammaret they still talk about the day the stranger named " + (i === 2 ? "him" : "her") + " in the square. The stalls charge you a little more, and look at you a little longer.");
+    const c = await choose([
+      { key: "sorry", label: "Go and say you were wrong", tag: "Persuasion DC 12" },
+      { key: "shade", label: "Buy " + (i === 2 ? "him" : "her") + " a length of shadow by way of apology", tag: S.coins >= 25 ? "25 gold" : "you don't have it", show: S.coins >= 25, plain: true },
+      { key: "no", label: "Keep walking", tag: "Ammaret stays a tenth dearer", plain: true }
+    ]);
+    if (c === "no") return;
+    if (c === "shade") { S.coins -= 25; renderSheet(); await debtPaid("nkShamed", W.short + " takes the folded shadow, and lays it over " + (i === 2 ? "his" : "her") + " eyes right there in the street, and after a while says, \"All right.\""); return; }
+    const r = await check({ label: "Persuasion check", mod: 1, dc: 12, cta: "Say it" });
+    if (r.ok) await debtPaid("nkShamed", W.short + " listens all the way through, and nods once, and the stalls go back to their old prices by the next bell.");
+    else await say(W.short + " hears you out, and says, \"I know,\" and walks away. It isn't enough yet.");
   }
   // Inside the chapters: the people who come back.
   async function echoVellum() {
