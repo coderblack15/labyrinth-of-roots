@@ -1442,3 +1442,10 @@ Second chapter rewrite. Every quest, item and puzzle is kept; the deduction, the
 - **Quiet Bell blessing.** With the Dimmer's cloak, the chapel at each span's Quiet Bell gives a fact (`nkBless`).
 - **Name him in the street** (2+ facts): right means `early = "right"`, the Noon-room naming is skipped, he starts −8 HP with no first strike and no wall-hide in round 3; wrong shames the suspect (`shamed`, remembered in the last part and the recap), dims the Noon and spooks him.
 - Feats nkcoats and nkraids (pursuit "answered"), tip `wearing`, recap lines.
+## Valuables (30 November 2026, NEWS v179)
+
+Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
+- `VL` (30 kinds, two or so per region, made by the realm's own peoples) and `VL_ONE` (8 one-of-a-kind pieces, once a run each, in their own region). State `S.vl` = {bag (max 10, cheapest left behind), one, sold, fenced, earned, seized, ansby, mag}.
+- `vlDrop()` in `spoilsWon` for downed foes: 1 in 5, 1 in 4 for groups, 1 in 2 for bosses (base 30+). Region from `FOE.reg` or `regAt(chapterAt(storyPart()))`; 3 in 4 from that region's pool. A one-of-a-kind piece is 1 in 6 on a boss and 1 in 20 otherwise, while its region still has one.
+- Prices: `vlWorth` adds half again outside the piece's region. Honest buyers (`vlHonest`: a town's jeweller with a market, and Ansby Quillet at each chapter break via `vlBreak`) pay 80% for clean pieces. A hot piece needs Deception DC 14 for 50%; if that fails, it's seized and you're fined up to 10 gold. Fences (`vlFence`) pay 55% for anything: Mag Tenter's red cart (`vlMagHere`, a different town each day), Tyra's fence errand 60%, Sable 65%, Mother Wenlow 65%. A Fence agent's job pays 50% and clears the bag.
+- Bag lines `vlItems`, journal `vlSection`, tip `valuables`, feats vlone/vlthree/vlfence/vlfar in the pursuit "valuables" (ver 68).
