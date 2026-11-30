@@ -4357,6 +4357,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     h += clSection(rs);
     h += echoSection(rs);
     h += rmvSection(rs);
+    h += twSection(rs);
     h += rvSection(rs);
     h += ngSection(rs);
     h += drSection();
@@ -4569,6 +4570,11 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "175", name: "Dealt Fresh", date: "30 Nov 2026", items: [
+      "<b>Every chapter from The Glass Assize on is dealt a twist</b>, different on every run, and never one of the last two chapters' twists. This is the third part of the revamp. You only get a sign as the chapter opens (a paper on a milestone, boot-prints on the road ahead, bread left on your pack). The journal's new Twists page names each one once its chapter is behind you.",
+      "<b>The six twists:</b> <b>Word ran ahead of you</b> (the chapter's bosses have a sixth more HP and read you a move sooner). <b>Someone got there first</b> (a rival left the bosses hurt, but takes half the chapter's XP). <b>The hand behind it</b> (whoever paid for the chapter's villain comes for you when it ends). <b>A friend in the dark</b> (a stranger turns your first failed check into a success, and comes to ask for something back). <b>A price on your head</b> (bounty-hunters on almost every road). <b>The old ways shut</b> (taking your time over a puzzle you couldn't crack costs two days).",
+      "New feat in Read and Answered: <b>Who Paid for It</b> (beat the hand behind it)."
+    ] },
     { ver: "174", name: "Read and Answered", date: "30 Nov 2026", items: [
       "<b>Bosses read you.</b> The second part of the revamp. A boss now watches what you do instead of only counting rounds. Swing four times running, or evade, brace or patch yourself up three times running, and it reads you, and tells you so (⚠ on the move it's waiting for). Do that move again and it gets a free blow in first. Do anything else and it has wasted its read, and you get a free blow. Every read comes a move quicker than the last (never quicker than three swings or two of anything else), and once your habits are well known (most of your boss turns the same move), the next boss starts out a move ahead.",
       "<b>Puzzles no longer hand you a free roll when they beat you.</b> Give up on one or get it wrong, and the roll that gets you round it asks a price first: <b>take your time</b> (a day passes, the plots in the realm move on, and you roll with advantage) or <b>rush it</b> (no time lost, but you roll at disadvantage).",
@@ -6131,6 +6137,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "lrclean", name: "A Clean Slate", desc: "Clear the price on your head at a city watch house.", test: () => false },
     { id: "rmvfirst", name: "Ridden Back", desc: "Ride back to a town you'd left behind and end the plot running there.", test: () => false },
     { id: "rmvfive", name: "Nothing Left Behind", desc: "End five plots in the towns of the realm.", test: () => false },
+    { id: "twhand", name: "Who Paid for It", desc: "Beat the hand behind a chapter's villain, when that twist is dealt.", test: () => false },
     { id: "rdbreak", name: "Wrong-Footed", desc: "Five times, change it up just when a boss has read you, and leave it wide open.", test: () => false },
     { id: "pzrush", name: "No Time to Think", desc: "Rush five puzzles you couldn't crack, rolling at disadvantage rather than lose the day.", test: () => false },
     { id: "rmvmask", name: "Not Your Face", desc: "Catch Tavish Orme, the Understudy, wearing a companion's face.", test: () => false },
@@ -6573,7 +6580,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "realm", name: "The Realm Moves", ver: "66", desc: "Plots that run on the calendar in the towns you've left, scars where you didn't go back, and the Understudy who learns how you work.",
       ids: ["rmvfirst", "rmvfive", "rmvmask"] },
     { id: "answered", name: "Read and Answered", ver: "67", desc: "Bosses that learn how you fight, and puzzles that cost you something when they beat you.",
-      ids: ["rdbreak", "pzrush"] },
+      ids: ["rdbreak", "pzrush", "twhand"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -6992,6 +6999,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // New systems: add a TIPS entry and call tip("key") where the system first appears.
   const TIP_KEY = "labyrinth-of-roots-tips";
   const TIPS = {
+    twist: ["Twists", "From here on, every chapter is dealt a twist, different on every run: a boss who knew you were coming, a rival who got there first, someone behind the villain, a stranger who helps you, a price on your head, or locals who won't help. You only get a sign. The journal names it when the chapter is done."],
     pzcost: ["When a puzzle beats you", "Give up on a puzzle, or get it wrong, and the way round it costs you. Take your time and a day passes (the plots in the realm move on), but you roll with advantage. Rush it and you lose nothing but the odds: you roll at disadvantage."],
     bossread: ["The boss is reading you", "A boss watches what you do. Swing four times running, or evade, brace or patch yourself up three times running, and it reads you, and says so. Do it again and it gets a free blow in first. Do anything else and it has wasted its read: you get a free blow. Each read comes quicker than the last, and a boss that has heard how you always fight starts a step ahead."],
     realm: ["The realm moves", "Plots are running in towns you've already passed through, and every day you spend moves them on. Between chapters, or from the roads back, ride back to one and act against it a day at a time, with force, guile or word. You won't see numbers, only signs; asking around costs a day and tells you where they're weak. Whatever you leave finishes without you, and the town keeps the scar. And somebody is watching how you work."],
@@ -7288,7 +7296,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // A player check against a DC or AC. Returns { ok, kept, total }.
   function check(o) {
     if (PZ.arm && !o.pzDone && !(FOE.on && o.target === "AC")) return pzCost(o);
-    return checkRaw(o);
+    const atk = FOE.on && o.target === "AC";
+    return checkRaw(o).then(r => twCheck(r, atk));
   }
   function checkRaw({ label, mod, dc, target = "DC", adv = false, dis = false, cta = "Roll d20" }) {
     if (S.lw && S.exh >= (target === "AC" ? 2 : 1)) dis = true;
@@ -14753,6 +14762,115 @@ body.in-fight.in-lab #bfx { background: none !important; }
       "<table><thead><tr><th>Town</th><th>State</th><th>What happened</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       '<p class="j-note" style="margin-top:8px">' + him + "</p></section>";
   }
+  // ---------- chapter twists ----------
+  // Wave 3 of the revamp: from The Glass Assize on, each chapter is dealt one twist, fresh for each run
+  // and never one of the last two. You get a sign as the chapter opens, never the name; the journal
+  // names it once the chapter is over. Each twist works through the shared engines, so it bites in
+  // every chapter: a boss fight (foeStart, 40+ HP), the checks, the road, the puzzles or the chapter's end.
+  const TW = {
+    forewarned: { name: "Word ran ahead of you", sign: "At the last inn, the landlord says a rider came through yesterday asking which road you'd take, and paid for the answer.",
+      fx: "The chapter's bosses knew you were coming: a sixth more HP, and they read you a move sooner." },
+    beaten: { name: "Someone got there first", sign: "There are fresh boot-prints on the road ahead of you, a lot of them, all going the same way you are.",
+      fx: "A rival company reached the chapter's bosses first and left them hurt (a quarter of their HP gone), and took the chapter's bounty: half the XP for finishing it." },
+    hand: { name: "The hand behind it", sign: "Everyone you ask says the same name for who's behind the trouble ahead. They say it a little too readily, like a lesson learned.",
+      fx: "The villain you were sent after was working for someone. When the chapter ends, that someone comes for you." },
+    friend: { name: "A friend in the dark", sign: "Somebody has left a twist of bread and a candle-end on your pack, wrapped in a cloth with no mark on it.",
+      fx: "A stranger turned your first failed check of the chapter into a success. They'll ask for something back." },
+    hunted: { name: "A price on your head", sign: "Your face is on a paper nailed to the milestone, not a good likeness, with a number under it.",
+      fx: "Bounty-hunters on every road of the chapter: a fight on the road between almost every part." },
+    sealed: { name: "The old ways shut", sign: "The old woman at the ford says the locals have stopped helping strangers with anything, and won't say why.",
+      fx: "Nobody would help with a puzzle you couldn't crack: taking your time over one cost two days, not one." }
+  };
+  const TW_HANDS = ["Odile Marrant", "Brother Cael Withy", "Master Ansel Dorrow", "the Widow Tamsin Greave", "Corder Hale", "Pell Ashmund", "Renna Strake", "Jory Vantlow"];
+  const tw = () => (S.tw = S.tw || {});
+  const twK = () => chapterAt(storyPart());
+  // The twist on the chapter you're in, or null on the roads back, in the labyrinth below, or before the revamp starts.
+  function twNow() {
+    if (DEMO_END || S.roam || rmIn() || !S.axe || S.stripped) return null;
+    const k = twK(); if (k < RMV_FROM) return null;
+    const T = tw()[k] || (tw()[k] = twDeal(k));
+    return T;
+  }
+  const twIs = (id) => { const T = twNow(); return !!(T && T.id === id); };
+  function twDeal(k) {
+    const last = [tw()[k - 1], tw()[k - 2]].filter(Boolean).map(T => T.id);
+    const pool = Object.keys(TW).filter(id => !last.includes(id) && !(id === "hand" && k >= CHAPTERS.length - 1));
+    return { id: pool[d(pool.length) - 1], used: 0 };
+  }
+  // At the break before a chapter: settle what last chapter's friend asks for, then the sign for this one.
+  async function twBreak(k) {
+    if (DEMO_END || k < RMV_FROM || !S.axe || S.stripped) return;
+    const P = tw()[k - 1];
+    if (P && P.id === "friend" && P.used === 1) {
+      P.used = 2;
+      const ask = 20 + lv() * 2;
+      await say("A woman in a plain cloak sits down across from you at breakfast. You know her hands before her face: they pulled you up, once, when it had gone wrong. \"I helped you,\" she says. \"Now I'd like " + ask + " gold, for a family who needs it more than either of us.\"");
+      const c = await choose([
+        { key: "pay", label: "Pay her", tag: ask + " gold", show: S.coins >= ask },
+        { key: "no", label: "Tell her you can't", tag: "she'll find someone else to help", plain: true }
+      ]);
+      if (c === "pay") { S.coins -= ask; renderSheet(); P.paid = true; xpGain(40); await say("She counts it without looking at it, and is gone before your tea is cool."); }
+      else {
+        P.paid = false;
+        await say("\"No,\" she says. \"I didn't think so.\" She leaves the bread-cloth on the table.");
+        if (rmvOn()) { const F = rmvDeal(); if (F) await mech("She takes her help to somebody else. Somewhere you've been, a new plot has started.", "hurt"); }
+      }
+    }
+    const T = tw()[k] || (tw()[k] = twDeal(k));
+    if (T.signed) return;
+    T.signed = true;
+    tip("twist");
+    await say(TW[T.id].sign);
+    await mech("Something is different about the chapter ahead. You'll know what once it's behind you, and the journal will say.", "hurt");
+  }
+  // foeStart's share: a boss (40+ HP, not a road beast, a crowd or a company) in a forewarned or beaten chapter.
+  let twSkipFoe = false;
+  function twFoe(max, hp, unit, scale) {
+    if (twSkipFoe || unit || !scale || max < 40) return [max, hp];
+    if (twIs("forewarned")) return [Math.round(max * 7 / 6), hp];
+    if (twIs("beaten") && hp == null) return [max, Math.round(max * 0.75)];
+    return [max, hp];
+  }
+  // check()'s share: the friend turns your first failed check of the chapter into a success.
+  async function twCheck(r, atk) {
+    if (atk || r.ok || !twIs("friend")) return r;
+    const T = twNow(); if (T.used) return r;
+    T.used = 1;
+    await say("A hand you don't see the owner of catches your sleeve, steadies you, and does the part you couldn't. When you turn round there's nobody there.");
+    return Object.assign({}, r, { ok: true, friend: true });
+  }
+  const twWild = () => twIs("hunted") ? 45 : 0;
+  const twDays = () => twIs("sealed") ? 8 : 4;
+  const twXp = () => twIs("beaten") ? 0.5 : 1;
+  // At the chapter's end: the hand behind it comes for you.
+  async function twEnd(i) {
+    const T = twNow(); if (!T || T.id !== "hand" || T.used || S.hp <= 0) return;
+    T.used = 1;
+    const name = TW_HANDS[d(TW_HANDS.length) - 1], L = lv();
+    T.who = name;
+    await say("It isn't over. The papers you took, the names people gave, the money that changed hands: they all go back to one person, who was never on any list. <b>" + name[0].toUpperCase() + name.slice(1) + "</b> paid for all of it, and has come to see what you cost them.");
+    await hkFight({ name: name[0].toUpperCase() + name.slice(1), hp: 46, ac: 14, atk: 5, n: 2, s: 6, type: "slashing", bloom: 0, hesk: false,
+      who: name, whoShort: name.replace(/^(the Widow|Brother|Master) /, ""), hitWhy: "A short blade, used by someone who has paid others to use one for years and kept in practice anyway.", miss: "The blade goes past your ribs.", escapable: false });
+    if (S.hp <= 0) return;
+    const g = 30 + L * 3;
+    S.coins += g; renderSheet(); xpGain(120); T.beat = true; grant("twhand");
+    await mech("<b>" + name[0].toUpperCase() + name.slice(1) + "</b> is beaten. Their purse holds " + g + " gold, and a list of everyone they paid.", "loot");
+  }
+  function twSection(rs) {
+    const T = rs && rs.tw; if (!T) return "";
+    const ks = Object.keys(T).map(Number).filter(k => T[k] && TW[T[k].id]).sort((a, b) => a - b);
+    if (!ks.length) return "";
+    const cur = chapterAt(rs.roam && rs.roamEnd != null ? rs.roamEnd : rs.part || 0);
+    const rows = ks.map(k => {
+      const X = T[k], ch = CHAPTERS[k] ? CHAPTERS[k].name : "Chapter " + (k + 1);
+      if (k >= cur && !rs.roam) return "<tr><td>" + ch + "</td><td>Not yet known</td><td>“" + TW[X.id].sign + "”</td></tr>";
+      const more = X.id === "hand" ? (X.who ? " It was " + X.who + (X.beat ? ", and you beat them." : ".") : "") : X.id === "friend" ? (X.paid === true ? " You paid her back." : X.paid === false ? " You didn't pay her back." : "") : "";
+      return "<tr><td>" + ch + "</td><td>" + TW[X.id].name + "</td><td>" + TW[X.id].fx + more + "</td></tr>";
+    }).join("");
+    return "<section><h3>Twists · Slot " + SLOT + "</h3>" +
+      '<p class="j-sub">Each chapter from The Glass Assize on is dealt a twist, fresh for each run. You only get a sign as it opens; it is named here once the chapter is behind you.</p>' +
+      "<table><thead><tr><th>Chapter</th><th>Twist</th><th>What it did</th></tr></thead><tbody>" + rows + "</tbody></table></section>";
+  }
   // ---------- the world remembers ----------
   // Adrian's rule: no choice folds back into the same story. Every echo below is a choice from an
   // earlier chapter coming back later, changed: people who return, places that stay how you left
@@ -16676,6 +16794,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   function foeIsBoss(name, base, unit) { return BOSS_NAMES.test(name || "") || (!unit && base >= 40); }
   function foeStart(name, max, { hp, unit = "", scale = true } = {}) {
     PZ.arm = null;
+    [max, hp] = twFoe(max, hp, unit, scale);
     const base = max, lvd = scale, grow = scale && !unit;
     FOE.lk = scale ? foeLvkFor(nextReg) : lvk(); FOE.reg = nextReg; nextReg = null;
     if (grow) max = Math.max(1, Math.round(max * foeMult() * isakFoeMult(foeIsBoss(name, base, unit))));
@@ -21303,8 +21422,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     ]);
     const Z = pzStat();
     if (c === "slow") {
-      Z.slow++; calPass(4);
-      await mech("The puzzle beat you, so you do it the long way. <b>A day passes.</b>" + (plots ? " Somewhere behind you, the plots in the realm get a day nearer done." : ""), "hurt");
+      Z.slow++; calPass(twDays());
+      await mech("The puzzle beat you, so you do it the long way. <b>" + (twDays() > 4 ? "Two days pass" : "A day passes") + ".</b>" + (plots ? " Somewhere behind you, the plots in the realm get a day nearer done." : ""), "hurt");
       if (plots) rmvTick();
       return check(Object.assign({}, o, { adv: !o.dis, dis: false, pzDone: true }));
     }
@@ -26076,7 +26195,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
   async function hkFight(F) {
     const back = document.body.dataset.light;
     const left = F.hpLeft ? { hp: F.hpLeft } : {};
+    twSkipFoe = !!(F.road || F.company || F.heads || F.noRead);
     if (F.heads) foeStart(F.name, F.heads, { unit: F.unit, ...left }); else foeStart(F.name, F.hp, left);
+    twSkipFoe = false;
     FOE.soft = F.soft || 0; FOE.hard = !!F.hard;
     if (F.wren && !rmIn()) await wrnJoin();
     S.gemsSpent = !!(S.hn && S.hn.vael === "taken"); renderSheet();
@@ -26513,7 +26634,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   const rdWho = (F) => { const w = F.who || "it"; return w[0].toUpperCase() + w.slice(1); };
   async function rdStart(F, st) {
     if (!rdBoss(F)) return;
-    st.rd = { run: [], cut: 0, read: null, said: false, reads: 0 };
+    st.rd = { run: [], cut: twIs("forewarned") ? 1 : 0, read: null, said: false, reads: 0 };
     const H = rdHab(), tot = H.atk + H.evade + H.hbrace + H.heal, top = Object.keys(H).sort((a, b) => H[b] - H[a])[0];
     if (tot >= 15 && H[top] >= tot * 0.6) {
       st.rd.cut = 1;
@@ -27362,7 +27483,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const reg = WILD_SLOTS[i];
     if (!reg || !S.axe || S.stripped || S.hp / S.maxHp <= 0.3) return;
     if (await bwGlimpse(reg)) return;
-    if (d(100) > WILD_CHANCE) return;
+    if (d(100) > WILD_CHANCE + twWild()) return;
     await meetBeast(reg);
   }
   // A creature of the region on the road. roam: walked into on the roads back (you can let it go);
@@ -61474,7 +61595,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const last = DEMO_END || PARTS.length;
     for (let i = fromPart; i < last; i++) {
       S.part = i; digRefill(i);
-      if (i > fromPart) { if (!rmIn()) { await spoilsTurnIn(); await workbench(); } const k = CHAPTERS.findIndex(c => c.from === i); if (k > 0) { await rmvBreak(k); await calJourney(k); } else calPass(1); }
+      if (i > fromPart) { if (!rmIn()) { await spoilsTurnIn(); await workbench(); } const k = CHAPTERS.findIndex(c => c.from === i); if (k > 0) { await rmvBreak(k); await twBreak(k); await calJourney(k); } else calPass(1); }
       await coBefore(i);
       armBefore();
       await clBefore(i);
@@ -61482,10 +61603,10 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (axeDue(i)) await axeEnds();
       PZ.arm = null; checkpoint(); jPart(i); achCheck({ part: true }); SND.region(CHAPTERS[chapterAt(i)].slug); guideNudge(i);
       for (;;) {
-        try { await lvNews(); await wayside(i); await ngMemory(i); await rvMeet(i); await bnStory(i); await wildEncounter(i); await hzScene(i); await wxSet(null); await PARTS[i](); await stoneAfter(i); break; }
+        try { await lvNews(); await wayside(i); await ngMemory(i); await rvMeet(i); await bnStory(i); await wildEncounter(i); await hzScene(i); await wxSet(null); await PARTS[i](); await stoneAfter(i); if (CHAPTERS.some(c => c.to === i)) await twEnd(i); break; }
         catch (e) { if (e !== FALLEN && e !== RM_FALL) throw e; S = JSON.parse(CHECK); jRewind(); await fallen(); checkpoint(); }
       }
-      xpGain(PART_XP + (CHAPTERS.some(c => c.to === i) ? CHAPTER_XP : 0));
+      xpGain(PART_XP + (CHAPTERS.some(c => c.to === i) ? Math.round(CHAPTER_XP * twXp()) : 0));
       await jChapterDone(i);
       await coChapterEnd(i);
       if (CHAPTERS.some(c => c.to === i)) { await armCamp(); await drCamp(i); }
