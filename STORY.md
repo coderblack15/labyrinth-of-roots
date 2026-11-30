@@ -1449,3 +1449,15 @@ Adrian: loot was under-used, and he wants items unique to this realm ("we create
 - `vlDrop()` in `spoilsWon` for downed foes: 1 in 5, 1 in 4 for groups, 1 in 2 for bosses (base 30+). Region from `FOE.reg` or `regAt(chapterAt(storyPart()))`; 3 in 4 from that region's pool. A one-of-a-kind piece is 1 in 6 on a boss and 1 in 20 otherwise, while its region still has one.
 - Prices: `vlWorth` adds half again outside the piece's region. Honest buyers (`vlHonest`: a town's jeweller with a market, and Ansby Quillet at each chapter break via `vlBreak`) pay 80% for clean pieces. A hot piece needs Deception DC 14 for 50%; if that fails, it's seized and you're fined up to 10 gold. Fences (`vlFence`) pay 55% for anything: Mag Tenter's red cart (`vlMagHere`, a different town each day), Tyra's fence errand 60%, Sable 65%, Mother Wenlow 65%. A Fence agent's job pays 50% and clears the bag.
 - Bag lines `vlItems`, journal `vlSection`, tip `valuables`, feats vlone/vlthree/vlfence/vlfar in the pursuit "valuables" (ver 68).
+
+## Come back to haunt you (30 November 2026, NEWS v180)
+
+Adrian asked whether past encounters come back to haunt the player. These are seven new ECHOES entries for warnings the story made and never kept. They are handled by `hauntTown(T)`, which runs first in `echoTown`, and `hauntRoad(r)`, which runs first in `echoRoad`:
+- `jackalFree` (debt): the freed Blackjackal wears someone in a town on the roads back, after part 55, with a 1 in 3 chance (1 in 8 once seen, until settled). You can pin him (`pinShadow` then a fight), take his deal (gold, and he keeps the coat), or let him go again. If you beat him, you can burn him or seal him in a noon-jar (`S.nk.jackal2`).
+- `jackalSewn`: at night on the road, he asks to be let out. Cutting the stitches turns `jackal` into "free", which feeds the entry above. Keeping him in is a Wisdom save.
+- `ruskBack`: Idony Rusk on the Rahdaria roads offers a fury bout rematch (`S.hn.rusk2`).
+- `saltCarts` (debt): Hadley Coke's buried carts. Ashgate's salt guild wants 60 gold; until it's paid, the Corrach Three costs a tenth more (`townMul`).
+- `hkLoose` (debt): the cradle-breaker you never named sends their boss-fight person up the switchbacks after you.
+- `hkWronged` (debt): the one you wrongly named, ruined in Ashgate. You can clear their name at the board (Persuasion) or pay them 40 gold.
+- `nkShamed` (debt): the innocent you named in Ammaret's square. Ammaret costs a tenth more until you apologise (Persuasion) or buy them a shadow.
+- Feat `haunted` (meet 3), in the pursuit "valuables".
