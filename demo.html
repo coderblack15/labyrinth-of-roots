@@ -4358,6 +4358,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     h += echoSection(rs);
     h += rmvSection(rs);
     h += twSection(rs);
+    h += hkCaseHtml(rs);
     h += rvSection(rs);
     h += ngSection(rs);
     h += drSection();
@@ -4570,6 +4571,14 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "177", name: "Who Broke the Cradles", date: "30 Nov 2026", items: [
+      "<b>The Corrach Three, rewritten</b> so it no longer runs like every other chapter. This is the first of the chapter rewrites.",
+      "<b>Somebody in Ashgate has been breaking the Hesk cradles</b>, and who it is changes from run to run: the Reeve, Jessamy Rook or the banker. Clues turn up in Shaft Nine, Wat Gorse's tally, the dead man's deposit box, Skarrit's last words, the Hesk songs, Iyu and the Reeve's ledgers. The cart in the square on the first evening always points at the wrong one. The journal keeps every clue on a new page.",
+      "<b>No ambush at the gate.</b> The chapter opens on a dead Hesk in a runaway salt-cart, killed with a miner's pick.",
+      "<b>The Waking Drum is a sound now, not a number</b>, and it starts at a different loudness each run. Let it get loud before the third day and the Hesk come down in force, take thirty people from the north quarter, and the days of errands are over: you go up after them, and can free them in Thrumhold.",
+      "<b>Say the right name to Korr-Vesh in Hesk</b> and he lowers his drum-bones. The last fight is then against whoever did it, who has followed you in: the Reeve's foreman with a lit fuse, Rook and her nets, or Merrow's guard-captain, paid to keep standing. Korr-Vesh beats the Hesk back to sleep himself afterwards. Get it wrong and he comes at you first. If you never tell him, you can still name them in the square at the end, rightly or not.",
+      "Korr-Vesh's HP no longer grows with the drum; a loud drum makes him call the ledges more often instead. New feat: <b>Who Broke the Cradles</b>."
+    ] },
     { ver: "176", name: "Off the Beaten Shape", date: "30 Nov 2026", items: [
       "<b>Every chapter from The Glass Assize on now has an upset</b> that can land at any part except the first two and the last, so a chapter no longer runs arrival, hub and boss in the same order every time. This is the last part of the revamp. Each run deals a different one, never the same as the chapter before.",
       "<b>Called away:</b> a rider says a plot in a town behind you is nearly finished. Ride back and you set it well back, but you lose days and the chapter's boss gets time to prepare (a sixth more HP). Stay, and that town falls.",
@@ -6144,6 +6153,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "lrclean", name: "A Clean Slate", desc: "Clear the price on your head at a city watch house.", test: () => false },
     { id: "rmvfirst", name: "Ridden Back", desc: "Ride back to a town you'd left behind and end the plot running there.", test: () => false },
     { id: "rmvfive", name: "Nothing Left Behind", desc: "End five plots in the towns of the realm.", test: () => false },
+    { id: "hkculprit", name: "Who Broke the Cradles", desc: "In the Corrach Three, find out who has been breaking the Hesk cradles, and see them finished.", test: () => false },
     { id: "uphunter", name: "Return to Sender", desc: "Beat the hunter sent to stop you partway through a chapter.", test: () => false },
     { id: "uptaken", name: "Came Back for Them", desc: "Get a taken companion back from the charcoal-burners.", test: () => false },
     { id: "twhand", name: "Who Paid for It", desc: "Beat the hand behind a chapter's villain, when that twist is dealt.", test: () => false },
@@ -6589,7 +6599,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "realm", name: "The Realm Moves", ver: "66", desc: "Plots that run on the calendar in the towns you've left, scars where you didn't go back, and the Understudy who learns how you work.",
       ids: ["rmvfirst", "rmvfive", "rmvmask"] },
     { id: "answered", name: "Read and Answered", ver: "67", desc: "Bosses that learn how you fight, and puzzles that cost you something when they beat you.",
-      ids: ["rdbreak", "pzrush", "twhand", "uphunter", "uptaken"] },
+      ids: ["rdbreak", "pzrush", "twhand", "uphunter", "uptaken", "hkculprit"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -7008,6 +7018,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // New systems: add a TIPS entry and call tip("key") where the system first appears.
   const TIP_KEY = "labyrinth-of-roots-tips";
   const TIPS = {
+    cradles: ["Who is breaking the cradles?", "Somebody in Ashgate has been breaking open the Hesk cradles, and it isn't the same somebody on every run. Clues turn up in Shaft Nine, on the bounties, at the bank, in the Hesk songs and in the cradles themselves. One of them is planted to point at the wrong person. If you can say the right name to Korr-Vesh in Hesk, the last fight changes. The journal keeps every clue."],
     upset: ["Upsets", "Every chapter from here is dealt an upset that can land at any part but the first two and the last: a call to ride back to a plot about to finish, a hunter sent to stop you, or a companion taken in the night. What you do about it changes the chapter's boss, a plot in the realm or a companion's bond."],
     twist: ["Twists", "From here on, every chapter is dealt a twist, different on every run: a boss who knew you were coming, a rival who got there first, someone behind the villain, a stranger who helps you, a price on your head, or locals who won't help. You only get a sign. The journal names it when the chapter is done."],
     pzcost: ["When a puzzle beats you", "Give up on a puzzle, or get it wrong, and the way round it costs you. Take your time and a day passes (the plots in the realm move on), but you roll with advantage. Rush it and you lose nothing but the odds: you roll at disadvantage."],
@@ -23839,7 +23850,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
 
   function initHesk() {
     Object.assign(S, {
-      hk: true, bloom: 0, drum: 3, hd: 1, hs: 0, molt: false, warned: false, deaths: S.deaths || 0,
+      hk: true, bloom: 0, drum: 1 + d(3), hd: 1, hs: 0, molt: false, warned: false, deaths: S.deaths || 0,
       bank: { open: false, bal: 0 }, bounty: { done: [], taken: [], quiet: "" },
       song: 0, gear: [], cloak: {}, hides: [], maps: [], dug: [], saltroot: 0, tea: 0, powder: 0, shell: false,
       hv: {}, doorKnown: false, breach: false, proof: false, freed: false, wrenCold: false, ringUsed: false,
@@ -23856,8 +23867,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (!S.hk) return;
     $("hkBloom").textContent = (S.molt ? "Cured" : BLOOM_NAME[S.bloom]);
     $("hkBloomNote").textContent = S.molt ? "Moltwater burned it out of you. The Bloom can't take you again." : BLOOM_FX[S.bloom];
-    $("hkDrum").textContent = S.drum + " / 10";
-    $("hkDrumBar").style.width = Math.min(100, S.drum * 10) + "%";
+    $("hkDrum").textContent = hkDrumSign();
+    $("hkDrumBar").parentNode.hidden = true;
     $("hkTime").textContent = S.hd > 3 ? "Mount Corrach" : "Day " + S.hd + " · " + (HK_SLOTS[S.hs] || "Dawn");
     $("hkBank").textContent = S.bank && S.bank.open ? S.bank.bal + " gp" : "No account";
     $("hkRank").textContent = rank();
@@ -29038,6 +29049,231 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
   }
 
+  // ---------- The Corrach Three, rewritten (wave 5 of the revamp) ----------
+  // Who has been breaking the cradles? The Blackjackal's passage cracked the first of them and woke
+  // Korr-Vesh sick, as Iyu tells it; but someone in Ashgate has been breaking them open ever since,
+  // and every cradle broken is another Hesk awake and another beat on the drum. The culprit is dealt
+  // fresh for each run. Clues turn up across the chapter, and the cart in the square is always a lie.
+  const HK_CUL = {
+    halloran: { name: "Reeve Aldous Halloran", short: "the Reeve", accuse: "Reeve Halloran",
+      why: "He drove a new copper heading east from Shaft Nine, straight through the oldest tier of cradles, and kept blasting after he knew what was there, and then paid to keep the waking Hesk off his mines.",
+      clue: {
+        cart: "Wired round the dead Hesk's wrist is a copper tally stamped with a pick and a crown: the Reeve's mark, the one on every ore-cart from his mines.",
+        shaft: "Old Tamsin shows you where the breach really is. It wasn't the Hesk who broke through. A heading was driven east from Shaft Nine last spring, on the Reeve's orders, 'to find the old seam', and blasted the whole way, into the oldest tier of cradles.",
+        gorse: "Gorse's tally has a second column, older than the first: <i>Powder to the east heading, carried for H.</i> The carting of the sick only started after the blasting did.",
+        box: "The dead man's spectacles have a surveyor's mark on the frame. Held to the light, his map shows the east heading of Shaft Nine running straight into a ring of little circles, and beside them, in a frightened hand: <i>cradles? tell the Reeve.</i>",
+        skarrit: "<i>The copper-heads,</i> Skarrit sings as he dies. <i>They came into the old tier with fire in bags. The cradles split like eggs.</i>",
+        song: "Ninefold sings you the story the waking Hesk tell each other: the soft-skins who came into the cradle tier wore copper on their heads, and carried fire in bags, and every time the fire spoke, more sleepers woke screaming.",
+        iyu: "Iyu draws it in the shell-sand for you with one long claw: a miner's helmet, a cracked cradle, and a crown stamped on the side of a cart.",
+        quiet: "In the Reeve's oldest ledger, a year before the drum, there's a line in his own hand: <i>East heading: powder, forty bags. Do not record.</i>",
+        night: "At dawn you notice that every one of the Reeve's ore-carts had been moved inside his yard wall before the bell rang. He knew which night they'd come."
+      },
+      boss: { name: "Foreman Brask Tolley", who: "Tolley", whoShort: "Tolley", hp: 42, ac: 14, atk: 5, n: 2, s: 6, type: "bludgeoning",
+        hitWhy: "Tolley's maul comes round like a falling beam.", miss: "The maul smashes a cradle-lip beside you.",
+        come: "Torches on the stair: the Reeve's foreman, Brask Tolley, with a crew of powder-men and a fuse already smoking. The Reeve has sent them to finish what the heading started, and bring the hall down on every Hesk in it, and you with them." } },
+    rook: { name: "Jessamy Rook", short: "Rook", accuse: "Jessamy Rook",
+      why: "Contracts paid on proof, and a sleeping Hesk pays nothing. Her hunters climbed to the cradle tier at night and poured brine into the cradles, waking a few more every month to keep her board full.",
+      clue: {
+        cart: "Tied round the dead Hesk's wrist is a bounty-tag, red string in Rook's own knot, the one she ties on a kill to mark it paid. It was tied on while the Hesk was still alive: the string is cut into the shell where it struggled.",
+        shaft: "Along the Hesk tunnel past the fall there are small bore-holes in the rock, crusted white, the kind you'd pour brine down. Rook's hunters carry brine in skins, for curing hides.",
+        gorse: "Gorse's tally has a column headed <i>R.</i>: carcasses carried down from high up the mountain to the board, paid on proof. The first entry is a month before the first raid.",
+        box: "Among the dead man's things is a reckoning-tag, paid out, dated a month before the Hesk woke: <i>One Hesk. Paid on proof.</i> Somebody was bringing in Hesk before there were any awake to hunt.",
+        skarrit: "<i>The one-eyed one's people,</i> Skarrit sings as he dies. <i>They poured the bitter water into the cradles, and the sleepers woke screaming, and the soft-skins counted them.</i>",
+        song: "Ninefold sings you the story the waking Hesk tell each other: soft-skins came up in the dark and poured salt-water into the cradles, and the salt woke the sleepers, and the soft-skins tied red string round the ones who woke.",
+        iyu: "Iyu draws it in the shell-sand for you with one long claw: a face with one eye, a string of knots, and cradles with water running into them.",
+        quiet: "The Reeve's books show him paying Rook's board twice what any other town on the salt road pays for its contracts. In the margin, in his hand: <i>She keeps them coming. Ask no more.</i>",
+        night: "At dawn the Reckoning Board already has new notices on it, the paint dry, for Hesk that only came down last night."
+      },
+      boss: { name: "Jessamy Rook", who: "Rook", whoShort: "Rook", hp: 44, ac: 15, atk: 6, n: 1, s: 10, type: "piercing",
+        hitWhy: "Rook's hunting spear goes in and out of you.", miss: "Rook's spear rings off the drum's rim.",
+        come: "Lanterns on the stair: Jessamy Rook and her hunters, with brine-skins over their shoulders and red string in their teeth. A quiet mountain is no good to her. She's come to wake the rest." } },
+    merrow: { name: "Cassius Merrow", short: "the banker", accuse: "Cassius Merrow",
+      why: "The oldest cradles hold the shell-silver the sleepers are buried with. He paid men to break them open for it, and every raid that followed emptied another Ashgate house into his vault, to be auctioned to himself.",
+      clue: {
+        cart: "Tied round the dead Hesk's wrist is a brass deposit-tally, the kind the Coffer-House hands its account holders, with the number filed off.",
+        shaft: "In the breach past the fall you find a strongbox, empty, its lid stamped COFFER-HOUSE, and a little brass scale for weighing silver. Whoever opened the way into the cradles was paid from the bank.",
+        gorse: "Gorse's tally ends in a neat clerk's hand that isn't his: <i>Carriage settled against the estates of the deceased.</i> Every one of the sick he took had a deposit box at the Coffer-House.",
+        box: "The dead man's box was never his. Merrow's clerk wrote the inventory a week before the man <i>died owing</i>. The map is of the cradle tier, and every cradle on it is marked with a weight in silver.",
+        skarrit: "<i>The one with keys round his neck,</i> Skarrit sings as he dies. <i>He paid soft-skins to break the old cradles for the shell-silver, and weighed it on a little scale.</i>",
+        song: "Ninefold sings you the story the waking Hesk tell each other: soft-skins broke the oldest cradles open for the shell-silver the sleepers keep, and a man with keys round his neck weighed it.",
+        iyu: "Iyu draws it in the shell-sand for you with one long claw: a man with a ring of keys round his neck, a little scale, and an open cradle.",
+        quiet: "The Reeve's ledgers show a loan from the Coffer-House he could never repay, secured on <i>the east heading</i>, and signed for by Merrow the week before the drum started.",
+        night: "At dawn the Coffer-House's iron doors are the only doors in the north quarter that weren't touched, and they were shut and barred before the bell."
+      },
+      boss: { name: "Ulla Brann, the Coffer-House captain", who: "Ulla Brann", whoShort: "Brann", hp: 42, ac: 15, atk: 5, n: 2, s: 6, type: "slashing",
+        hitWhy: "Brann's falchion bites deep.", miss: "Brann's falchion skids off the drum's rim.",
+        come: "Keys on the stair, a whole ring of them, jingling: Cassius Merrow, with his guard-captain Ulla Brann and four porters with empty sacks. The old tier still has silver in it. He's come for the rest." } }
+  };
+  const HK_SRC = { cart: "the cart in the square", shaft: "Shaft Nine", gorse: "Wat Gorse's tally", box: "the dead man's box", skarrit: "Skarrit's last words", song: "the story the Hesk tell", iyu: "Iyu", quiet: "the Reeve's ledgers", night: "the morning after the raid" };
+  function hk2() {
+    if (!S.hk2) { const ks = Object.keys(HK_CUL); S.hk2 = { cul: ks[d(ks.length) - 1], clues: [], herring: "", named: "", right: null, early: 0, afterDone: false, taken: false, freedTaken: false, korr: "", end: "" }; }
+    const H = S.hk2;
+    if (!H.herring) { const others = Object.keys(HK_CUL).filter(k => k !== H.cul); H.herring = others[d(others.length) - 1]; }
+    return H;
+  }
+  // A clue from a source: the truth about the culprit, except the cart, which points at someone else.
+  async function hkClue(src) {
+    const H = hk2();
+    if (H.clues.includes(src)) return;
+    H.clues.push(src);
+    const who = src === "cart" ? H.herring : H.cul;
+    await say(HK_CUL[who].clue[src]);
+    tip("cradles");
+    await mech("<b>Who is breaking the cradles?</b> A clue from " + HK_SRC[src] + ". (" + H.clues.length + " so far. The journal keeps them.)", "loot");
+  }
+  const HK_DRUM_SIGN = ["a murmur under the floor", "a murmur under the floor", "a slow thud you feel in your teeth", "a slow thud you feel in your teeth", "a pounding that walks the salt across the tables", "a pounding that walks the salt across the tables", "a roar that shakes the shutters", "a roar that shakes the shutters", "a beat in your chest, like a second heart", "a beat in your chest, like a second heart", "so loud the mountain itself seems to breathe with it"];
+  const hkDrumSign = () => HK_DRUM_SIGN[Math.max(0, Math.min(10, S.drum | 0))];
+  async function hkDrumMoved(up, why) {
+    renderSheet();
+    await mech((why ? why + " " : "") + "The drum in the mountain " + (up ? "is louder" : "is quieter") + ": " + hkDrumSign() + ".", up ? "hurt" : "loot");
+  }
+  // The drum gets loud enough before the third day, and the Hesk come down in force that night.
+  async function hkComeDown() {
+    const H = hk2();
+    H.early = S.hd; H.taken = true;
+    light("dark");
+    SND.chorus(9);
+    await say("It isn't a raid. Raids come down the north road. This comes down the whole face of the mountain at once, a hundred of them, more, sliding down the scree on long legs in the dark with the drum behind them so loud the bell in the square rings on its own.");
+    await say("You get to the north quarter as the first doors go. You hold one street, with the miners, until there's no street left to hold. When the drone moves back up the mountain an hour before dawn, it takes the north quarter's people with it: thirty of them, carried, still alive, singing with terror.");
+    await mech("<b>The Hesk came down before you went up.</b> There won't be another day of errands in Ashgate. Whoever is in the mountain now includes thirty of Ashgate's own.", "hurt");
+  }
+  async function hkAfter() {
+    const H = hk2();
+    H.afterDone = true;
+    light("sun");
+    await say("Morning in the north quarter. The doors are off their hinges, and there are long scratches down the plaster at the height of a Hesk's hands. Rook walks the street with her pipe out and unlit, writing names in her book.");
+    await hkClue("night");
+    await say("There's a trail up the mountain that nobody could miss: thirty people dragged up the scree, and at the top of it, a door-shaped shadow in the rock.");
+    S.doorKnown = true; renderSheet();
+    await mech("You know where the Singing Door is now. You can go after them.", "loot");
+  }
+  // One last morning when the Hesk came down on the first night: one thing, and then the mountain.
+  async function hkReady() {
+    light("sun");
+    await say("Ashgate spends the morning burying what it can and arming what it has left. Rook hands out the last of the bounty-money as wages for anyone who'll walk up the mountain with you. Nobody takes it.");
+    const v = S.hv;
+    for (;;) {
+      const c = await choose([
+        { key: "vellum", label: "Walk up to Vellum Rest", tag: "song lessons · cures" },
+        { key: "shaft", label: "Shaft Nine", tag: "trapped miners", show: !v.shaft },
+        { key: "board", label: "The Reckoning Board", tag: "bounties · " + rank() },
+        { key: "errands", label: "Errands around Ashgate", tag: "no time passes", plain: true },
+        { key: "go", label: "Go up the mountain now", plain: true }
+      ]);
+      if (c === "errands") { await errands(); continue; }
+      if (c === "vellum") await vellumVisit();
+      if (c === "shaft") await shaftNine();
+      if (c === "board") await boardVisit(false);
+      return;
+    }
+  }
+  async function hkFreeTaken() {
+    const H = hk2();
+    await say("On the lowest tier, behind a curtain of white fungus, the people of the north quarter are lying in a row of empty cradles, wrapped in fresh Bloom like flies in silk. They're alive. Some of them are awake, and watching you, and not making a sound.");
+    const r = await check({ label: "Athletics check (cutting them free before the wardens turn)", mod: 3, dc: 13 + (S.drum >= 7 ? 2 : 0), cta: "Cut" });
+    if (!r.ok) { await hurt(1, 6, "slashing", "A warden's glaive finds you before you've cut the last of them."); S.alarm = Math.min(3, S.alarm + 1); renderSheet(); }
+    if (hasGear("mask")) await bloomSave(11, "The fungus breathes on you as you cut."); else await bloomSave(13, "The fungus breathes on you as you cut.");
+    H.freedTaken = true;
+    await say("They go up the round tunnel in a line, holding each other's hands, the way children cross a road. Thirty. You count them twice.");
+    await mech("The taken from Ashgate are free.", "loot");
+  }
+  // Korr-Vesh asks the question the whole chapter has been about.
+  async function hkAsk() {
+    const H = hk2();
+    const canSay = S.song >= 1 || S.iyu;
+    if (!canSay) { await say("He says something to you, a question, from the shape of it. You don't have the words to answer."); return false; }
+    await say("He stops a spear's length from you, with both drum-bones raised. <i>Who breaks our cradles?</i> he sings. <i>Say it, soft-skin, or rot with them.</i>" + (S.iyu ? " Behind you, Iyu has stopped singing to listen." : ""));
+    if (H.clues.length) await mech("What you have: " + H.clues.map(s => HK_SRC[s]).join(", ") + ". The journal holds every clue.");
+    const c = await choose(Object.keys(HK_CUL).map(k => ({ key: k, label: "Name " + HK_CUL[k].accuse, tag: H.clues.length ? "" : "a guess" }))
+      .concat([{ key: "none", label: "Say nothing, and raise your axe", plain: true }]));
+    if (c === "none") return false;
+    H.named = c; H.right = c === H.cul;
+    if (!H.right) {
+      await say("You say the name. Korr-Vesh tilts his great head, and the ledges go silent, and then he sings the one word you'd hoped not to hear: <i>liar.</i>");
+      await mech("Wrong. He comes for you, and he's angrier for it: his first blow comes before yours.", "hurt");
+      return "wrong";
+    }
+    let ok = S.song >= 2 || S.iyu;
+    if (!ok) {
+      const r = await check({ label: "Persuasion check (saying it in bad Hesk)", mod: 1, dc: 13, cta: "Sing the name" });
+      ok = r.ok;
+    }
+    if (!ok) { await say("You say the right name, but in your bad Hesk it comes out as something else. He doesn't wait for you to try again."); return false; }
+    await say("You say the name, and then why, all of it, " + (S.iyu ? "and Iyu sings it after you in the old words, " : "") + "and Korr-Vesh listens with his drum-bones lowering, an inch at a time. <i>" + HK_CUL[H.cul].why + "</i> When you've finished, the Bloom hanging off him stirs, as if a wind went through it.");
+    await say("<i>Then it was not all of you,</i> he sings. <i>Only one.</i>");
+    return true;
+  }
+  async function hkCulpritFight() {
+    const H = hk2(), C = HK_CUL[H.cul], B = C.boss;
+    await say(B.come);
+    if (H.cul !== "rook") await say("Behind them, at the top of the stair, " + C.name + " stands with a lantern, watching, the way you'd watch workmen.");
+    await say("Korr-Vesh turns to face the stair beside you. On the ledges, a thousand chests start to drone, together, and this time it isn't for you.");
+    const F = { name: B.name, hp: B.hp, ac: B.ac, atk: B.atk, n: B.n, s: B.s, type: B.type, bloom: 0, hesk: false, who: B.who, whoShort: B.whoShort, hitWhy: B.hitWhy, miss: B.miss };
+    if (H.cul === "halloran") {
+      F.extra = (st) => (st.fuse || 0) > 0 ? [{ key: "fuse", label: "Stamp out the fuse", tag: "costs your turn · it's at " + st.fuse + " of 3", plain: true }] : [];
+      F.onExtra = async (c, st) => { st.fuse = 0; await say("You get your boot on the fuse and grind it into the shell-sand until it's out."); };
+      F.turn = async (st) => {
+        if (st.round % 2 !== 0) return;
+        st.fuse = (st.fuse || 0) + 1;
+        if (st.fuse < 3) { await say("A powder-man lights another length of fuse off the first. It hisses towards the charges packed against the drum."); await mech("The fuse is at " + st.fuse + " of 3.", "hurt"); return; }
+        st.fuse = 0; blastFx(1);
+        await say("The charge goes off. Not the big one, the first of them: a bag at the drum's foot, and the blast picks you up and puts you down against a cradle.");
+        await hurt(3, 6, "fire", "Powder and stone.");
+        return "done";
+      };
+    } else if (H.cul === "rook") {
+      F.turn = async (st) => {
+        if (st.round % 3 !== 0) return;
+        st.dis = true;
+        await say("Rook whistles, and a hunter on the stair throws a weighted net over you. You cut out of it, but she's had her look at you.");
+        await mech("Netted: your next swing has disadvantage.", "hurt");
+      };
+    } else {
+      F.extra = (st) => st.box ? [] : [{ key: "box", label: "Kick over Merrow's strongbox", tag: "costs your turn · no more paid help", plain: true }];
+      F.onExtra = async (c, st) => { st.box = true; await say("You put your boot into the strongbox, and it goes over the edge of the tier with Merrow's silver pouring out of it. The porters go after the silver. Brann is on her own now."); };
+      F.turn = async (st) => {
+        if (st.box || st.round % 3 !== 0) return;
+        const h = d(6) + d(6); FOE.hp = Math.min(FOE.max, FOE.hp + h); renderFoe();
+        await say("Merrow throws a purse to his porters, and two of them drag Brann back out of reach long enough to pour a draught into her.");
+        await mech("Brann gets " + h + " HP back. While Merrow has his strongbox, he'll keep paying for that.", "hurt");
+      };
+    }
+    await hkFight(F);
+    if (FOE.hp > 0) return;
+    H.end = "beaten"; grant("hkculprit");
+    S.coins += 25; renderSheet();
+    await say(H.cul === "rook" ? "Rook goes down on one knee in the shell-sand and laughs, and says, \"Paid on proof,\" and doesn't get up." : "When " + B.who + " goes down, " + C.name + " drops the lantern and runs, and gets as far as the stair, where the Hesk are waiting.");
+    await mech("Gain 25 gold from " + B.who + "'s purse. Whoever was breaking the cradles is finished.", "loot");
+  }
+  // After the chapter: what happens to the one who did it, when Korr-Vesh never heard the name.
+  async function hkReckoning() {
+    const H = hk2();
+    if (H.end) return;
+    const C = HK_CUL[H.cul];
+    if (!H.named) {
+      await say("In the square, under the Reckoning Board, Sister Wren asks you the question nobody has asked out loud: who was breaking the cradles?");
+      const c = await choose(Object.keys(HK_CUL).map(k => ({ key: k, label: "Name " + HK_CUL[k].accuse, tag: H.clues.length ? "" : "a guess" }))
+        .concat([{ key: "none", label: "Say you don't know", plain: true }]));
+      if (c === "none") { H.end = "loose"; await say("Wren nods, slowly. Somebody in Ashgate did it, and somebody in Ashgate is going to go on living here."); return; }
+      H.named = c; H.right = c === H.cul;
+    }
+    if (H.right) {
+      H.end = "exposed"; grant("hkculprit");
+      await say("You say it in the square, with the clues laid out on Rook's barrel" + (H.cul === "rook" ? ", while Rook herself sits on it, very still" : "") + ". By evening " + C.name + " has left the Three in a hired cart, with nothing in it.");
+      await mech("You name " + C.name + ", and you're right.", "loot");
+    } else {
+      H.end = "wronged";
+      await say("You name " + HK_CUL[H.named].name + ". The town believes you, which is worse. " + HK_CUL[H.named].name + " is gone from the Three within a week, and the cradles high on the mountain go on being broken, quietly, one a month.");
+      await mech("You were wrong. The real one is still in Ashgate.", "hurt");
+    }
+  }
+  function hkCaseHtml(rs) {
+    const H = rs && rs.hk2; if (!H || !H.clues || !H.clues.length) return "";
+    const done = !!H.end;
+    const rows = H.clues.map(s => "<li><b>" + HK_SRC[s] + ":</b> " + HK_CUL[s === "cart" ? H.herring : H.cul].clue[s] + "</li>").join("");
+    const verdict = !done ? "Not settled yet." : H.end === "loose" ? "You never said a name." : (H.right ? "You named " + HK_CUL[H.cul].name + ", and you were right." : "You named " + HK_CUL[H.named].name + ". It was " + HK_CUL[H.cul].name + ".");
+    return "<section><h3>Who broke the cradles · Slot " + SLOT + "</h3><p class=\"j-sub\">The Corrach Three. One of these clues is a lie.</p><ul>" + rows + "</ul><p class=\"j-note\">" + verdict + "</p></section>";
+  }
   async function partAshgate() {
     heading("XXXV", "Ashgate");
     scenePic("ashgate", "A painting of a grey mining town at the foot of a mountain, shale roofs and pit-heads, and a weathered board of wanted posters by the road.", "Ashgate, under Mount Corrach");
@@ -29057,19 +29293,17 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await say("\"Something woke them early. Now they won't go back to sleep, and they're not trading. They come down at night and take people. And they don't forge their blades. They <i>sing</i> them. They hum into a fistful of white fungus, the Bloom, and the hum shapes it, and it hardens like bone. Get cut by one, and the cut goes pale round the edges, and then you go pale round the edges.\"", "voice");
     if (vaelricSpeaks()) await voice("\"Something woke them early,\" Vaelric repeats quietly. \"And the Blackjackal took a man down into the dark, the long way, under the mountains. I wonder which way he went.\"");
     light("dusk");
-    await say("The bell in the square starts ringing before she can say any more. A salt-cart is coming in through the north gate at a gallop with no driver on it, and behind it, loping down the road on long legs that bend the wrong way, comes a Hesk.");
-    await say("It is taller than a door. Its shell is the grey-brown of old bark, ridged and segmented, and its face is a broad blunt wedge with two huge eyes set wide apart, like smoked glass. Its wings are folded flat down its back. It carries a pole as long as itself, and as it runs, a sound comes out of its chest: a steady, droning <i>thrum</i> that you feel in your back teeth. The thrum runs up the pole, and the white fur at the end of it stiffens and lengthens and curls into a hook, hard and pale as bone, grown out of nothing while you watch.");
-    await hkFight(HESK({ name: "Hesk Gleaner", hp: 16, who: "the Hesk gleaner", whoShort: "Hesk gleaner", hitLine: "Your axe cracks its shell, and a clear fluid runs out of the crack, smelling of cut grass." }));
-    await say("It goes down in the middle of the square, and the drone in its chest runs down like a spinning top. Its huge eyes don't close. They don't have lids.");
-    await say("Rook comes over and turns the hook-glaive with the toe of her boot. With no song left to hold it, the hook is already going soft, slumping back into white fur that moves very slightly, like grass under water.");
+    await say("The bell in the square starts ringing before she can say any more. A salt-cart is coming in through the north gate at a walk, with no driver on it, the mule plodding home on its own the way mules do.");
+    await say("There's a Hesk in the back. It's dead: taller than a door even lying down, its shell the grey-brown of old bark, its huge smoked-glass eyes open. Somebody killed it with a miner's pick. The pick is still in it.");
+    await say("Rook climbs up onto the wheel, looks for a long moment, and climbs down again. \"Not one of mine,\" she says. \"My hunters don't leave their picks.\" She doesn't touch it. Nobody in the square does.");
+    hk2(); await hkClue("cart");
+    await say("Under the dead Hesk's hand, its hook-glaive is going soft, slumping back into white fur that moves very slightly, like grass under water.");
     await mech("<b>The Pale Bloom.</b> Hesk blades and spores carry a fungus. When one cuts you, you make a Constitution save against the Bloom. If you fail, the Bloom climbs a stage: Spotted, then Rooted, then Blooming. <b>While you carry it, Vaelric's axe can't keep you on your feet at 0 HP. If you fall, you die.</b> You wake at Vellum Rest, lose half the gold in your purse, and replay the part from your last rest. Saltroot tea, the smelter's firebath and the people of Vellum Rest can push it back.");
-    if (S.bloom) await say("\"You've got it,\" Rook says, looking at your arm. \"Get up to Vellum Rest before it's in your eyebrows. Sister Wren will burn it back.\"", "voice");
-    await say("\"I'll pay you for that one,\" Rook says, and puts four gold in your hand. \"That's the bounty on a gleaner. Gleaners are the small ones.\"", "voice");
-    S.coins += 4; renderSheet();
-    await mech("Gain 4 gold.", "loot");
+    await say("\"Somebody's been up there,\" Rook says, to nobody. \"Somebody's been up there a lot.\"", "voice");
     await say("She walks you round the square and points with her pipe. The <b>Reckoning Board</b>, where every contract is posted, \"dead or alive, it says on each one, and it means it.\" The <b>Coffer-House</b>, a bank dug into the hill behind the square, \"because if you go up that mountain with your gold in your pocket, the Hesk will be spending it.\" Granny Ebb the tailor, who makes things out of hides that no one else will touch. The smelter, where Dunstan Coe will sweat the Bloom out of you for three gold. <b>Shaft Nine</b>, where the trouble started. And up the hill, Vellum Rest.");
     await say("\"There's a drum in the mountain,\" she says. \"Can you hear it? You will, tonight. Every night it's louder, and every night they come down further. Three days, the miners reckon, before it's loud enough to bring the whole mountain down on us.\"", "voice");
-    await mech("Three days in Ashgate: morning, afternoon and night, nine turns. The <b>Waking Drum</b> on your sheet climbs every night, and when it's high the Hesk raid the town. Errands around Ashgate (the bank, the tailor, the smelter's firebath, the shop) take no time.");
+    await mech("Three days in Ashgate: morning, afternoon and night, nine turns, if the mountain gives you three. You won't see the <b>Waking Drum</b> as a number, only hear it: right now it's " + hkDrumSign() + ". When it's loud the Hesk raid the town, and if it gets loud enough before the third day, they'll come down in force. (Killing the raid leader, or getting Ashgate to defend itself, quiets it.) Errands around Ashgate (the bank, the tailor, the smelter's firebath, the shop) take no time.");
+    await mech("And somebody in Ashgate has been breaking the Hesk cradles. Who it is changes from run to run. Find out.", "hurt");
     S.hd = 1; S.hs = 0; renderSheet();
   }
 
@@ -29129,6 +29363,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
         await say("Merrow auctions the boxes of depositors who died owing him. Nobody else bids. The box holds a pair of spectacles with one lens, a lock of red hair tied with thread, and a scrap of oiled hide with a map drawn on it and a few lines of verse.");
         S.maps.push("slag"); renderSheet();
         await mech("Gain a treasure map: <b>The Slag-Field Purse</b>. Follow it on any trip down to the slag fields (a daytime outing).", "loot");
+        await hkClue("box");
       }
       if (c === "quiet") {
         S.bounty.quiet = "offered";
@@ -29185,7 +29420,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
     S.drum = Math.min(10, S.drum + 1); renderSheet();
     await say("All night, up in the mountain, the drum goes on. It's louder than it was last night.");
-    await mech("The Waking Drum climbs to " + S.drum + " of 10.", "hurt");
+    await hkDrumMoved(true);
+    if (S.drum >= 6 && S.hd < 3 && !hk2().early) await hkComeDown();
   }
 
   async function nightRaid(day) {
@@ -29199,7 +29435,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (c === "bar") {
       S.drum = Math.min(10, S.drum + 1); renderSheet();
       await say("You lie in the dark and listen. A door goes, two streets away. Somebody screams for a long time, then further away, then not at all.");
-      await mech("The Hesk take a family from the chandler's row. The Waking Drum climbs to " + S.drum + ".", "hurt");
+      await hkDrumMoved(true, "The Hesk take a family from the chandler's row.");
       return;
     }
     const heads = S.drum >= 7 ? 4 : 3;
@@ -29266,8 +29502,19 @@ body.in-fight.in-lab #bfx { background: none !important; }
   }
 
   async function partHkDay1() { heading("XXXVI", "The First Day under Corrach"); await hkDay(1); S.hs = 0; }
-  async function partHkDay2() { heading("XXXVII", "The Second Day under Corrach"); if (S.hs >= 3) S.hs = 0; await hkDay(2); S.hs = 0; }
-  async function partHkDay3() { heading("XXXVIII", "The Third Day under Corrach"); if (S.hs >= 3) S.hs = 0; await hkDay(3); S.hs = 0; }
+  async function partHkDay2() {
+    if (hk2().early) { heading("XXXVII", "The Morning After"); await hkAfter(); S.hs = 0; return; }
+    heading("XXXVII", "The Second Day under Corrach"); if (S.hs >= 3) S.hs = 0; await hkDay(2); S.hs = 0;
+  }
+  async function partHkDay3() {
+    const H = hk2();
+    if (H.early) {
+      if (!H.afterDone) { heading("XXXVIII", "The Morning After"); await hkAfter(); }
+      else { heading("XXXVIII", "One Morning Left"); await hkReady(); }
+      S.hs = 0; return;
+    }
+    heading("XXXVIII", "The Third Day under Corrach"); if (S.hs >= 3) S.hs = 0; await hkDay(3); S.hs = 0;
+  }
 
   // ---------- the Reckoning Board ----------
   async function boardVisit(night) {
@@ -29311,6 +29558,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     S.freed = true; S.proof = true; renderSheet();
     await say("You cut the two sick villagers loose. In Gorse's coat there's a tally book: names, dates, a column of figures, and at the top of the column a single letter, <b>H</b>.");
     await mech("Gain Wat Gorse's tally. Sister Wren will want to know you brought her people home.", "loot");
+    await hkClue("gorse");
     if (c === "alive") { await say("Rook takes Gorse off your hands and locks him in the salt store. \"He'll talk,\" she says, \"to someone.\""); await payBounty("gorse", 12, "Wat Gorse, alive."); }
     else { await say("Rook looks at what you brought back and writes it in her book without comment."); await payBounty("gorse", 8, "Wat Gorse, dead."); }
   }
@@ -29368,8 +29616,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await hkFight(HESK({ name: "Skarrit", hp: 26, ac: 14, atk: 5, n: 1, s: 10, bloom: 13, who: "Skarrit", hitWhy: "Skarrit's hook-glaive tears through you.", hitLine: "Shell splinters off Skarrit's shoulder.",
       turn: async (st) => { if (st.round % 3 === 0) { await say("Skarrit vents a cloud of spores from the slits in his sides."); if (!hasGear("mask")) await bloomSave(12, "You breathe it in."); else await say("Your saltroot mask turns it."); return "done"; } } }));
     await say("Skarrit kneels, slowly, the way the old kneel. The rattle in his chest runs down. Before it stops he says something, and if you've had lessons, you understand it: <i>it is too loud, the drum, it is too loud, I wanted to sleep.</i>");
+    if (S.song >= 1) await hkClue("skarrit");
     S.drum = Math.max(0, S.drum - 2); S.doorKnown = true; renderSheet();
-    await mech("With Skarrit dead, the raiders lose their leader. The Waking Drum falls to " + S.drum + ".", "loot");
+    await hkDrumMoved(false, "With Skarrit dead, the raiders lose their leader.");
     await say("From the ledge you can see where the raiders' path goes: up, across the scree, to a door-shaped shadow in the mountainside that wasn't on Orrin's map. The Singing Door.");
     await payBounty("skarrit", 20, "Skarrit's crest.");
   }
@@ -29381,6 +29630,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (S.proof) await say("Wat Gorse's tally makes it easy. You know what the H stands for before you open the first book.");
     if (r.ok) {
       await say("It's all there, in the Reeve's own neat hand. Every week since the Hesk woke, a payment to W. Gorse, \"for carriage.\" And every week, the raids skip Halloran's own mines on the east face. He's been feeding the Bloom-sick of Vellum Rest to the Hesk, a cart at a time, so they'd leave his ore alone.");
+      await hkClue("quiet");
       await say("The client, you realize, isn't hard to guess. Nobody in Ashgate but Sister Wren would write <i>he knows what he did</i>.");
     } else await say("You can't make sense of the books before a clerk comes back. All you're sure of is that the Reeve is very rich, and very frightened.");
     await say("You find Halloran alone at his window, watching the mountain. He's a stout, grey man who looks as if he hasn't slept since the drum started. He sees you in the glass and doesn't turn round.");
@@ -29411,7 +29661,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (p.ok) {
         S.bounty.quiet = "done"; S.drum = Math.max(0, S.drum - 1); renderSheet();
         await say("You march him into the square in his slippers and read his ledgers out under the Reckoning Board until a crowd has gathered. Nobody touches him. They don't need to. By evening the miners from the east face have walked off his mines and gone to guard the north gate instead.");
-        await mech("The Waking Drum falls to " + S.drum + ": Ashgate is finally defending itself.", "loot");
+        await hkDrumMoved(false, "Ashgate is finally defending itself.");
         await payBounty("quiet", 25, "Rook pays the honest version of the contract.");
       } else {
         S.bounty.quiet = "failed"; renderSheet();
@@ -29508,6 +29758,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       "You're fluent. You can sing to the Hesk as one of them, and the oldest songs are open to you."
     ];
     await mech("Hesk song: <b>" + S.song + " of 3</b>. " + fx[S.song - 1], "loot");
+    if (S.song === 2) await hkClue("song");
     if (S.song === 1 && !S.maps.includes("cache")) {
       S.maps.push("cache"); renderSheet();
       await say("When you get it right, Ninefold reaches into the folds of his old shell and gives you a flat grey tablet scratched with glyphs. Now you can read it, just about. It's a map. <i>The oldest tier. Where the sleeper waits.</i>");
@@ -29609,6 +29860,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     else await bloomSave(12, "You breathe the haze.");
     S.gear.push("lamp"); S.powder++; S.breach = true; renderSheet();
     await say("Old Tamsin gives you her own lamp, a great brass thing with a lens like a lighthouse, burning an oil that gives a hard, white, daylight glare. \"The Hesk hate it,\" she says. \"They've slept in the dark too long. Take it up the mountain with you. And take this.\" A bag of blasting powder. \"If you find whoever's beating that drum, I'd like it to stop.\"", "voice");
+    await hkClue("shaft");
     await mech("Gain <b>The Daylamp</b>: Hesk fight at −2 in its light, and it shows spore pockets in the tunnels before you step in them. Gain 1 blasting charge. You now know the breach in Shaft Nine leads into the Hesk tunnels.", "loot");
   }
 
@@ -29682,7 +29934,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
               if (a.ok) break;
               await hurt(1, 6, "bludgeoning", "The slab grinds back and catches your hand.");
               S.drum = Math.min(10, S.drum + 1); renderSheet();
-              await mech("The grinding carries. The Waking Drum climbs to " + S.drum + ".", "hurt");
+              await hkDrumMoved(true, "The grinding carries.");
             }
             await say("The slab grinds open far enough to squeeze through.");
           }
@@ -29748,6 +30000,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
         { key: "iyu", label: "The sealed cradle that's guarded", tag: "someone held prisoner", show: !S.iyu },
         { key: "cache", label: "The oldest tier", tag: S.song >= 1 ? "the Seventeen-Year Cache" : "you can't read the map", show: S.maps.includes("cache") && !S.dug.includes("cache") && S.song >= 1 && !S.hv.cacheTry },
         { key: "deep", label: "The deep stair", tag: "something the Blackjackal left", show: !S.hv.deep },
+        { key: "taken", label: "The people taken from Ashgate", tag: "thirty of them, somewhere below", show: hk2().taken && !hk2().freedTaken },
         { key: "go", label: "Go straight for the drum", plain: true }
       ];
       const c = await choose(opts);
@@ -29755,7 +30008,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
       S.alarm++; renderSheet();
       if (c === "molt") await moltCistern();
       if (c === "ring") await ringOfEchoes();
-      if (c === "iyu") await freeIyu();
+      if (c === "iyu") { await freeIyu(); await hkClue("iyu"); }
+      if (c === "taken") await hkFreeTaken();
       if (c === "cache") { S.hv.cacheTry = true; await treasureHunt("cache"); light("torch"); }
       if (c === "deep") await deepStair();
       if (S.alarm < 3) await mech("The alarm is " + S.alarm + " of 3.");
@@ -29841,50 +30095,66 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await say("Korr-Vesh comes down off the drum. He is nine feet tall, and the Bloom hangs off him in white rags, and where it has eaten through his shell you can see the soft grey inside, moving. In each hand he carries a drum-bone as long as a spear. As he walks, he hums, and the Bloom hanging off his own arms creeps down onto the bones and hardens there into long barbed points.");
     if (S.song >= 1) await say("<i>Soft-skin,</i> he sings. <i>Poisoner. You put the rot in our cradles. You will wake with us, and rot with us, and take with us.</i>", "voice");
     if (S.iyu) await say("Behind you, Iyu begins to sing, very softly, under her breath. Korr-Vesh hears it and his crest goes flat to his skull.");
-    const hp = 30 + S.drum * 2;
-    await mech("Korr-Vesh has " + hp + " HP: the louder the drum got, the stronger he is. Every third round he goes back to the drum and beats out a call." + (S.song >= 2 ? " With your song lessons, you can answer the call by singing it back to him in reverse, which breaks it." : ""));
-    let called = 0;
-    await hkFight(HESK({ name: "Korr-Vesh", hp, ac: 14, atk: 5, n: 1, s: 10, type: "piercing", bloom: 14, who: "Korr-Vesh", hitWhy: "A drum-bone spears into you.", hitLine: "White rags of Bloom tear away from his shell.", miss: "The drum-bone goes into the rock beside you a hand deep.",
-      extra: (st) => (S.phrase && S.iyu && !st.used.sleep && FOE.hp <= FOE.max / 2) ? [{ key: "sleep", label: "Sing the Long Sleep with Iyu", tag: "a song of 6 notes" }] : [],
-      onExtra: async (c, st) => {
-        st.used.sleep = true;
-        await say("You take up the line Iyu is singing. On the ledges, Hesk turn their heads toward you, one by one.");
-        const r = await songPuzzle({ title: "The Long Sleep", hint: "Iyu sings the line. Sing it with her.", len: 6, slips: 1, forceLabel: "You can't" });
-        if (r.ok) { st.slept = true; await say("The cavern takes up the song. It comes down from every ledge at once, a thousand chests, and Korr-Vesh staggers in it like a man in a river."); await foeBurst(3, 10, 0, "The Long Sleep"); }
-        else await say("You lose the line, and the song falls apart into a hundred separate voices.");
-      },
-      turn: async (st) => {
-        if (st.round % 3 !== 0) return;
-        called++;
-        await say("Korr-Vesh leaps back onto the drum and beats a call on it. The ledges answer him with a roar.");
-        if (S.song >= 2) {
-          const r = await songPuzzle({ title: "Break the call", hint: "Korr-Vesh beats a call on the drum. Sing it back to him last note first, and the call breaks in the air.", len: 3 + Math.min(2, called), reverse: true, slips: 1, forceLabel: "Brace instead" });
-          if (r.ok) { st.adv = true; await say("You sing it back to him inside out, and it breaks. The ledges go quiet. Korr-Vesh stands on his drum with his bones raised and nothing coming out of him."); await mech("Your next attack has advantage.", "loot"); return "done"; }
-        }
-        if (FOE.hp > 0 && S.drum >= 6) {
-          await say("Two Hesk drop off the lowest ledge to his call.");
-          const keep = FOE.hp, chain = FOE.chain;
-          await hkFight(HESK({ name: "Called Hesk", heads: 2, unit: "Hesk|Hesk", who: "the called Hesk", whoShort: "Hesk" }));
-          foeStart("Korr-Vesh", hp, { hp: keep }); FOE.chain = chain; renderFoe();
-          await say("Korr-Vesh comes down off the drum again.");
-        } else {
-          await say("The drum's skin is grown with Bloom, and his beat sings it hard. A rain of white shards whips off it, sharp as glass.");
-          await hurt(2, 4, "piercing", "The shards stick in you.");
-          if (hasGear("mask")) await bloomSave(12, "Their dust finds the edges of your mask."); else await bloomSave(14, "Their dust gets into the cuts.");
-        }
-        return "done";
-      } }));
-    light("torch");
-    await say("Korr-Vesh goes down on the drum he beat for four years. The drum-bones roll off the skin. The silence is so big it rings.");
-    await say("Then, from the cradles all round the walls, very softly, the sleepers who never woke start to breathe again, slow and even, the way sleepers should.");
+    const asked = await hkAsk();
+    const foeSwingFirst = async () => { await hurt(1, 10, "piercing", "A drum-bone spears into you before your axe is up."); };
+    if (asked === true) {
+      hk2().korr = "spared";
+      await hkCulpritFight();
+      light("torch");
+      await say("When it's over, Korr-Vesh climbs back onto his drum, very slowly. He doesn't beat it. He lies down on the skin, with his drum-bones across his chest, and the Bloom on him goes still.");
+      await say("Then, from the cradles all round the walls, very softly, the sleepers who never woke start to breathe again, slow and even, the way sleepers should.");
+    } else {
+      hk2().korr = "killed";
+      const hp = 44;
+      await mech("Korr-Vesh has " + hp + " HP. When he goes back to his drum, he beats out a call, and the louder the drum got while you were in Ashgate, the more of the ledges answer it." + (S.song >= 2 ? " With your song lessons, you can answer the call by singing it back to him in reverse, which breaks it." : ""));
+      if (asked === "wrong") await foeSwingFirst();
+      let called = 0;
+      await hkFight(HESK({ name: "Korr-Vesh", hp, ac: 14, atk: 5, n: 1, s: 10, type: "piercing", bloom: 14, who: "Korr-Vesh", hitWhy: "A drum-bone spears into you.", hitLine: "White rags of Bloom tear away from his shell.", miss: "The drum-bone goes into the rock beside you a hand deep.",
+        extra: (st) => (S.phrase && S.iyu && !st.used.sleep && FOE.hp <= FOE.max / 2) ? [{ key: "sleep", label: "Sing the Long Sleep with Iyu", tag: "a song of 6 notes" }] : [],
+        onExtra: async (c, st) => {
+          st.used.sleep = true;
+          await say("You take up the line Iyu is singing. On the ledges, Hesk turn their heads toward you, one by one.");
+          const r = await songPuzzle({ title: "The Long Sleep", hint: "Iyu sings the line. Sing it with her.", len: 6, slips: 1, forceLabel: "You can't" });
+          if (r.ok) { st.slept = true; await say("The cavern takes up the song. It comes down from every ledge at once, a thousand chests, and Korr-Vesh staggers in it like a man in a river."); await foeBurst(3, 10, 0, "The Long Sleep"); }
+          else await say("You lose the line, and the song falls apart into a hundred separate voices.");
+        },
+        turn: async (st) => {
+          if (st.round % (S.drum >= 7 ? 2 : 3) !== 0) return;
+          called++;
+          await say("Korr-Vesh leaps back onto the drum and beats a call on it. The ledges answer him with a roar.");
+          if (S.song >= 2) {
+            const r = await songPuzzle({ title: "Break the call", hint: "Korr-Vesh beats a call on the drum. Sing it back to him last note first, and the call breaks in the air.", len: 3 + Math.min(2, called), reverse: true, slips: 1, forceLabel: "Brace instead" });
+            if (r.ok) { st.adv = true; await say("You sing it back to him inside out, and it breaks. The ledges go quiet. Korr-Vesh stands on his drum with his bones raised and nothing coming out of him."); await mech("Your next attack has advantage.", "loot"); return "done"; }
+          }
+          if (FOE.hp > 0 && S.drum >= 6) {
+            await say("Two Hesk drop off the lowest ledge to his call.");
+            const keep = FOE.hp, chain = FOE.chain;
+            await hkFight(HESK({ name: "Called Hesk", heads: 2, unit: "Hesk|Hesk", who: "the called Hesk", whoShort: "Hesk" }));
+            foeStart("Korr-Vesh", hp, { hp: keep }); FOE.chain = chain; renderFoe();
+            await say("Korr-Vesh comes down off the drum again.");
+          } else {
+            await say("The drum's skin is grown with Bloom, and his beat sings it hard. A rain of white shards whips off it, sharp as glass.");
+            await hurt(2, 4, "piercing", "The shards stick in you.");
+            if (hasGear("mask")) await bloomSave(12, "Their dust finds the edges of your mask."); else await bloomSave(14, "Their dust gets into the cuts.");
+          }
+          return "done";
+        } }));
+      light("torch");
+      await say("Korr-Vesh goes down on the drum he beat for four years. The drum-bones roll off the skin. The silence is so big it rings.");
+      await say("Then, from the cradles all round the walls, very softly, the sleepers who never woke start to breathe again, slow and even, the way sleepers should.");
+    }
     const opts = [];
+    const korr = hk2().korr === "spared";
     if (S.iyu) opts.push({ key: "sleep", label: "Let Iyu sing them all back to sleep", tag: "the Long Sleep" });
-    opts.push({ key: "truce", label: "Leave the waking Hesk awake, under Iyu", tag: "an uneasy peace", plain: true, show: S.iyu });
+    else if (korr) opts.push({ key: "sleep", label: "Let Korr-Vesh beat them all back to sleep", tag: "the slow beat, the one for cradles" });
+    opts.push({ key: "truce", label: S.iyu ? "Leave the waking Hesk awake, under Iyu" : "Leave the waking Hesk awake, under Korr-Vesh", tag: "an uneasy peace", plain: true, show: S.iyu || korr });
     if (S.contract && S.powder) opts.push({ key: "blast", label: "Set the charges and bring down the drum hall", tag: "the Thrumhold Contract · 60 gold", plain: true });
-    opts.push({ key: "leave", label: "Walk away and let them sort it out", plain: true, show: !S.iyu });
+    opts.push({ key: "leave", label: "Walk away and let them sort it out", plain: true, show: !S.iyu && !korr });
     const c = await choose(opts);
     S.ending2 = c;
-    if (c === "sleep") {
+    if (c === "sleep" && !S.iyu) {
+      await say("Korr-Vesh sits up on his drum and lifts the bones, and beats, once, and waits, and once again: the slowest beat you've ever heard, the one the Hesk drum over cradles. On the ledges, the waking Hesk go one by one into their cradles, and pull the doors closed behind them. The last thing you see, going up the stair, is Korr-Vesh still beating, slower and slower, with the Bloom falling off him like snow.");
+    } else if (c === "sleep") {
       await say("Iyu climbs up onto the drum and lies down on the skin, and begins to sing. It's the line she taught you" + (S.phrase ? ", and you sing it with her," : "") + " and then it goes on, longer than any song you know, the long low song of the valley. On the ledges, the waking Hesk go one by one into their cradles, and fold their wings, and pull the doors closed behind them.");
       await say("The last thing you see, going up the stair, is Iyu on the drum, still singing, with her eyes closed. In seventeen years she'll wake, and come down to Vellum Rest, and trade moltwater for salt.");
     }
@@ -29903,6 +30173,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (c === "leave") await say("The Hesk stand on their ledges and watch you go. Nobody follows. Without Korr-Vesh, they're only cold and tired and sick and a long way from sleep. What they do now is theirs.");
     if (S.tyraHk) await say(S.tyra.love ? "Tyra finds your hand in the dark of the stair, and holds it all the way up." : "Tyra walks behind you up the stair, unusually quiet. At the top she says, \"I'm keeping the padlock,\" and does.");
     if (!S.hv.deep) await deepStair();
+    { const H = hk2(); if (H.taken) await say(H.freedTaken ? "The thirty from the north quarter are waiting at the top of the stair, wrapped in your spare clothes and each other's. They walk down to Ashgate with you." : "You never found the thirty from the north quarter. The cradles are sealed again now, and some of them are sealed from the inside."); }
+    await hkReckoning();
     await say("Back in Ashgate, the salt dust lies still on the tables of the Pit Pony for the first time in four days.");
     if (S.bank.open) await mech("Your Coffer-House account holds " + S.bank.bal + " gold. Merrow will release it to you any time you pass through the Three.");
     S.hk = false; renderSheet();
@@ -61455,7 +61727,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
       s.contract && "You took the Reeve's nameless contract on the drum hall.",
       s.molt && "You drank moltwater, and the Pale Bloom left you.",
       s.iyu && "You found Iyu, the Old Cantor, folded in her cradle.",
-      { sleep: "You let Iyu sing the Hesk back to sleep, and Thrumhold fell silent.", truce: "You left the waking Hesk awake under Iyu, in an uneasy peace.",
+      s.hk2 && s.hk2.early && "The drum got too loud too soon, and the Hesk came down on Ashgate before you went up." + (s.hk2.freedTaken ? " You brought the thirty taken back." : " You never found the thirty taken."),
+      s.hk2 && s.hk2.end && HK_CUL[s.hk2.cul] && ({ beaten: "It was " + HK_CUL[s.hk2.cul].name + " breaking the cradles. You told Korr-Vesh, and fought them beside him.", exposed: "It was " + HK_CUL[s.hk2.cul].name + " breaking the cradles, and you named them in the square.", wronged: "You named " + (HK_CUL[s.hk2.named] || {}).name + " for breaking the cradles. It was " + HK_CUL[s.hk2.cul].name + ".", loose: "You never found out who was breaking the cradles." }[s.hk2.end]),
+      { sleep: s.hk2 && s.hk2.korr === "spared" && !s.iyu ? "Korr-Vesh beat the Hesk back to sleep, the slow beat for cradles." : "You let Iyu sing the Hesk back to sleep, and Thrumhold fell silent.", truce: "You left the waking Hesk awake, in an uneasy peace.",
         blast: "You set the charges and brought the drum hall down on all of them.", leave: "You walked away and let the Hesk decide what they are." }[s.ending2]
     ],
     noon: (s) => {

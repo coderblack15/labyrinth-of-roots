@@ -1419,3 +1419,15 @@ The chapters are hand-written, so their story beats keep their order; what break
 - **taken**: the highest-bond companion who isn't Burr. Survival to track (a failure costs a day), then force (a fight), guile (Stealth DC 14) or word (Persuasion DC 14); a failed check means the fight. Win: bond +2, feat uptaken. Falls back to hunted if you have no companion.
 
 Boss effects go through `twFoe` (the same boss filter as the twists) via `upBoss()`. Journal page "Twists and upsets". NEWS v176; tip `upset`.
+
+## Chapter rewrites
+
+### The Corrach Three (30 November 2026, NEWS v177)
+
+First of the chapter-by-chapter rewrites Adrian asked for, to break the seven-beat template while keeping every quest, item and puzzle.
+
+- **Who breaks the cradles.** `S.hk2.cul` is dealt per run from `HK_CUL` (Reeve Aldous Halloran, Jessamy Rook, Cassius Merrow). It sits alongside Iyu's lore: the Blackjackal's passage cracked the first cradles and woke Korr-Vesh sick, but the culprit has been breaking them since. `hkClue(src)` gives the culprit's clue from Shaft Nine, the Gorse tally, the deposit box, Skarrit's death (song 1+), song lesson 2, Iyu, the quiet contract's ledgers, and the morning after an early descent. The opening cart gives a clue for a different suspect (`herring`). Journal: `hkCaseHtml`.
+- **Opening.** The gleaner ambush is replaced by the dead Hesk in the cart, killed with a pick. The Bloom rules mech is kept.
+- **Drum.** It starts at 1 + d(3), shows as a sound (`hkDrumSign`) on the sheet and in every message, and has no bar. If it reaches 6 at a night's sleep before day 3, `hkComeDown` runs: thirty taken, and the remaining day parts become "The Morning After" (`hkAfter`: a clue, the door found) and "One Morning Left" (`hkReady`: one action). In Thrumhold, "The people taken from Ashgate" (`hkFreeTaken`) costs an alarm action.
+- **Finale.** `hkAsk` (needs song 1+ or Iyu): the right name, with song 2+ or Iyu (else Persuasion DC 13), gets Korr-Vesh spared (`hk2.korr`) and `hkCulpritFight` (Tolley with a fuse that blasts every 3rd step unless stamped out; Rook nets for disadvantage every 3rd round; Brann healed by Merrow every 3rd round until you kick the strongbox). A wrong name means Korr-Vesh strikes first. Korr-Vesh is now fixed at 44 HP and calls every 2nd round when the drum is 7+. Spared Korr-Vesh enables sleep and truce without Iyu (`S.ending2` keeps its four values). `hkReckoning` lets you name the culprit in the square if Korr-Vesh never heard it (`end`: beaten / exposed / wronged / loose).
+- Feat hkculprit, tip `cradles`, recap lines.
