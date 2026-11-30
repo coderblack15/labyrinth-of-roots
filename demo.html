@@ -2907,7 +2907,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       <span class="stat-label">Your shadow</span>
       <span class="stat-val" id="nkShade">●●●</span>
       <span class="stat-label hk-x">Suspects</span>
-      <span class="stat-val hk-x" id="nkClues">0 of 3 cleared</span>
+      <span class="stat-val hk-x" id="nkClues">0 of 3 facts</span>
     </div>
     <div class="lw" id="umBox" hidden>
       <span class="stat-label">The Lift</span>
@@ -4359,6 +4359,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     h += rmvSection(rs);
     h += twSection(rs);
     h += hkCaseHtml(rs);
+    h += nkCaseHtml(rs);
     h += rvSection(rs);
     h += ngSection(rs);
     h += drSection();
@@ -4571,6 +4572,14 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "178", name: "The Coats He Wears", date: "30 Nov 2026", items: [
+      "<b>The Kept Noon, rewritten.</b> The second of the chapter rewrites.",
+      "<b>Clues no longer clear a suspect for you.</b> Each run deals the four suspects different habits: which hand they use, where they keep the Quiet Bell, whether they sleep under bought shadow. Each clue tells you one habit of the Blackjackal's host, and you have to meet the four and work out who fits. A new journal page lays out what you've seen and what you know.",
+      "<b>He changes coats.</b> If the Noon has dimmed to 6 or less when the first span ends, he steps out of his host and into another. Everything you'd found points at the wrong person, though the one he left can tell you one thing about the next.",
+      "<b>The Dimmers raid.</b> Each bell, word goes round of where they mean to strike. Be there and stop them, and the Noon doesn't dim that bell. Let it happen and that place stays worse for the rest of the chapter: dearer jars, fewer pulls at the Hour-House, a chained shutter, a cracked jar at Oriel's, or a darkened temple.",
+      "<b>Name him in the street</b> once you know two of his habits. Right, and he's torn out early, runs for the House of Shutters, and starts the last fight weaker and without his first trick. Wrong, and an innocent is shamed in front of the city, the Dimmers use the uproar, and he changes coats.",
+      "Tyra's watching in the second span now tells you the habits of anyone you haven't met. New feats: <b>Changed Coats</b> and <b>Not on My Bell</b>."
+    ] },
     { ver: "177", name: "Who Broke the Cradles", date: "30 Nov 2026", items: [
       "<b>The Corrach Three, rewritten</b> so it no longer runs like every other chapter. This is the first of the chapter rewrites.",
       "<b>Somebody in Ashgate has been breaking the Hesk cradles</b>, and who it is changes from run to run: the Reeve, Jessamy Rook or the banker. Clues turn up in Shaft Nine, Wat Gorse's tally, the dead man's deposit box, Skarrit's last words, the Hesk songs, Iyu and the Reeve's ledgers. The cart in the square on the first evening always points at the wrong one. The journal keeps every clue on a new page.",
@@ -6153,6 +6162,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "lrclean", name: "A Clean Slate", desc: "Clear the price on your head at a city watch house.", test: () => false },
     { id: "rmvfirst", name: "Ridden Back", desc: "Ride back to a town you'd left behind and end the plot running there.", test: () => false },
     { id: "rmvfive", name: "Nothing Left Behind", desc: "End five plots in the towns of the realm.", test: () => false },
+    { id: "nkcoats", name: "Changed Coats", desc: "In The Kept Noon, name the Blackjackal's host after he has changed coats.", test: () => false },
+    { id: "nkraids", name: "Not on My Bell", desc: "In The Kept Noon, stop three Dimmer raids.", test: () => false },
     { id: "hkculprit", name: "Who Broke the Cradles", desc: "In the Corrach Three, find out who has been breaking the Hesk cradles, and see them finished.", test: () => false },
     { id: "uphunter", name: "Return to Sender", desc: "Beat the hunter sent to stop you partway through a chapter.", test: () => false },
     { id: "uptaken", name: "Came Back for Them", desc: "Get a taken companion back from the charcoal-burners.", test: () => false },
@@ -6599,7 +6610,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "realm", name: "The Realm Moves", ver: "66", desc: "Plots that run on the calendar in the towns you've left, scars where you didn't go back, and the Understudy who learns how you work.",
       ids: ["rmvfirst", "rmvfive", "rmvmask"] },
     { id: "answered", name: "Read and Answered", ver: "67", desc: "Bosses that learn how you fight, and puzzles that cost you something when they beat you.",
-      ids: ["rdbreak", "pzrush", "twhand", "uphunter", "uptaken", "hkculprit"] },
+      ids: ["rdbreak", "pzrush", "twhand", "uphunter", "uptaken", "hkculprit", "nkcoats", "nkraids"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -7018,6 +7029,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // New systems: add a TIPS entry and call tip("key") where the system first appears.
   const TIP_KEY = "labyrinth-of-roots-tips";
   const TIPS = {
+    wearing: ["Who is he wearing?", "Each clue in Ammaret tells you one habit of the Blackjackal's host: which hand, where they keep the Quiet Bell, whether they sleep under bought shadow. It doesn't clear anyone for you. Meet the four suspects to see their habits, and find the one that fits. If the Noon is 6 or less when the first span ends, he changes coats, and what you knew points at the wrong one. The journal keeps it all."],
     cradles: ["Who is breaking the cradles?", "Somebody in Ashgate has been breaking open the Hesk cradles, and it isn't the same somebody on every run. Clues turn up in Shaft Nine, on the bounties, at the bank, in the Hesk songs and in the cradles themselves. One of them is planted to point at the wrong person. If you can say the right name to Korr-Vesh in Hesk, the last fight changes. The journal keeps every clue."],
     upset: ["Upsets", "Every chapter from here is dealt an upset that can land at any part but the first two and the last: a call to ride back to a plot about to finish, a hunter sent to stop you, or a companion taken in the night. What you do about it changes the chapter's boss, a plot in the realm or a companion's bond."],
     twist: ["Twists", "From here on, every chapter is dealt a twist, different on every run: a boss who knew you were coming, a rival who got there first, someone behind the villain, a stranger who helps you, a price on your head, or locals who won't help. You only get a sign. The journal names it when the chapter is done."],
@@ -30230,6 +30242,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     S.gear = S.gear || [];
     S.nk = { on: true, noon: 8, span: 1, bell: 0, shade: 3, sold: 0, jars: 0, culprit: d(4) - 1, elim: [], hv: {}, named: "", mag: false,
       route: "", tyra: !!S.tyraHk, warned: false };
+    nk2();
     if (S.tyra && S.tyra.errand === "with") S.tyra.helped = false;
     renderSheet();
   }
@@ -30244,16 +30257,164 @@ body.in-fight.in-lab #bfx { background: none !important; }
     $("nkNoonNote").textContent = N.noon <= 0 ? "The lens is dark. Ammaret has its first night in six hundred years." : N.noon <= 4 ? "Dim. Shadows in a fight are harder to hit without a light." : "The Kept Noon still burns.";
     $("nkTime").textContent = N.span > 2 ? "Ammaret" : "Span " + N.span + " · " + (BELLS[N.bell] || "");
     $("nkShade").textContent = "●".repeat(N.shade) + "○".repeat(3 - N.shade);
-    $("nkClues").textContent = N.elim.length + " of 3 cleared";
+    const K = nk2();
+    $("nkClues").textContent = nkNow().length + " of 3 facts · " + K.met.filter(Boolean).length + " of 4 met";
   }
   function noonItems(items) {
     if (!S.nk) return;
     const N = nk();
     if (N.jars) items.push(["jar", "jar", "Noon-Jar ×" + N.jars, "A stoppered jar of kept noon. It counts as a light. Smash one in a fight: 2d6 radiant, no roll, double against shadows."]);
     if (N.on) items.push(["shade", "shade", "Your shadow: " + SHADE_NAME[N.shade], SHADE_FX[N.shade]]);
-    if (N.on && N.elim.length) items.push(["clues", "clue", "Who is he wearing?", "Cleared: " + N.elim.map(i => SUSPECTS[i].short).join(", ") + ". Still in doubt: " + SUSPECTS.map((s, i) => i).filter(i => !N.elim.includes(i)).map(i => SUSPECTS[i].short).join(", ") + "."]);
+    if (N.on) { const K = nk2(), F = nkNow(); items.push(["clues", "clue", "Who is he wearing?", "His host: " + (F.length ? F.map(f => NK_DIMS[f.dim].name + " " + NK_DIMS[f.dim].v[nkVal(N.culprit, f.dim)]).join(" · ") : "nothing known yet") + ". " + SUSPECTS.map((x, i) => x.short + ": " + (K.met[i] ? NK_DIMS.map((D, dim) => D.v[nkVal(i, dim)]).join(", ") : "not met") + (i === K.shed ? " (his old coat)" : "")).join(". ") + "."]); }
     if (N.mag) items.push(["mag", "blessing", "The Magistrate", "Thin, grey, and walking on his own feet. He keeps looking up."]);
     if (N.jackal === "sewn") items.push(["jshadow", "shadow", "The Jackal's Shadow", "Sewn into your own. +2 to Stealth anywhere dark. Sometimes it laughs a moment after you do."]);
+  }
+
+  // ---------- The Kept Noon, rewritten (NEWS v178): the coats he wears, and the Dimmers' raids ----------
+  // Each run deals the four suspects a different set of habits (which hand, where they keep the Quiet
+  // Bell, whether they sleep under bought shadow). Clues no longer clear a suspect for you: each one
+  // tells you one habit of his host, and you check it against what you've seen of the four. If the
+  // Noon is 6 or less when the first span ends, he changes coats, and the facts you have point at the
+  // wrong person. Each bell the Dimmers mean to hit one place in the city: be there and stop them,
+  // or the Noon dims and that place stays worse.
+  const NK_DIMS = [
+    { name: "Hand", v: ["left", "right"] },
+    { name: "Quiet Bell", v: ["up in the light", "down below"] },
+    { name: "Sleeps under", v: ["bought shadow", "nothing"] }
+  ];
+  const NK_PR = ["her", "her", "his", "her"];
+  const NK_TOOL = ["her gauze", "her bone shears", "his pen", "her tongs"];
+  const NK_RAID = {
+    market: { name: "the Shade Market", hit: "They cut the awning-ropes in the arcade and the light came in. Half the stalls are shut, the rest are frightened: shadows sell for less now, and noon-jars cost more." },
+    hour: { name: "the Hour-House", hit: "They jammed sand into the master clocks. Tollan's levers will give you fewer pulls now." },
+    gallery: { name: "the lens galleries", hit: "They chained the top shutter and posted a fourth man on the walkway. The galleries are harder now, and the Hour-Key will only open two shutters." },
+    oriel: { name: "Oriel Vane's cutting-room", hit: "They turned Oriel's room over and cracked her jars. Bottling anything there is harder, and her sewing costs more." },
+    temple: { name: "the Temple of the Kept Noon", hit: "They climbed the dome and shuttered the eye in its roof. The temple is dim, and the Noon dims with it." }
+  };
+  function nk2() {
+    const N = S.nk;
+    if (!N.k2) {
+      const codes = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5).slice(0, 4);
+      N.k2 = { codes, met: [true, false, false, false], facts: [], moved: false, first: N.culprit, shed: -1, raid: "", stopped: false, struck: {}, foiled: 0, early: "", shamed: -1, spooked: false };
+    }
+    return N.k2;
+  }
+  const nkVal = (i, dim) => (nk2().codes[i] >> dim) & 1;
+  const nkNow = () => nk2().facts.filter(f => f.host === S.nk.culprit);
+  function nkElim() {
+    const N = nk(), K = nk2(), F = nkNow();
+    N.elim = [0, 1, 2, 3].filter(i => (K.met[i] && F.some(f => nkVal(i, f.dim) !== nkVal(N.culprit, f.dim))) || i === K.shamed);
+    renderSheet();
+  }
+  function nkHabits(i) { return NK_DIMS.map((D, dim) => D.name + ": " + D.v[nkVal(i, dim)]).join(" · "); }
+  function nkSeeLine(i) {
+    const s = SUSPECTS[i].short, p = NK_PR[i];
+    return [
+      nkVal(i, 0) ? s + " does everything right-handed, like most people." : s + " reaches for everything with the left hand, " + NK_TOOL[i] + " included.",
+      nkVal(i, 1) ? "Whoever you ask, " + s + " keeps the Quiet Bell somewhere below: the cellars, the drains, the dim end of the arcade." : "Whoever you ask, " + s + " spends every Quiet Bell up in the light: the tower stair, the dome, the top of the city.",
+      nkVal(i, 2) ? s + " has never bought a shadow, and says so with some pride." : "There's a folded shadow in " + p + " pocket, worn soft at the corners. " + s + " sleeps under bought shadow like everyone else."
+    ].join(" ");
+  }
+  async function nkMeet(i) {
+    const K = nk2();
+    if (K.met[i]) return;
+    K.met[i] = true; nkElim();
+    await say(nkSeeLine(i));
+    await mech("What you've seen of " + SUSPECTS[i].short + ": <b>" + nkHabits(i) + "</b>. The journal keeps it.", "loot");
+  }
+  function nkFactLine(dim, v) {
+    return [
+      ["He works his host's left hand: the slivers in the market were all cut from the left.", "He works his host's right hand: every sliver in the market was cut from the right."],
+      ["At the Quiet Bell his host comes down out of the light, with lens-dust on the hem.", "At the Quiet Bell his host comes up from below, wet to the knee from the drains."],
+      ["His host sleeps under bought shadow. That's how he steps in and out without anyone seeing.", "His host has never slept under a shadow. He's never needed one to hide in."]
+    ][dim][v];
+  }
+  async function nkBless(span) {
+    nk().hv["bless" + span] = true;
+    light("dusk");
+    await say("You sit at the back of the chapel in your grey hood with your face covered, among a hundred breathing Dimmers. At the Quiet Bell he comes, as they said he would: somebody walks up the aisle between them, and you can't see the face for the hood, but the voice is a coin rolling on stone. He touches each bowed head as he goes.");
+    await clueFound("You watch the hand, and the hem, and the way he moves, as closely as you've ever watched anything.");
+  }
+  async function nkCatch(key) {
+    const N = nk(), K = nk2();
+    if (K.raid !== key || K.stopped) return;
+    K.stopped = true; K.foiled++;
+    await say("You get to " + NK_RAID[key].name + " just as the grey hoods do, with their poles and their ropes and their pots of soot.");
+    if (hasGear("shutter")) await say("In your own grey hood you walk up to the one in charge and tell him the Jackal wants them somewhere else. He looks at you with his wide wet eyes for a long moment, and then they go.");
+    else {
+      const c = await choose([{ key: "fight", label: "Stop them" }, { key: "talk", label: "\"Go home. He's lying to you.\"", tag: "Persuasion DC 13", plain: true }]);
+      let heads = 2;
+      if (c === "talk") { const r = await check({ label: "Persuasion check", mod: 1, dc: 13, cta: "Talk" }); if (r.ok) heads = 0; }
+      if (heads) await hkFight(DIMMERS({ name: "Raiding Dimmers", heads, unit: "Dimmer|Dimmers" }));
+      else await say("They hesitate, and look at each other, and drift off into the crowd with their poles on their shoulders.");
+    }
+    await mech("You stopped the raid. No shutter closes this bell.", "loot");
+    if (K.foiled >= 3) grant("nkraids");
+  }
+  function nkRaidPick() {
+    const N = nk(), K = nk2(), v = N.hv;
+    K.stopped = false;
+    const can = { market: !v.scales, hour: !v.hour, gallery: !v.gallery, oriel: !hasGear("needle"), temple: true };
+    const pool = Object.keys(can).filter(k => can[k] && !K.struck[k]);
+    K.raid = pool.length ? pool[d(pool.length) - 1] : "";
+  }
+  function nkTag(opts) {
+    const K = nk2();
+    opts.forEach(o => { if (o.key === K.raid && o.show !== false) o.tag = (o.tag ? o.tag + " · " : "") + "the Dimmers are coming"; });
+    return opts;
+  }
+  async function nkBellEnd() {
+    const N = nk(), K = nk2(), key = K.raid;
+    if (!key) { await noonDown(1, BELLS[N.bell - 1] + " passes. Up in the tower, another Dimmer leans on another shutter."); return; }
+    if (K.stopped) { await mech(BELLS[N.bell - 1] + " passes, and the lens burns as bright as it did.", "loot"); return; }
+    K.struck[key] = true;
+    await noonDown(1, BELLS[N.bell - 1] + " passes. The Dimmers hit " + NK_RAID[key].name + " while you were elsewhere. " + NK_RAID[key].hit);
+    if (key === "temple") await noonDown(1, "With the temple's eye shut,");
+  }
+  async function nkMove(why) {
+    const N = nk(), K = nk2();
+    if (K.moved || K.early === "right") return;
+    const old = N.culprit, pool = [0, 1, 2, 3].filter(i => i !== old && i !== K.shamed);
+    K.moved = true; K.first = old; K.shed = old;
+    N.culprit = pool[d(pool.length) - 1];
+    light("dusk");
+    await say(why);
+    await say("In the Street of Wells a crowd has gathered round " + SUSPECTS[old].short + ", who is sitting on the cobbles with " + NK_PR[old] + " head in " + NK_PR[old] + " hands, asking what day it is. Nobody in Ammaret can answer that. " + SUSPECTS[old].short + " can't remember the last two spans at all.");
+    await mech("<b>He's changed coats.</b> He was wearing " + SUSPECTS[old].short + ", and every fact you had about his host was about " + SUSPECTS[old].short + ". He's in someone else now. Start again.", "hurt");
+    K.met[old] = true;
+    nkElim();
+    await clueFound(SUSPECTS[old].short + " grips your sleeve. \"I felt him go,\" " + (old === 2 ? "he" : "she") + " says. \"Like a coat taken off. I know one thing about the next one.\"");
+  }
+  async function nkAccuse() {
+    const N = nk(), K = nk2();
+    await mech("Name him in the street, in front of everyone. If you're right, he's torn out of his coat early and runs. If you're wrong, an innocent is shamed in public, and he hears you.");
+    const pick = await choose(SUSPECTS.map((s, i) => ({ key: i, label: s.name, tag: i === K.shed ? "his old coat" : N.elim.includes(i) ? "doesn't fit" : K.met[i] ? "" : "you haven't met", plain: N.elim.includes(i) || i === K.shed })).concat([{ key: "no", label: "Not yet", plain: true }]));
+    if (pick === "no") return false;
+    const W = SUSPECTS[pick];
+    await say("You find " + W.short + " and take " + NK_PR[pick] + " wrist, and walk " + (pick === 2 ? "him" : "her") + " out into the middle of the square, into the full fall of the lens-light, and say it loud enough for the whole street.");
+    if (pick === N.culprit) {
+      N.named = "right"; K.early = "right";
+      await say(W.short + " smiles a smile that doesn't fit the face it's on. Then the shadow at " + W.short + "'s feet stands up off the cobbles by itself, a lean dark shape with a jackal's ears, and " + W.short + " drops like an empty coat.");
+      await say("The Blackjackal doesn't fight you in the light. He runs, flat along the ground from one small black pool to the next, across the square and up the long street to the House of Shutters, and the doors open for him and close behind him.");
+      await mech("You tore him out of his coat early. He can't put on another coat now, and when you face him he starts weaker (−8 HP), without the first strike, and without his first trick on the wall.", "loot");
+      if (K.moved) grant("nkcoats");
+    } else {
+      K.early = "wrong"; K.shamed = pick; nkElim();
+      await say(W.short + " stands in the light with wide, wet, honest eyes, and " + NK_PR[pick] + " shadow lies at " + NK_PR[pick] + " feet like anyone's, and does nothing at all. The crowd goes very quiet, and then it starts to mutter.");
+      await mech(W.short + " is cleared, in front of everyone, and won't forgive you. And wherever he is, the Blackjackal heard you.", "hurt");
+      await noonDown(1, "The Dimmers use the uproar.");
+      K.spooked = !K.moved;
+    }
+    return true;
+  }
+  function nkCaseHtml(rs) {
+    const N = rs && rs.nk, K = N && N.k2;
+    if (!K) return "";
+    const val = (i, dim) => (K.codes[i] >> dim) & 1;
+    const rows = SUSPECTS.map((s, i) => "<li><b>" + s.short + ":</b> " + (K.met[i] ? NK_DIMS.map((D, dim) => D.name + " " + D.v[val(i, dim)]).join(" · ") : "not met yet") + (i === K.shed ? " <i>(his old coat)</i>" : "") + (i === K.shamed ? " <i>(accused in the street)</i>" : "") + "</li>").join("");
+    const facts = K.facts.map(f => "<li>" + (f.host === N.culprit ? "" : "<s>") + NK_DIMS[f.dim].name + ": " + NK_DIMS[f.dim].v[val(f.host, f.dim)] + (f.host === N.culprit ? "" : "</s> <i>(his old coat)</i>") + "</li>").join("");
+    const verdict = !N.named ? "Not settled yet." : N.named === "right" ? "You named " + SUSPECTS[N.culprit].short + (K.early === "right" ? " in the street" : " in the Noon-room") + ", and you were right." : "You named the wrong one. He was wearing " + SUSPECTS[N.culprit].short + ".";
+    return "<section><h3>Who is he wearing? · Slot " + SLOT + "</h3><p class=\"j-sub\">The Kept Noon. What you've seen of the four:</p><ul>" + rows + "</ul><p class=\"j-sub\">What you know of his host:</p><ul>" + (facts || "<li>Nothing yet.</li>") + "</ul><p class=\"j-note\">" + verdict + (K.foiled ? " You stopped " + K.foiled + " Dimmer raid" + (K.foiled > 1 ? "s" : "") + "." : "") + "</p></section>";
   }
 
   async function noonDown(n, why) {
@@ -30289,14 +30450,15 @@ body.in-fight.in-lab #bfx { background: none !important; }
     return r.ok;
   }
   async function clueFound(how) {
-    const N = nk();
-    const open = [0, 1, 2, 3].filter(i => i !== N.culprit && !N.elim.includes(i));
-    if (!open.length) { await mech("You learn nothing you didn't already know about who the Blackjackal is wearing."); return; }
-    const k = open[d(open.length) - 1];
-    N.elim.push(k); renderSheet();
+    const N = nk(), known = nkNow().map(f => f.dim), open = [0, 1, 2].filter(x => !known.includes(x));
+    if (!open.length) { await mech("You learn nothing you didn't already know about the coat he's wearing."); return; }
+    const dim = open[d(open.length) - 1];
+    nk2().facts.push({ dim, host: N.culprit, span: N.span });
+    nkElim();
     if (how) await say(how);
-    await say(SUSPECTS[k].clear);
-    await mech("Cleared: " + SUSPECTS[k].name + ". " + (N.elim.length >= 3 ? "Only one name is left. You know who he's wearing." : (4 - N.elim.length) + " suspects left."), "loot");
+    await say(nkFactLine(dim, nkVal(N.culprit, dim)));
+    await mech("A fact about his host: <b>" + NK_DIMS[dim].name + ": " + NK_DIMS[dim].v[nkVal(N.culprit, dim)] + "</b>. Check it against what you've seen of the four." + (N.elim.length ? " Doesn't fit: " + N.elim.map(i => SUSPECTS[i].short).join(", ") + "." : ""), "loot");
+    tip("wearing");
   }
   // The Lidless rent darkness by the bell: a shade-house is a room roofed with bought shadow.
   async function shadeRest(paid) {
@@ -30573,8 +30735,11 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await say("\"And he isn't alone. There are Lidless who'd give him the dark gladly. We call them the <b>Dimmers</b>. Six hundred years without sleep is a long time. They climb the lens tower and close the shutters, one by one, and every bell the Noon grows dimmer.\"", "voice");
     await mech("<b>The Noon</b> starts at 8 of 10 and dims by 1 every bell. The darker it gets, the stronger the Blackjackal will be when you face him, and at 4 or less, shadows in a fight are hard to hit without a light (the Lantern Knight's lamp, the Daylamp, the Sun-Shard or a noon-jar).");
     await mech("<b>Your shadow</b> has three lengths. The Lidless pay well for it, but the Blackjackal reaches people through their shadows (the less you have, the harder it is to resist him), rest heals less, and with no shadow at all Vaelric's axe can't hold you up.");
-    await mech("<b>The Blackjackal is wearing someone</b> in the city. Each clue you find clears one suspect. Find three, and you'll know who.");
+    await mech("<b>The Blackjackal is wearing someone</b> in the city, and it's different every time. Each clue tells you one habit of the one he's wearing: which hand, where they keep the Quiet Bell, whether they sleep under bought shadow. Meet the four, see their habits for yourself, and find the one that fits. Three facts are enough.");
     await say("\"Four people in Ammaret could hide him,\" Sabeth says. \"The four who handle shadows, or the light, every bell. Myself. Oriel Vane, who cuts shadows. Master Tollan of the Hour-House, who winds the lens. And Nim, the market's assayer, who weighs every shadow sold.\" She doesn't smile. \"You may suspect me. I would.\"", "voice");
+    await nkMeet(0);
+    await say("\"One more thing. In our light he's slow to change. If the Noon has dimmed to six or less when the first span turns, he'll take off whoever he's wearing and put on someone else, and everything you've learned about him will be about the wrong coat.\"", "voice");
+    await mech("<b>The Dimmers raid.</b> Each bell, word goes round the market of where they mean to strike. Be there and stop them, and the Noon doesn't dim that bell. Don't, and it dims, and that place stays worse.");
     if (S.nk.hv.bowed) await say("\"Keep the mask,\" she adds. \"I don't trust my own hands with it, and neither should you.\"", "voice");
     await say("Outside the temple, someone is waiting in the shade of the dome: four Lidless in grey hoods, holding long hooked shutter-poles. \"Give us the mask, {g:brother|sister|stranger},\" the first says, gently. \"We only want to sleep.\"", "voice");
     const c2 = await choose([
@@ -30597,11 +30762,11 @@ body.in-fight.in-lab #bfx { background: none !important; }
   async function errandsNoon() {
     const N = nk();
     for (;;) {
-      const price = 12 + N.sold * 4;
+      const K = nk2(), price = 12 + N.sold * 4 - (K.struck.market ? 4 : 0), jar = K.struck.market ? 14 : 10, sew = K.struck.oriel ? 35 : 25;
       const c = await choose([
         { key: "sell", label: "Sell a length of your shadow at the Shade Market", tag: price + " gold", show: N.shade > 0 },
-        { key: "jar", label: "Buy a noon-jar", tag: "10 gold · a light", show: S.coins >= 10 },
-        { key: "buy", label: "Have Oriel Vane sew a length of shadow back on", tag: "25 gold", show: N.shade < 3 && S.coins >= 25 && N.hv.oriel },
+        { key: "jar", label: "Buy a noon-jar", tag: jar + " gold · a light", show: S.coins >= jar },
+        { key: "buy", label: "Have Oriel Vane sew a length of shadow back on", tag: sew + " gold", show: N.shade < 3 && S.coins >= sew && N.hv.oriel },
         { key: "done", label: "That's all", plain: true }
       ]);
       if (c === "done") return;
@@ -30611,8 +30776,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
         await mech("Sold a length of your shadow for " + price + " gold. The next will fetch more: there's less of it.", "loot");
         await shadeLoss(1, "");
       }
-      if (c === "jar") { S.coins -= 10; N.jars++; renderSheet(); await say("A glassblower in the market sells you a jar the size of your fist, stoppered with wax. It's full of light: ordinary noon, scooped up from under the lens and sealed in. It's warm."); }
-      if (c === "buy") { S.coins -= 25; renderSheet(); await say("Oriel Vane sews a length of somebody else's shadow onto yours with three fast stitches. It doesn't quite match. It's a little taller than you."); await shadeGain(1, "A borrowed length, sewn on."); }
+      if (c === "jar") { S.coins -= jar; N.jars++; renderSheet(); await say("A glassblower in the market sells you a jar the size of your fist, stoppered with wax. It's full of light: ordinary noon, scooped up from under the lens and sealed in. It's warm."); }
+      if (c === "buy") { S.coins -= sew; renderSheet(); await say("Oriel Vane sews a length of somebody else's shadow onto yours with three fast stitches. It doesn't quite match. It's a little taller than you."); await shadeGain(1, "A borrowed length, sewn on."); }
     }
   }
 
@@ -30625,10 +30790,13 @@ body.in-fight.in-lab #bfx { background: none !important; }
       scrollNext = true; add(h);
       light(N.noon <= 4 ? "dusk" : "noon");
       if (N.bell === 0 && span === 2) await say(N.noon <= 4 ? "The light in Ammaret has gone the colour of weak tea. In the squares, people stand looking up at the lens tower with their wide eyes, and some of them are smiling." : "The great lens is still burning, but you can see the shutters in the lighthouse tower now, three of them, closed like eyelids over part of the light.");
+      const K = nk2();
+      nkRaidPick();
+      if (K.raid) await mech("Word in the market this bell: the Dimmers mean to hit <b>" + NK_RAID[K.raid].name + "</b>.");
       let c;
       for (;;) {
         const v = N.hv;
-        c = await choose([
+        c = await choose(nkTag([
           { key: "market", label: "The Shade Market", tag: v.scales ? "shadows bought and sold" : "the assayer's scales", show: true },
           { key: "hour", label: "The Hour-House", tag: hasGear("hourkey") ? "Master Tollan" : "nine hundred stopped clocks", show: !v.hour },
           { key: "oriel", label: "Oriel Vane's cutting-room", tag: hasGear("needle") ? "she owes you nothing" : "the shadow-cutter", show: !hasGear("needle") || !v.oriel },
@@ -30636,18 +30804,23 @@ body.in-fight.in-lab #bfx { background: none !important; }
           { key: "chapel", label: "The Dimmers' chapel", tag: "Brother Lull preaches sleep", show: !v.chapel },
           { key: "under", label: "Climb to the underside of the glass sky", tag: "Athletics DC 13", show: !v.under },
           { key: "temple", label: "The Temple of the Kept Noon", tag: hasGear("veil") ? "rest" : "Sabeth Ure", show: true },
+          { key: "bless", label: "Sit in on the Quiet Bell blessing", tag: "in your grey hood · watch him", plain: true, show: quiet && hasGear("shutter") && !v["bless" + span] && K.early !== "right" },
+          { key: "accuse", label: "Name him in the street", tag: "you think you know", plain: true, show: !K.early && nkNow().length >= 2 },
           { key: "errands", label: "Errands in the market", tag: "no time passes", plain: true },
           { key: "rest", label: quiet ? "Rent a cot in a shade-house" : "Rest on the temple steps", tag: quiet ? "3 gold · 2d6 HP" : "1d4 HP", plain: true, show: !quiet || S.coins >= 3 },
           { key: "steps", label: "Sleep on the temple steps", tag: "1d4 HP", plain: true, show: quiet && S.coins < 3 }
-        ]);
-        if (c !== "errands") break;
-        await errandsNoon();
+        ]));
+        if (c === "errands") { await errandsNoon(); continue; }
+        if (c === "accuse") { if (await nkAccuse()) break; continue; }
+        break;
       }
+      if (NK_RAID[c]) await nkCatch(c);
       if (c === "market") await marketVisit();
       if (c === "hour") await hourHouse();
       if (c === "oriel") await orielVisit();
       if (c === "gallery") await galleryVisit();
       if (c === "chapel") await chapelVisit();
+      if (c === "bless") await nkBless(span);
       if (c === "under") await undersunVisit();
       if (c === "temple") await templeVisit();
       if (c === "rest") await shadeRest(quiet);
@@ -30655,9 +30828,11 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (N.tyra && N.bell === 1 && !N.hv["tyra" + span]) { N.hv["tyra" + span] = true; await tyraAmmaret(span); }
       if (quiet && c !== "rest") { const g = d(3), before = S.hp; if (N.shade > 0) { S.hp = Math.min(S.maxHp, S.hp + g); renderSheet(); } if (S.hp > before) await mech("You doze in a doorway through the Quiet Bell with your arm over your eyes. Regain " + (S.hp - before) + " HP.", "loot"); }
       N.bell++;
-      await noonDown(1, BELLS[N.bell - 1] + " passes. Up in the tower, another Dimmer leans on another shutter.");
+      await nkBellEnd();
+      if (K.spooked && !K.moved) { K.spooked = false; await nkMove("Before the next bell, the clocks all over Ammaret strike at once, out of time, and stop. He heard you in the square. He's moved."); }
       checkpoint();
     }
+    if (span === 1 && N.noon <= 6 && !nk2().moved && nk2().early !== "right") { await nkMove("As the first span turns, the light in Ammaret is dim enough for it. You feel it before you know it: a cold step taken somewhere in the city, like a draught under a door."); checkpoint(); }
   }
 
   async function tyraAmmaret(span) {
@@ -30666,8 +30841,10 @@ body.in-fight.in-lab #bfx { background: none !important; }
       N_tyraKey();
       await mech("Tyra has the Dimmers' side-door key to the House of Shutters.", "loot");
     } else {
-      await say("Tyra drops onto the step beside you. \"I've been watching your four,\" she says. \"Watching's what I'm good at. You want to know who isn't him?\"");
-      await clueFound("");
+      await say("Tyra drops onto the step beside you. \"I've been watching your four,\" she says. \"Watching's what I'm good at.\"");
+      const un = [0, 1, 2, 3].filter(i => !nk2().met[i]);
+      if (un.length) for (const i of un) await nkMeet(i);
+      else await clueFound("\"And I followed one of the grey hoods to the chapel at the Quiet Bell. You'll want to hear this.\"");
       if (S.tyra) await fond(1, "She did the boring part, and didn't complain.");
     }
   }
@@ -30679,8 +30856,10 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await say("The Shade Market fills a long arcade where the light is filtered through cloth, so it's the dimmest place in Ammaret. Stalls sell shadows by the length: folded, rolled, pressed flat between glass, labelled by who they came from. <i>A child's, very soft. A soldier's, heavy, sleeps eight hours. A dog's.</i> Buyers stand with their faces wrapped in them, asleep on their feet, while the stall-keepers watch the bell.");
     if (N.hv.scales) { await say("Assayer Nim nods to you from behind her scales, and goes back to weighing."); await errandsNoon(); return; }
     N.hv.scales = true;
+    if (nk2().struck.market) await say("The awnings hang in rags where the Dimmers cut them, and half the stalls are shuttered.");
     await say("At the end of the arcade the assayer sits at a great brass balance: <b>Nim</b>, small and severe, with her sleeves rolled up. Every shadow sold in Ammaret crosses her scales. When she sees you, she pushes nine folded black cloths across the counter.");
     await say("\"Somebody's been selling slivers of something that isn't a shadow,\" she says. \"Heavier. Colder. Every one I find is a sliver of him: he's been feeding pieces of himself into my market, so that half the Lidless in this city are sleeping with a bit of the Jackal over their eyes. One of these nine is false. I have two weighings left on the city's licence today. You can have them.\"", "voice");
+    await nkMeet(3);
     const r = await scalesPuzzle({ weighings: 2 });
     let ok = r.ok;
     if (!r.ok && r.forced) {
@@ -30703,7 +30882,9 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await say("The Hour-House is a tower of clocks. Every wall of every floor is covered with them, hundreds and hundreds, wood and brass and stone, and every one of them says twelve. Some are ticking. The hands go round, and come back to twelve, and go round again. In Ammaret, every hour is noon.");
     await say("<b>Master Tollan Rusk</b> is a tall, stooped Lidless with ink on his fingers and spectacles over his lidless eyes. He winds the shutters of the great lens: the tower's great clockwork is his. He shows you the master clocks at the top of the tower, four of them, all stopped at different hours, chained to four brass levers.");
     await say("\"The Dimmers jammed the master clocks,\" he says. \"While they're wrong, the shutters can't be wound open again from the tower. Set them right, and I'll give you my winding key. You'll have to climb the galleries to use it, I'm afraid. I'm too old for the galleries.\"", "voice");
-    const r = await dialPuzzle({ extra: 10 });
+    await nkMeet(2);
+    if (nk2().struck.hour) await say("There's sand in the gears of the master clocks, gritty under your fingers. The Dimmers were here. The springs won't take as many pulls.");
+    const r = await dialPuzzle({ extra: nk2().struck.hour ? 5 : 10 });
     let ok = r.ok;
     if (!ok) {
       const f = await check({ label: "Intelligence check (working the chains backwards)", mod: 1, dc: 14, cta: "Reckon" });
@@ -30727,15 +30908,17 @@ body.in-fight.in-lab #bfx { background: none !important; }
       await say("Oriel Vane's cutting-room is down three steps under a bridge: the darkest room you've seen in Ammaret, hung with drying shadows like a tanner's shop. Oriel is long-boned and quick, with bone shears on a cord around her neck and a black needle stuck through her collar.");
       await say("\"The axe-carrier {himself},\" she says. \"Everyone in the city's talking about your shadow. It's a very good shadow. If you ever want to sell it, sell it to me, not those vultures in the arcade.\" She sniffs. \"I could do with a favour, though. There's a loose shade in the drainage under the Weavers' Square. Feral. It's been taking shadows off sleeping children. Bring it to me in this,\" a jar of black glass, \"and I'll make you a needle no shearer can get past.\"", "voice");
     } else await say("Oriel looks up from her stitching. \"Got my shade yet?\"");
+    await nkMeet(1);
+    if (nk2().struck.oriel) await say("The cutting-room is wrecked: drying shadows torn down, jars in pieces on the floor. The one she gives you has a crack down its side.");
     const c = await choose([{ key: "go", label: "Go down into the drains after the loose shade" }, { key: "no", label: "Not now", plain: true }]);
     if (c === "no") { N.hv.oriel = true; return; }
     light("dark");
     await say("The drains under the Weavers' Square are the only truly dark place in Ammaret, and they're full of the smell of it: cold stone and old water. Your light finds it at the bottom of a cistern. A child-sized shadow on the wall, with no child. When it sees your light, it grows.");
     await mech("Bring it down to 5 HP or less, then <b>bottle it</b>. Kill it outright and there's nothing left to bottle.");
     const F = SHADES({ name: "The loose shade", hp: 20, ac: 13, who: "the loose shade", hitWhy: "It folds itself round your arm, cold to the bone." });
-    F.extra = (st) => FOE.hp <= 5 && FOE.hp > 0 ? [{ key: "bottle", label: "Bottle it", tag: "Dexterity DC 11" }] : [];
+    F.extra = (st) => FOE.hp <= 5 && FOE.hp > 0 ? [{ key: "bottle", label: "Bottle it", tag: "Dexterity DC " + (nk2().struck.oriel ? 14 : 11) }] : [];
     F.onExtra = async (c2, st) => {
-      const r = await check({ label: "Dexterity check (the jar)", mod: 2, dc: 11, cta: "Bottle it" });
+      const r = await check({ label: "Dexterity check (the jar" + (nk2().struck.oriel ? ", cracked" : "") + ")", mod: 2, dc: nk2().struck.oriel ? 14 : 11, cta: "Bottle it" });
       if (r.ok) { st.bottled = true; F.bottled = true; FOE.hp = 0; renderFoe(); await say("You clap the jar over it against the wall, and it pours itself inside like smoke, and you jam the stopper down."); }
       else await say("It slides out from under the jar's mouth like a fish.");
     };
@@ -30766,10 +30949,11 @@ body.in-fight.in-lab #bfx { background: none !important; }
         else await say("A walkway plate rings under your boot. Three faces come up out of their shadows.");
       }
     }
-    if (fight) await hkFight(DIMMERS({ name: "Shutter-Dimmers", heads: 3, unit: "Dimmer|Dimmers" }));
+    if (fight) await hkFight(DIMMERS({ name: "Shutter-Dimmers", heads: nk2().struck.gallery ? 4 : 3, unit: "Dimmer|Dimmers" }));
     if (hasGear("hourkey")) {
       await say("Tollan's key fits the winding-post beside the shutter. You lean on it, and the great iron leaf groans and swings back, and the light comes down the shaft like a hammer. Then the next. Then the last, at the very top, where the lens hangs over you like a second sun.");
-      await noonDown(-3, "All three shutters open.");
+      if (nk2().struck.gallery) { await say("The top shutter is chained shut with a Dimmer's padlock, and the key won't touch it."); await noonDown(-2, "Two shutters open."); }
+      else await noonDown(-3, "All three shutters open.");
     } else {
       await say("Without a winding key, all you can do is get your shoulder under the first shutter and heave.");
       const r = await check({ label: "Strength check (forcing the shutter)", mod: 3, dc: 15, cta: "Heave" });
@@ -30905,24 +31089,29 @@ body.in-fight.in-lab #bfx { background: none !important; }
     }
     await say("The Noon-room is round and bare, with a ring of shuttered windows, and a man chained to the wall under them. He's thin, grey, unshaven, with the white band across his face where a mask used to sit. <b>The Magistrate of Sulmara.</b> When he sees the gold mask on your belt, he closes his eyes.");
     await say("\"I dropped it,\" he whispers. \"On the stair. On purpose. Without it, he can't make me close the lens. Tell me you didn't bring it here.\"", "voice");
-    await say("Before you can answer, the four of them come into the room behind you.");
-    await say("Sabeth Ure, in her gold gauze. Oriel Vane, with her shears. Master Tollan, out of breath from the stairs. Assayer Nim, with her sleeves rolled up. Each of them says the bells brought them. Each of them looks at the others. And in the striped light, every one of them casts a shadow.");
-    await say("One of those shadows has ears.");
-    await mech("Name the one the Blackjackal is wearing. " + (N.elim.length >= 3 ? "You know who it is." : N.elim.length ? "You've cleared " + N.elim.length + ". Guess well." : "You have no clues. Guess."));
-    const pick = await choose(SUSPECTS.map((s, i) => ({ key: i, label: s.name, tag: N.elim.includes(i) ? "cleared" : "", plain: N.elim.includes(i) })));
-    N.named = pick === N.culprit ? "right" : "wrong";
-    const W = SUSPECTS[N.culprit];
-    if (N.named === "right") {
-      await say("You point at " + W.short + ". For a moment nobody moves. Then " + W.short + " smiles, a smile that doesn't fit the face it's on, and the shadow at " + W.short + "'s feet stands up off the floor by itself.");
-      await say("It's a man made of dark, lean, in a hood that is a jackal's head, ears up. " + W.short + " drops to the floor like an empty coat and lies there, breathing. The Blackjackal stretches, slowly, the way a cat does when it's been in a box too long.");
-      await say("\"Well done, warden's friend,\" he says, in a voice like a coin rolling on stone. \"It was getting tight in there.\"", "voice");
-      await mech("You named him. Torn out of his host before he was ready, he starts the fight weaker (−8 HP), and he doesn't get the first strike.", "loot");
+    if (nk2().early === "right") {
+      await say("He's here before you: the Blackjackal, crouched under the shuttered windows in the striped light, thin and coatless and furious. \"You're no fun at all,\" he says.", "voice");
     } else {
-      const wrong = SUSPECTS[pick];
-      await say("You point at " + wrong.short + ". " + wrong.short + " looks back at you with wide, wet, honest eyes, and for a moment the room is very quiet.");
-      await say("Then someone behind you laughs. It's " + W.short + ". It's " + W.short + "'s mouth, anyway. \"Oh,\" says the Blackjackal, \"close.\" And " + W.short + " drops to the floor like an empty coat, and the shadow at " + W.short + "'s feet stands up, and is on you before you've turned round.");
-      await hurt(1, 8, "necrotic", "Cold hands go into your back like it's water.");
-      await noonDown(1, "Every shutter in the palace slams at once.");
+      await say("Before you can answer, the four of them come into the room behind you.");
+      await say("Sabeth Ure, in her gold gauze. Oriel Vane, with her shears. Master Tollan, out of breath from the stairs. Assayer Nim, with her sleeves rolled up. Each of them says the bells brought them. Each of them looks at the others. And in the striped light, every one of them casts a shadow.");
+      await say("One of those shadows has ears.");
+      await mech("Name the one the Blackjackal is wearing. " + (N.elim.length >= 3 ? "Only one of them fits." : nkNow().length ? "You know " + nkNow().length + " of his host's habits. Guess well." : "You know nothing about his host. Guess."));
+      const pick = await choose(SUSPECTS.map((s, i) => ({ key: i, label: s.name, tag: i === nk2().shed ? "his old coat" : i === nk2().shamed ? "you accused her in the street".replace("her", NK_PR[i] === "his" ? "him" : "her") : N.elim.includes(i) ? "doesn't fit" : "", plain: N.elim.includes(i) || i === nk2().shed })));
+      N.named = pick === N.culprit ? "right" : "wrong";
+      const W = SUSPECTS[N.culprit];
+      if (N.named === "right") {
+        await say("You point at " + W.short + ". For a moment nobody moves. Then " + W.short + " smiles, a smile that doesn't fit the face it's on, and the shadow at " + W.short + "'s feet stands up off the floor by itself.");
+        await say("It's a man made of dark, lean, in a hood that is a jackal's head, ears up. " + W.short + " drops to the floor like an empty coat and lies there, breathing. The Blackjackal stretches, slowly, the way a cat does when it's been in a box too long.");
+        await say("\"Well done, warden's friend,\" he says, in a voice like a coin rolling on stone. \"It was getting tight in there.\"", "voice");
+        if (nk2().moved) grant("nkcoats");
+        await mech("You named him. Torn out of his host before he was ready, he starts the fight weaker (−8 HP), and he doesn't get the first strike.", "loot");
+      } else {
+        const wrong = SUSPECTS[pick];
+        await say("You point at " + wrong.short + ". " + wrong.short + " looks back at you with wide, wet, honest eyes, and for a moment the room is very quiet.");
+        await say("Then someone behind you laughs. It's " + W.short + ". It's " + W.short + "'s mouth, anyway. \"Oh,\" says the Blackjackal, \"close.\" And " + W.short + " drops to the floor like an empty coat, and the shadow at " + W.short + "'s feet stands up, and is on you before you've turned round.");
+        await hurt(1, 8, "necrotic", "Cold hands go into your back like it's water.");
+        await noonDown(1, "Every shutter in the palace slams at once.");
+      }
     }
     S.nk.mag = true; renderSheet();
     if (N.tyra) await say("Out of the corner of your eye, you see Tyra go to the Magistrate's chains with her ring of keys, and start trying them one by one, without hurrying at all.");
@@ -30951,7 +31140,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       extra: opts,
       before: async (st) => {
         if (st.round === 1 && N.named !== "right") await foeSwing(F, st, { label: "The Blackjackal strikes first" });
-        if (st.round % 3 === 0 && FOE.hp > 0) {
+        if (st.round % 3 === 0 && FOE.hp > 0 && !(st.round === 3 && nk2().early === "right")) {
           await say("He melts into the dark bars on the wall, and suddenly there are five shadows there, five jackal-headed shapes, and only one of them is him.");
           const r = await pinShadow({ swings: N.noon >= 6 || hasLight() ? 2 : 1 });
           if (r.ok) { await foeBurst(2, 8, 0, "You pin him to the wall"); st.adv = true; await mech("Your next attack has advantage.", "loot"); }
@@ -31013,7 +31202,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (vaelricSpeaks()) await voice("\"You'll see him again,\" Vaelric says. \"His kind always come back to whoever let them go.\"");
     }
     const W = SUSPECTS[N.culprit];
-    await say(W.short + " sits up on the floor of the Noon-room, holding " + (N.culprit === 2 ? "his" : "her") + " head, and asks what day it is. Nobody in Ammaret can answer that.");
+    if (nk2().early === "right") await say("Down in the square, Sabeth's people have carried " + W.short + " into the shade of the temple. When you get back, " + (N.culprit === 2 ? "he" : "she") + " is sitting up, asking what day it is. Nobody in Ammaret can answer that.");
+    else await say(W.short + " sits up on the floor of the Noon-room, holding " + (N.culprit === 2 ? "his" : "her") + " head, and asks what day it is. Nobody in Ammaret can answer that.");
   }
 
   // ---------- Part XLVIII: the Kept Noon ----------
@@ -31024,6 +31214,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     await say("The Magistrate stands at the window of the Noon-room with the gold mask in his hands, looking out at the lens. It hangs in the tower across the way like a second sun, and with your hand on the shutter you can feel how warm it is from here." + (N.noon <= 4 ? " It's dimmer than it was. You can look at it now, almost." : ""));
     await say("\"I can close it,\" he says. \"Or open it all the way, so it burns another six hundred years. Or turn it down, if there's a way to turn it down. I don't know if there is. The Noonkeepers who went up forgot everything about it but the mask.\" He turns it over in his hands. \"You found it on the stair. You came all this way. I think you'd better tell me.\"", "voice");
     await say("Down in the city, the Lidless are standing in the streets, all of them, looking up at the palace with their wide, wet eyes. Sabeth is with them. So is Brother Lull. Nobody is saying anything.");
+    if (nk2().shamed >= 0) await say(SUSPECTS[nk2().shamed].short + " is down there too, standing a little apart, and doesn't look up at the window. In Ammaret they'll remember for a long time who was named in the square, and that it wasn't true.");
     const c = await choose([
       { key: "keep", label: "\"Open it all the way. Keep the Noon.\"", tag: "Ammaret stays in the light" },
       { key: "dusk", label: "\"Turn it down. Give them a dusk.\"", tag: "Intelligence DC 13 · the Hour-House's clockwork", plain: true, show: hasGear("hourkey") },
@@ -61738,7 +61929,10 @@ body.in-fight.in-lab #bfx { background: none !important; }
       const who = SUSPECTS[N.culprit] ? SUSPECTS[N.culprit].short : "";
       return [
         "You went down the deep stair into Ammaret, where it has been noon for six hundred years.",
-        N.named === "right" ? "In the Noon-room you named " + who + " as the one the Blackjackal was wearing, and you were right." : N.named === "wrong" && "You named the wrong suspect. The Blackjackal had been wearing " + who + ".",
+        N.k2 && N.k2.moved && SUSPECTS[N.k2.first] && "The Noon dimmed too far, and the Blackjackal stepped out of " + SUSPECTS[N.k2.first].short + " and into someone else.",
+        N.k2 && N.k2.foiled && "You stopped " + N.k2.foiled + " of the Dimmers' raids.",
+        N.k2 && SUSPECTS[N.k2.shamed] && "You named " + SUSPECTS[N.k2.shamed].short + " in the square, and you were wrong.",
+        N.named === "right" ? (N.k2 && N.k2.early === "right" ? "You named " + who + " in the square, and tore the Blackjackal out of " + (N.culprit === 2 ? "him" : "her") + " early." : "In the Noon-room you named " + who + " as the one the Blackjackal was wearing, and you were right.") : N.named === "wrong" && "You named the wrong suspect. The Blackjackal had been wearing " + who + ".",
         { burn: "You held the Blackjackal up into the Kept Noon until he was gone.", sewn: "You sewed the Blackjackal into your own shadow.", free: "You let the Blackjackal crawl away into the deep dark." }[N.jackal],
         { keep: "The Kept Noon blazes on.", dusk: "You gave Ammaret a dusk.", night: "You closed the lens, and Ammaret had its first night." }[N.ending]
       ];
