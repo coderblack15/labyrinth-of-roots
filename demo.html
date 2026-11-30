@@ -4570,6 +4570,13 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "176", name: "Off the Beaten Shape", date: "30 Nov 2026", items: [
+      "<b>Every chapter from The Glass Assize on now has an upset</b> that can land at any part except the first two and the last, so a chapter no longer runs arrival, hub and boss in the same order every time. This is the last part of the revamp. Each run deals a different one, never the same as the chapter before.",
+      "<b>Called away:</b> a rider says a plot in a town behind you is nearly finished. Ride back and you set it well back, but you lose days and the chapter's boss gets time to prepare (a sixth more HP). Stay, and that town falls.",
+      "<b>The hunter:</b> whoever is behind the chapter's trouble sends someone to stop you. Beat them and their letter tells you where to hurt the boss (it starts a fifth down). Retreat, and the boss hears how you fight.",
+      "<b>Taken in the night:</b> the companion you're closest to is dragged off. Track them, then go in by force, by stealth or by talking, and get them back for a bond, or they get out alone and remember it.",
+      "The journal's Twists page is now <b>Twists and upsets</b>. Two new feats: <b>Return to Sender</b> and <b>Came Back for Them</b>."
+    ] },
     { ver: "175", name: "Dealt Fresh", date: "30 Nov 2026", items: [
       "<b>Every chapter from The Glass Assize on is dealt a twist</b>, different on every run, and never one of the last two chapters' twists. This is the third part of the revamp. You only get a sign as the chapter opens (a paper on a milestone, boot-prints on the road ahead, bread left on your pack). The journal's new Twists page names each one once its chapter is behind you.",
       "<b>The six twists:</b> <b>Word ran ahead of you</b> (the chapter's bosses have a sixth more HP and read you a move sooner). <b>Someone got there first</b> (a rival left the bosses hurt, but takes half the chapter's XP). <b>The hand behind it</b> (whoever paid for the chapter's villain comes for you when it ends). <b>A friend in the dark</b> (a stranger turns your first failed check into a success, and comes to ask for something back). <b>A price on your head</b> (bounty-hunters on almost every road). <b>The old ways shut</b> (taking your time over a puzzle you couldn't crack costs two days).",
@@ -6137,6 +6144,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "lrclean", name: "A Clean Slate", desc: "Clear the price on your head at a city watch house.", test: () => false },
     { id: "rmvfirst", name: "Ridden Back", desc: "Ride back to a town you'd left behind and end the plot running there.", test: () => false },
     { id: "rmvfive", name: "Nothing Left Behind", desc: "End five plots in the towns of the realm.", test: () => false },
+    { id: "uphunter", name: "Return to Sender", desc: "Beat the hunter sent to stop you partway through a chapter.", test: () => false },
+    { id: "uptaken", name: "Came Back for Them", desc: "Get a taken companion back from the charcoal-burners.", test: () => false },
     { id: "twhand", name: "Who Paid for It", desc: "Beat the hand behind a chapter's villain, when that twist is dealt.", test: () => false },
     { id: "rdbreak", name: "Wrong-Footed", desc: "Five times, change it up just when a boss has read you, and leave it wide open.", test: () => false },
     { id: "pzrush", name: "No Time to Think", desc: "Rush five puzzles you couldn't crack, rolling at disadvantage rather than lose the day.", test: () => false },
@@ -6580,7 +6589,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     { id: "realm", name: "The Realm Moves", ver: "66", desc: "Plots that run on the calendar in the towns you've left, scars where you didn't go back, and the Understudy who learns how you work.",
       ids: ["rmvfirst", "rmvfive", "rmvmask"] },
     { id: "answered", name: "Read and Answered", ver: "67", desc: "Bosses that learn how you fight, and puzzles that cost you something when they beat you.",
-      ids: ["rdbreak", "pzrush", "twhand"] },
+      ids: ["rdbreak", "pzrush", "twhand", "uphunter", "uptaken"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -6999,6 +7008,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // New systems: add a TIPS entry and call tip("key") where the system first appears.
   const TIP_KEY = "labyrinth-of-roots-tips";
   const TIPS = {
+    upset: ["Upsets", "Every chapter from here is dealt an upset that can land at any part but the first two and the last: a call to ride back to a plot about to finish, a hunter sent to stop you, or a companion taken in the night. What you do about it changes the chapter's boss, a plot in the realm or a companion's bond."],
     twist: ["Twists", "From here on, every chapter is dealt a twist, different on every run: a boss who knew you were coming, a rival who got there first, someone behind the villain, a stranger who helps you, a price on your head, or locals who won't help. You only get a sign. The journal names it when the chapter is done."],
     pzcost: ["When a puzzle beats you", "Give up on a puzzle, or get it wrong, and the way round it costs you. Take your time and a day passes (the plots in the realm move on), but you roll with advantage. Rush it and you lose nothing but the odds: you roll at disadvantage."],
     bossread: ["The boss is reading you", "A boss watches what you do. Swing four times running, or evade, brace or patch yourself up three times running, and it reads you, and says so. Do it again and it gets a free blow in first. Do anything else and it has wasted its read: you get a free blow. Each read comes quicker than the last, and a boss that has heard how you always fight starts a step ahead."],
@@ -14827,8 +14837,13 @@ body.in-fight.in-lab #bfx { background: none !important; }
   let twSkipFoe = false;
   function twFoe(max, hp, unit, scale) {
     if (twSkipFoe || unit || !scale || max < 40) return [max, hp];
-    if (twIs("forewarned")) return [Math.round(max * 7 / 6), hp];
-    if (twIs("beaten") && hp == null) return [max, Math.round(max * 0.75)];
+    let m = 1, f = 1;
+    if (twIs("forewarned")) m *= 7 / 6;
+    if (twIs("beaten")) f *= 0.75;
+    if (upBoss() === "up") m *= 7 / 6;
+    if (upBoss() === "down") f *= 0.8;
+    max = Math.round(max * m);
+    if (f < 1 && hp == null) hp = Math.round(max * f);
     return [max, hp];
   }
   // check()'s share: the friend turns your first failed check of the chapter into a success.
@@ -14863,13 +14878,118 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const cur = chapterAt(rs.roam && rs.roamEnd != null ? rs.roamEnd : rs.part || 0);
     const rows = ks.map(k => {
       const X = T[k], ch = CHAPTERS[k] ? CHAPTERS[k].name : "Chapter " + (k + 1);
-      if (k >= cur && !rs.roam) return "<tr><td>" + ch + "</td><td>Not yet known</td><td>“" + TW[X.id].sign + "”</td></tr>";
+      const U = rs.up && rs.up[k], ux = U && U.done && UP[U.id] ? " <b>Upset: " + UP[U.id].name + ".</b> " + UP[U.id].fx + (U.id === "called" ? (U.went ? " You rode for " + U.town + " and set the plot back." : " You stayed, and " + U.town + " fell.") : U.id === "hunted" ? (U.won ? " You beat the hunter and learned where to hurt the boss." : " The hunter got away and told them how you fight.") : U.id === "taken" ? (U.saved ? " You got " + coName(U.who) + " back." : " " + coName(U.who) + " got out alone.") : "") : "";
+      if (k >= cur && !rs.roam) return "<tr><td>" + ch + "</td><td>Not yet known</td><td>“" + TW[X.id].sign + "”" + ux + "</td></tr>";
       const more = X.id === "hand" ? (X.who ? " It was " + X.who + (X.beat ? ", and you beat them." : ".") : "") : X.id === "friend" ? (X.paid === true ? " You paid her back." : X.paid === false ? " You didn't pay her back." : "") : "";
-      return "<tr><td>" + ch + "</td><td>" + TW[X.id].name + "</td><td>" + TW[X.id].fx + more + "</td></tr>";
+      return "<tr><td>" + ch + "</td><td>" + TW[X.id].name + "</td><td>" + TW[X.id].fx + more + ux + "</td></tr>";
     }).join("");
-    return "<section><h3>Twists · Slot " + SLOT + "</h3>" +
-      '<p class="j-sub">Each chapter from The Glass Assize on is dealt a twist, fresh for each run. You only get a sign as it opens; it is named here once the chapter is behind you.</p>' +
+    return "<section><h3>Twists and upsets · Slot " + SLOT + "</h3>" +
+      '<p class="j-sub">Each chapter from The Glass Assize on is dealt a twist and an upset, fresh for each run. You only get a sign of the twist as the chapter opens; it is named here once the chapter is behind you. The upset lands at a part you can\'t predict.</p>' +
       "<table><thead><tr><th>Chapter</th><th>Twist</th><th>What it did</th></tr></thead><tbody>" + rows + "</tbody></table></section>";
+  }
+  // ---------- upsets: breaking the seven-part shape ----------
+  // Wave 4 of the revamp. The chapters are hand-written and keep their story, but each one from The Glass
+  // Assize on is dealt an upset that lands at a part you can't predict (never the first two, never the
+  // last), before that part's own story. What you do about it changes the chapter's boss fight, a plot
+  // in the realm, or a companion's bond.
+  const UP = {
+    called: { name: "Called away", fx: "Word came that a plot was about to finish in a town behind you." },
+    hunted: { name: "The hunter", fx: "Whoever is behind the chapter's trouble sent someone to stop you early." },
+    taken: { name: "Taken in the night", fx: "A companion was taken while you slept." }
+  };
+  const up = () => (S.up = S.up || {});
+  function upDeal(k) {
+    const C = CHAPTERS[k], span = C.to - C.from;
+    const at = C.from + 2 + (span > 3 ? d(span - 3) - 1 : 0);
+    const prev = up()[k - 1] && up()[k - 1].id;
+    const ids = Object.keys(UP).filter(id => id !== prev);
+    return { id: ids[d(ids.length) - 1], at, done: false };
+  }
+  function upNow() {
+    if (DEMO_END || S.roam || rmIn() || !S.axe || S.stripped) return null;
+    const k = twK(); if (k < RMV_FROM) return null;
+    return up()[k] || (up()[k] = upDeal(k));
+  }
+  // The chapter boss after an upset: "up" (they were warned or given time) or "down" (you cut them short).
+  const upBoss = () => { const U = upNow(); return U && U.done ? U.boss || null : null; };
+  async function upAt(i) {
+    const U = upNow(); if (!U || U.done || U.at !== i) return;
+    let id = U.id;
+    if (id === "called" && !(rmvOn() && rmvLive().length)) id = "hunted";
+    if (id === "taken" && !upTakeable().length) id = "hunted";
+    U.id = id;
+    tip("upset");
+    if (id === "called") await upCalled(U);
+    else if (id === "taken") await upTaken(U);
+    else await upHunted(U);
+    U.done = true;
+  }
+  async function upCalled(U) {
+    const F = rmvLive().sort((a, b) => b.st - a.st || a.due - b.due)[0], P = RMV_POWERS[F.p], days = rmvDays(F.reg);
+    await say("A rider finds you on the road, a boy on a borrowed horse, white with dust. He's come from " + rmvTName(F) + ". \"They said you'd come,\" he says. \"" + rmvFill(P.signs[Math.min(3, F.st + 1)], F) + " It's nearly done. If anyone's going to stop it, it's now.\"");
+    const c = await choose([
+      { key: "go", label: "Ride for " + rmvTName(F) + " now", tag: "about " + (days * 2) + " days there and back · the plot is set well back · the trouble here gets time to dig in" },
+      { key: "stay", label: "Stay with what's in front of you", tag: "the plot at " + rmvTName(F) + " finishes without you", plain: true }
+    ]);
+    U.town = rmvTName(F);
+    if (c === "go") {
+      calPass(days * 8);
+      F.st = Math.max(0, F.st - 2); F.due = calDay() + F.pace + 1; F.known = true;
+      U.went = true; U.boss = "up";
+      await say("You ride hard, and get there with a day to spare. It isn't finished, but it's a long way further from done than it was.");
+      await mech("<b>" + P.name + "</b> at " + rmvTName(F) + " are set back two stages. You've been gone " + (days * 2) + " days, and the trouble here has had time to get ready for you: its boss has a sixth more HP.", "loot");
+    } else {
+      F.st = 4; F.end = "lost"; F.endDay = calDay(); rmv().lost++; if (F.p === "rival" && rvMet()) rv().edge++;
+      U.went = false;
+      await say("You send the boy back with nothing but your name. Three days later, on the road, you hear it's done.");
+      await rmvNews();
+    }
+  }
+  async function upHunted(U) {
+    const L = lv(), name = ["a hired blade called Sorrel", "a quiet man with a crossbow and a grudge", "a woman in a bounty-hunter's coat", "an old soldier paid in advance"][d(4) - 1];
+    U.who = name;
+    await say("You've been followed since the last town. At a bend in the road, " + name + " is waiting, and says, quite politely, who sent them.");
+    const hp0 = S.hp;
+    await hkFight({ name: name[0].toUpperCase() + name.slice(1), hp: 24, ac: 13, atk: 3, n: 1, s: 8, type: "piercing", bloom: 0, hesk: false, who: name.replace(/^an? /, "the "), whoShort: "the hunter",
+      hitWhy: "A short blade, between the ribs.", miss: "The blow goes past you into the hedge.", escapable: true, noRead: true });
+    if (FOE.hp <= 0) {
+      U.won = true; U.boss = "down"; grant("uphunter");
+      await say("The hunter's satchel has a letter in it: who to stop, where, and how much. It also says what the one who sent it is afraid of.");
+      await mech("You know where to hurt them: the chapter's boss starts the fight down a fifth of its HP.", "loot");
+    } else {
+      U.won = false; U.boss = "up";
+      await say("You get clear. The hunter doesn't follow: they don't have to. By tonight, someone will know exactly how you fight.");
+      await mech("The chapter's boss has heard how you fight: a sixth more HP, and it reads you a move sooner.", "hurt");
+    }
+  }
+  const upTakeable = () => coAll().filter(id => id !== "burr");
+  async function upTaken(U) {
+    const ids = upTakeable().sort((a, b) => bondOf(b) - bondOf(a)), id = ids[0], n = coName(id);
+    U.who = id;
+    await say("You wake in the grey before dawn and " + n + "'s blanket is empty and cold. There are drag-marks in the frost, three sets of boots, and " + n + "'s knife, dropped where it would be found.");
+    const tr = await check({ label: "Survival check (following the drag-marks)", mod: 3, dc: 13 + Math.floor(lv() / 10), cta: "Track" });
+    if (!tr.ok) { calPass(4); await mech("You lose the trail twice in the frost. It takes a whole day to find where they went.", "hurt"); }
+    await say("They've got " + n + " in a charcoal-burner's hut, three of them, with a fire going and a ransom note half written.");
+    const c = await choose([
+      { key: "force", label: "Go in through the door", tag: "a fight, three of them" },
+      { key: "guile", label: "Get " + n + " out the back while they argue", tag: "Stealth DC 14 · a fight if it goes wrong", plain: true },
+      { key: "word", label: "Walk up and talk", tag: "Persuasion DC 14 · they want money, not blood · a fight if it goes wrong", plain: true }
+    ]);
+    let ok = false;
+    if (c !== "force") {
+      const r = await check({ label: c === "guile" ? "Stealth check (round the back of the hut)" : "Persuasion check (talking them down)", mod: 3, dc: 14, cta: c === "guile" ? "Creep" : "Talk" });
+      ok = r.ok;
+      if (ok) await say(c === "guile" ? "The back wall is wattle, and old. You and " + n + " are two fields away before anyone inside thinks to look." : "It turns out they're charcoal-burners who were promised money, and haven't seen any. You promise them less, and they take it, and they untie " + n + " themselves.");
+      else await say("It goes wrong. Someone shouts, and the door bangs open.");
+    }
+    if (!ok) {
+      await hkFight({ name: "The charcoal-burners", heads: 3, unit: "burner|burners", ac: 13, atk: 4, n: 1, s: 6, type: "bludgeoning", bloom: 0, hesk: false, who: "the burners", whoShort: "the burners",
+        hitWhy: "A charcoal rake catches you.", miss: "The rake hits the doorframe.", escapable: true });
+      ok = FOE.hp <= 0;
+    }
+    U.saved = ok;
+    if (ok) { grant("uptaken"); await coBond(id, 2, "You came for " + n + "."); }
+    else await say(n + " gets out on their own two days later, thin and furious, and finds you by the smoke of your fire. They don't say anything about it. They don't have to.");
   }
   // ---------- the world remembers ----------
   // Adrian's rule: no choice folds back into the same story. Every echo below is a choice from an
@@ -26634,7 +26754,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   const rdWho = (F) => { const w = F.who || "it"; return w[0].toUpperCase() + w.slice(1); };
   async function rdStart(F, st) {
     if (!rdBoss(F)) return;
-    st.rd = { run: [], cut: twIs("forewarned") ? 1 : 0, read: null, said: false, reads: 0 };
+    st.rd = { run: [], cut: (twIs("forewarned") ? 1 : 0) + (upBoss() === "up" && upNow().won === false ? 1 : 0), read: null, said: false, reads: 0 };
     const H = rdHab(), tot = H.atk + H.evade + H.hbrace + H.heal, top = Object.keys(H).sort((a, b) => H[b] - H[a])[0];
     if (tot >= 15 && H[top] >= tot * 0.6) {
       st.rd.cut = 1;
@@ -61603,7 +61723,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (axeDue(i)) await axeEnds();
       PZ.arm = null; checkpoint(); jPart(i); achCheck({ part: true }); SND.region(CHAPTERS[chapterAt(i)].slug); guideNudge(i);
       for (;;) {
-        try { await lvNews(); await wayside(i); await ngMemory(i); await rvMeet(i); await bnStory(i); await wildEncounter(i); await hzScene(i); await wxSet(null); await PARTS[i](); await stoneAfter(i); if (CHAPTERS.some(c => c.to === i)) await twEnd(i); break; }
+        try { await lvNews(); await wayside(i); await ngMemory(i); await rvMeet(i); await bnStory(i); await wildEncounter(i); await hzScene(i); await wxSet(null); await upAt(i); await PARTS[i](); await stoneAfter(i); if (CHAPTERS.some(c => c.to === i)) await twEnd(i); break; }
         catch (e) { if (e !== FALLEN && e !== RM_FALL) throw e; S = JSON.parse(CHECK); jRewind(); await fallen(); checkpoint(); }
       }
       xpGain(PART_XP + (CHAPTERS.some(c => c.to === i) ? Math.round(CHAPTER_XP * twXp()) : 0));
