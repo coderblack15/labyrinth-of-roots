@@ -1442,6 +1442,19 @@ Second chapter rewrite. Every quest, item and puzzle is kept; the deduction, the
 - **Quiet Bell blessing.** With the Dimmer's cloak, the chapel at each span's Quiet Bell gives a fact (`nkBless`).
 - **Name him in the street** (2+ facts): right means `early = "right"`, the Noon-room naming is skipped, he starts −8 HP with no first strike and no wall-hide in round 3; wrong shames the suspect (`shamed`, remembered in the last part and the recap), dims the Noon and spooks him.
 - Feats nkcoats and nkraids (pursuit "answered"), tip `wearing`, recap lines.
+
+### The Undermoon (30 November 2026, NEWS v181)
+
+Third chapter rewrite. Every quest, item and puzzle is kept; the two tides now run against a dealt plan of Corwen's.
+
+- **The pull order.** `um2()` lazily adds `S.um.k2`: `order` (the six places of `UM_PL` shuffled: the three pins, the kinstone market, the Lunary, Mother Kell's chair), `dims` (per turn, a shuffled order of the three signs in `UM_DIMS`: high/low, files/knives, a pin/somebody; each place has a distinct code), and `cw` (turn 2 to 4, the strike Corwen leads herself).
+- **Signs.** `umSign(t)` at the start of each turn: Orrin gives one sign, the Tide-Chart a second, and a second visit to the Lunary (`lunaryAgain`, which now replaces the once-only Lunary option) adds one for the next turn (`extra`). Reading the roost's plan (`sheet`) beside the chart sets `read`: the place is named outright. Hub options are tagged "the sign fits" (`umFitTag`), and the Bag has a "Where they'll strike" line.
+- **Strikes.** `umStrike(t, at)` at the end of each turn. Where you were: caught (fight 2, or cut their lines with Stealth DC 13), then hold or free the girl left in the chains (`held`, `freed`). Elsewhere: a driven pin holds; a crooked one (`crooked`, from a failed drive) comes out again (Lift +2); an undriven pin is drawn (Lift +1); the market raises kinstones to 8 gold (`priced`); the Lunary burns readings (`burned`: one try at the tide-table if you haven't done it); Kell's chair loses a chain (`chain`: her rest heals 1 less). Corwen's own strike adds 1 more to the Lift if you weren't there.
+- **Meeting Corwen early** (`umMeetCorwen`): grab her cord (Dex DC 15, 12 with the weak knot; `met = "stone"`), talk (Persuasion DC 14, advantage if you've been in the ossuary; `met = "talk"`) or hit her (`met = "hurt"`).
+- **Going down early.** With all three pins in, "Go down to the Heartfall now" sets `early` and skips the rest of the tides.
+- **The Heartfall.** The last watch is 1 smaller if you're early, if you caught 3+ strikes, and if you freed someone (she lets go of the rope).
+- **The Tidecaller.** HP −6 with her mother's stone, −4 if hurt, −4 if early (minimum 16). With the stone you can hold it up once (she loses a turn and won't rise). With the talk, once she's at half HP, Persuasion DC 13 ends the fight (`yielded`). Either opens a third outcome, `corwen = "stayed"`: she comes down without a rope and reads the tides with Ilo.
+- **Traces.** The finale text changes with the cut chain, the burned Lunary, the held Unmoored and Corwen staying. Four ECHOES entries in Kedge on the roads back (`umEchoTown`): corwenStay (a full rest in the Lunary), umFreed (the freed girl comes back, gold), umHeld (the held girl mending chains, moonmilk), umStruck (what was never mended). Journal page `umCaseHtml`, tip `pullorder`, feats umwaylay, umstay, umearly (pursuit "pullorder", ver 69).
 ## Valuables (30 November 2026, NEWS v179)
 
 Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
