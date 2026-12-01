@@ -1474,3 +1474,13 @@ Adrian asked whether past encounters come back to haunt the player. These are se
 - `hkWronged` (debt): the one you wrongly named, ruined in Ashgate. You can clear their name at the board (Persuasion) or pay them 40 gold.
 - `nkShamed` (debt): the innocent you named in Ammaret's square. Ammaret costs a tenth more until you apologise (Persuasion) or buy them a shadow.
 - Feat `haunted` (meet 3), in the pursuit "valuables".
+
+## Waspstill, the demolitions talent (1 December 2026, NEWS v182)
+
+Adrian: "a talent that grants the ability to increase the creation chance of each caltrop, a pitch pot, and other demolitions. A wasp lands on your hand." Then: make 3 to 5 pitch pots at once; with the talent, collect schematics for greater demolitions, grenades and explosive slings; use them on the 3D maps (clear bushes, rocks and pillars, and topple a pillar onto a target in a chosen direction). The wasp line is read as the scene that teaches the talent.
+- `demoMeet()` runs at the top of `mineBench`: Nance Tallow, an old sapper. Keep still while the wasp walks over your hand and `S.demo.ok`; flick it and she's back 1 visit in 2. She hands over the Iron Wasp schematic.
+- The talent sits on the talent card (`demoTalHtml` inside `vcTalTable`) beside the calling's branches, costs the same points (`S.cl.tal.demo`, 3 ranks, counted in `vcTalSpent()`, cleared by `talReset`).
+- Ranks (`demoR`, `demoMod` = +2 a rank): rank 1, every regional mine packing makes 2+1d3; rank 2, two bags of caltrops a forging (`calForge`, shared by mineBench, the Rahdaria bench and Hobb's forge), two shatter flasks, mortar shells two for one, +1 rig slip; rank 3, fine caltrops on 14+ (`demoFine`) and botches refund the makings (`demoSafe`).
+- `DEMO_PLANS`: Iron Wasp, Pitch Wasp, Smoke Wasp (grenades), Hornet Sling + hornet stones, and greater pieces Nestbreaker and Hornet's Hive (Waspstill rank 2). Found by `demoDrop()` in `spoilsWon` (1 in 5 with a rank). Made at the bench (`demoBench`). In fights `demoFightOpts`/`demoFightDo` via `munFightOpts`: 2 grenades a fight (greater once), 3 stones; on 2D maps grenades reach 4 squares, the sling 7 (`demoReach`).
+- 3D board: `d3Demo()` adds `&dmr`, `&dmsl`, `&dm=key.count,...` (grenades, stones, calf/calc caltrops, rm-<region> mines); `d3DemoBack(r)` takes `dmu` off the kit. The Godot side (placing caltrops/mines, throwing, clearing obstacles, toppling pillars) is built by the 3D tiles thread.
+- Playtest setup: `tools/playtest-setups/waspstill.js`.
