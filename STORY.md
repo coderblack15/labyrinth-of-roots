@@ -1466,6 +1466,16 @@ Fourth chapter rewrite. Every case, inquiry, item and puzzle is kept; Aurel Vant
 - **Cornering him** (`rvCorner`, at night) needs c6b plus c6c or the plant seen through. Insight DC 14 (11 with both), or Intimidation DC 13. Success solves case 6 early (feat rvcorner), feeds the city, and frees a wrongly blamed councillor; failure means he escapes with the water-plans. The Council skips the accusation when he's already caught or gone, and Vantry points at the framed councillor's empty seat if you believed the plant.
 - **Traces.** ECHOES `rvFramed` (debt) in Rahdaria on the roads back, settled on the Stair (Persuasion DC 13) or by paying the criers 40 gold. Journal page `rvCaseHtml`, tip `vantry`, pursuit "quiethand" (ver 70).
 
+### The Sounding (1 December 2026, NEWS v186)
+
+Fifth chapter rewrite. Every errand, word, puzzle and ending is kept.
+
+- **The quiet one.** `sq()` lazily adds `S.sd.q` = {codes (4 distinct 3-bit habits), who (dealt from `SQ_WHO`: Hessa, Ulm, Grisk, Obba), dims (the order facts come in), facts, met, named, shamed, acted}. The habits are tap (hard/soft), hands (lead/glass-dust) and sleeps (night/day).
+- **Meeting.** `sqMeet(k)` at the end of each errand shows that person's habits. Obba is the drip-catchers' forewoman, newly named.
+- **Facts** (`sqFact`): the drip-line threads (only if you saw them), the women in grey after the market fight, and the Hall of Lead's night tally.
+- **Naming** (`sqName`) as you leave the Hall. Right: Sea-Sky +1, trust +1, Severine −10 HP and only 3 argued down needed to talk her round (feat sdquiet). Wrong: trust −2, and the innocent is tapped across the city. Not named or wrong: `sqActs` at the glass hill, where the quiet one drives the last stake (Sea-Sky −1) and Severine gets +10 HP.
+- **Traces.** A line after the ending. ECHOES `sdShamed` (debt) with Bathyr traders in Rahdaria on the roads back, settled with taps (Persuasion DC 13) or 30 gold. Journal page `sqCaseHtml`, tip `quietone`, feats sdquiet and sdmet (pursuit "quietone", ver 71).
+
 ## Valuables (30 November 2026, NEWS v179)
 
 Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
