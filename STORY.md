@@ -1455,6 +1455,17 @@ Third chapter rewrite. Every quest, item and puzzle is kept; the two tides now r
 - **The Heartfall.** The last watch is 1 smaller if you're early, if you caught 3+ strikes, and if you freed someone (she lets go of the rope).
 - **The Tidecaller.** HP −6 with her mother's stone, −4 if hurt, −4 if early (minimum 16). With the stone you can hold it up once (she loses a turn and won't rise). With the talk, once she's at half HP, Persuasion DC 13 ends the fight (`yielded`). Either opens a third outcome, `corwen = "stayed"`: she comes down without a rope and reads the tides with Ilo.
 - **Traces.** The finale text changes with the cut chain, the burned Lunary, the held Unmoored and Corwen staying. Four ECHOES entries in Kedge on the roads back (`umEchoTown`): corwenStay (a full rest in the Lunary), umFreed (the freed girl comes back, gold), umHeld (the held girl mending chains, moonmilk), umStruck (what was never mended). Journal page `umCaseHtml`, tip `pullorder`, feats umwaylay, umstay, umearly (pursuit "pullorder", ver 69).
+### The Siege of Rahdaria (1 December 2026, NEWS v183)
+
+Fourth chapter rewrite. Every case, inquiry, item and puzzle is kept; Aurel Vantry stays the traitor (later chapters depend on it), but he now plays against you.
+
+- **Unease.** `rv2()` lazily adds `S.rh.v2` = {un, frame (dealt from `RV_FRAME`: aldane, kerrow, moorcant), plant, weighed, burned, ran, early, freed}. `rvUneasy(n)` raises it: +1 at each dawn (`rvDawn`, days 2 to 4), +1 for the cistern keys, the first Velvet Ledger visit, solving cases 2 or 5, and finding his drawer; +2 for a failed gallery search. The Bag shows a sign of his mood (`RV_SIGNS`).
+- **At 2 he plants a key** on the dealt councillor. A casebook option, `rvWeigh`, sets it against what you saw of the keys (c6a). Calling it planted is right (feat rvplant, Standing +4). Calling it real costs that councillor (Moorcant: Hunger +1; Kerrow: militia −2; Aldane: a day without answers), Standing −4, and lowers his unease by 2.
+- **At 5 he burns his office**, if c6c hasn't been found; the gallery search goes away.
+- **At 8, at a dawn, he runs** (`vantry = "free"`, `vantryOut`, Standing −6).
+- **Cornering him** (`rvCorner`, at night) needs c6b plus c6c or the plant seen through. Insight DC 14 (11 with both), or Intimidation DC 13. Success solves case 6 early (feat rvcorner), feeds the city, and frees a wrongly blamed councillor; failure means he escapes with the water-plans. The Council skips the accusation when he's already caught or gone, and Vantry points at the framed councillor's empty seat if you believed the plant.
+- **Traces.** ECHOES `rvFramed` (debt) in Rahdaria on the roads back, settled on the Stair (Persuasion DC 13) or by paying the criers 40 gold. Journal page `rvCaseHtml`, tip `vantry`, pursuit "quiethand" (ver 70).
+
 ## Valuables (30 November 2026, NEWS v179)
 
 Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
