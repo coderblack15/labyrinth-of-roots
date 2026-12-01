@@ -1476,6 +1476,18 @@ Fifth chapter rewrite. Every errand, word, puzzle and ending is kept.
 - **Naming** (`sqName`) as you leave the Hall. Right: Sea-Sky +1, trust +1, Severine −10 HP and only 3 argued down needed to talk her round (feat sdquiet). Wrong: trust −2, and the innocent is tapped across the city. Not named or wrong: `sqActs` at the glass hill, where the quiet one drives the last stake (Sea-Sky −1) and Severine gets +10 HP.
 - **Traces.** A line after the ending. ECHOES `sdShamed` (debt) with Bathyr traders in Rahdaria on the roads back, settled with taps (Persuasion DC 13) or 30 gold. Journal page `sqCaseHtml`, tip `quietone`, feats sdquiet and sdmet (pursuit "quietone", ver 71).
 
+### The Black Tithe (1 December 2026, NEWS v187)
+
+Sixth chapter rewrite. Every errand, trick, puzzle, vote and ending is kept.
+
+- **The Quiet Book.** `pzq()` lazily adds `S.pz.q` = {at (dealt from `PQ_PLACE`: bread-room, lazarette, cable tier, chain locker, stern gallery, sail locker), order (the wrong places, dealt), out, from, searched, book, seen, orla, pass, skim, owed, drowned}.
+- **Clues** (`pqClue`): each errand, Pell (if you listened) and Ninian (if the Insight check passes) strike off the next wrong place as ship's talk. Errands still cost a day each, so certainty costs Tide-count.
+- **Search** (`pqSearch`) after Hollin's burial: pick one place, a day, Stealth DC 13. Right: the book (feat pzbook), and the bargain is known; a failed Stealth means they saw you (`seen`). Wrong: `seen`, 1d6 psychic.
+- **With the book** (`pqOrla`): show Orla (Persuasion DC 14, 12 with Ninian sworn). She remembers Maud, puts the Passengers off in the jolly-boat (`pass` "off", feat pzwoke), can always be stood against at Raftmark and adds 8 to your vote, and joins you on the tally-stone (+1 knot look). If it fails, she's hushed again and they've seen you. Or fight the two in the after-cabin (`pass` "gone", name −1). Or keep it.
+- **The Black Tithe.** The Passengers fight: −2 if the Tally's two are gone, −1 with the book, +1 if they've seen you, −1 if someone owes you, minimum 2. The book adds a knot look in `pzBurn` and the last knot puzzle. `seen` adds a Salt King's guard on the sell path.
+- **The skimmer** (`pqSkimDeal`) is dealt: random statements from `PQ_SAYS` until exactly one thief fits (only the thief lies). Jen tastes a dealt honest one. Lash instead of the sea (`owed`): they take one foe off your fight at the Black Tithe. Wrong (`drowned`): ECHOES `pzDrowned` (debt), a net-mender in a Reach town on the roads back, settled with the truth (Persuasion DC 13) or 40 gold (`pqEchoTown`).
+- Bag line `pqItems`, journal `pqCaseHtml`, tip `quietbook`, feats pzbook/pzwoke (pursuit "quietbook", ver 72).
+
 ## Valuables (30 November 2026, NEWS v179)
 
 Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
