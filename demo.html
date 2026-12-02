@@ -2638,6 +2638,70 @@ body.in-fight.in-lab #bfx { background: none !important; }
   .vc-t { display: block; width: 100%; text-align: left; padding: 6px 8px; border: 1px solid rgba(255,255,255,.15); border-radius: 6px; background: rgba(0,0,0,.2); color: inherit; font: inherit; }
   .vc-t.on { border-color: rgba(224,176,80,.7); } .vc-t small { display: block; opacity: .8; font-size: 12px; margin-top: 2px; }
   button.vc-t:not([disabled]) { cursor: pointer; } button.vc-t:not([disabled]):hover { border-color: rgba(224,176,80,.9); }
+/* 2026-12-02 (Adrian: "The combat screen needs an update. Everything.", picked sample A, "The Standoff"):
+   the whole fight fits one screen. The board up top carries the foe, what it's about to do (.fs-intent, set by
+   paceRender) and the mat; the story in the middle is the fight's log; the dock carries you (your HP and
+   what's wrong with you) and your moves, sorted into four tabs: Strike, Guard, Mend (with items) and More.
+   On phones the dock is pinned to the bottom of the screen; on desktop it takes the sheet's column, and the
+   sheet comes back when the fight ends. Toasts wait until the fight is over. */
+.fs-intent { display: block; margin: 0; padding: 7px 10px; border: 1px dashed #8a5a2a; border-radius: 8px; background: #1f1710; color: #f0c98a; font-size: .92rem; line-height: 1.35; }
+.fs-intent[hidden] { display: none; }
+.fs-intent b { color: #ffe2b8; }
+.fdock { display: none; }
+body.in-fight .fdock:not([hidden]) { display: grid; }
+.fdock { gap: 8px; align-content: start; background: linear-gradient(180deg, #151b17, #101511); border: 1px solid #3a2f22; border-radius: 10px; padding: 10px 12px 12px; z-index: 28; }
+.fd-you:empty { display: none; }
+.fd-you .fs-you { display: flex; align-items: center; gap: 10px; padding-left: 0; border-left: 0; }
+.fd-you .fs-ycol { flex: 1 1 auto; }
+.fd-menu { display: grid; gap: 8px; min-width: 0; }
+.fd-menu:empty { display: none; }
+.fd-menu .choices { margin: 0; display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fd-menu .choices > button, .fd-menu .fd-tray > button, .fd-menu .fd-tray .belt-btn { width: 100%; min-width: 0; margin: 0; padding: 9px 10px; text-align: left; font-size: 1rem; line-height: 1.15; }
+.fd-menu .choices > :only-child { grid-column: 1 / -1; }
+#fdMenu button .tag { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; font-size: .66rem; line-height: 1.3; }
+.fd-menu .choices.grouped { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.fd-tabs { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; }
+#fdMenu .fd-tabs button { margin: 0; padding: 10px 4px; text-align: center; justify-content: center; font: 700 .9rem/1 var(--label); letter-spacing: .04em; position: relative; }
+#fdMenu .fd-tabs button[aria-selected="true"] { border-color: var(--gold); color: var(--gold); background: #2a2014; box-shadow: inset 0 0 0 1px var(--gold); }
+.fd-tabs button.warn::after, .fd-tabs button.need::after { content: ""; position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #e0573f; box-shadow: 0 0 6px #e0573f; }
+.fd-tabs button.need::after { background: #5fbf86; box-shadow: 0 0 6px #5fbf86; }
+.fd-tabs small { display: block; margin-top: 3px; font: 500 .62rem var(--label); color: var(--muted); letter-spacing: .04em; }
+.fd-tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-content: start; }
+.fd-tray[hidden] { display: none; }
+.fd-tray > :only-child, .fd-tray > .fc-rt { grid-column: 1 / -1; }
+.fd-tray .belt, .fd-tray > div, .fd-tray > p, .fd-tray .swap-tray { grid-column: 1 / -1; min-width: 0; }
+.fd-pack { justify-self: end; padding: 4px 12px; font-size: .85rem; }
+.dk-tip { grid-column: 1 / -1; margin: 0; padding: 6px 9px; border-radius: 8px; background: #1f1710; border: 1px solid #6b5a2a; color: var(--ink); font-size: .86rem; line-height: 1.35; }
+.dk-tip[hidden] { display: none; }
+.dk-tip b { color: var(--gold); }
+#fdMenu button { -webkit-touch-callout: none; user-select: none; }
+p.fs-pick { margin: 10px 0 4px; font-family: var(--label); font-size: .78rem; letter-spacing: .06em; color: var(--gold); }
+p.fs-pick::before { content: "› "; }
+@media (min-width: 861px) {
+  body.in-fight .wrap > .sheet { display: none; }
+  .wrap > .fdock { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; }
+  .fd-menu .fd-tray { grid-template-columns: minmax(0, 1fr); }
+  body.in-fight .story { padding-bottom: 30vh; }
+}
+@media (max-width: 860px) {
+  .wrap > .fdock { position: fixed; left: 0; right: 0; bottom: 0; border-radius: 12px 12px 0 0; border-left: 0; border-right: 0; border-bottom: 0;
+    padding: 8px max(12px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-right, 0px));
+    max-height: 56vh; overflow: auto; box-shadow: 0 -10px 24px rgba(0, 0, 0, .55); gap: 6px; }
+  body.in-fight .story { padding-bottom: calc(var(--fd-h, 0px) + 24px); }
+  body.in-fight #story > * { scroll-margin-bottom: calc(var(--fd-h, 0px) + 12px); }
+  body.in-fight .inv-toggle { bottom: calc(var(--fd-h, 0px) + 10px); padding: 7px 13px; font-size: .85rem; }
+  .fd-pack { display: none; }
+  #fdMenu button .tag { -webkit-line-clamp: 1; font-size: .6rem; margin-top: 2px; }
+  #fdMenu .choices > button, #fdMenu .fd-tray > button { padding: 7px 9px; font-size: .95rem; min-height: 0; }
+  .fdock .fs-ycol { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; }
+  .fdock .fs-ybar { width: auto; height: 10px; }
+  .fdock .fs-ystat { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 3px; }
+  .fstage .foe-meters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .fstage .foe-meters > div { flex: none; }
+  #fdMenu .fd-tabs button { padding: 10px 2px; font-size: .84rem; }
+  .fd-tabs small { display: none; }
+  .fs-intent { font-size: .84rem; padding: 5px 8px; }
+}
 </style>
 </head>
 <body>
@@ -2825,10 +2889,12 @@ body.in-fight.in-lab #bfx { background: none !important; }
         </div>
       </div>
     </div>
+    <div class="pace-intent fs-intent" id="paceIntent" hidden></div>
     <div class="fs-mat" id="fsMat" aria-hidden="true"><div class="fm-side fm-us" id="fmUs"></div><div class="fm-vs"></div><div class="fm-side fm-them" id="fmThem"></div></div>
     <div class="fs-scene" id="fsScene" hidden></div>
   </section>
   <article class="story" id="story" aria-live="polite"></article>
+  <section class="fdock" id="fightDock" hidden aria-label="Your moves"><div class="fd-you" id="fdYou"></div><div class="fd-menu" id="fdMenu"></div></section>
   <div id="bfx" aria-hidden="true"></div>
 
   <aside class="sheet" id="sheet" aria-label="Character sheet">
@@ -3006,7 +3072,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       </div></div>
       <div class="foe-meters">
       <div class="combo" id="comboBox"><span class="stat-label">Combo</span><span class="pips" id="comboPips"><i></i><i></i><i></i></span><span class="combo-note" id="comboNote"></span></div>
-      <div class="pace" id="paceBox" hidden><span class="stat-label">Pace</span><span class="pace-gs" title="Your gauge (top) and its gauge"><span class="pace-g"><i id="paceYou"></i></span><span class="pace-g foe" id="paceFoeG"><i id="paceFoe"></i></span></span><span class="pace-next" id="paceNext"></span><span class="pace-intent" id="paceIntent" hidden></span></div>
+      <div class="pace" id="paceBox" hidden><span class="stat-label">Pace</span><span class="pace-gs" title="Your gauge (top) and its gauge"><span class="pace-g"><i id="paceYou"></i></span><span class="pace-g foe" id="paceFoeG"><i id="paceFoe"></i></span></span><span class="pace-next" id="paceNext"></span></div>
       <div class="dread" id="dreadBox" hidden><span class="stat-label">Dread</span><span class="dpips" id="dreadPips"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="threads" id="threadPips" title="Cascade threads"></span><span class="combo-note" id="dreadNote"></span></div>
       <div class="belt" id="beltBox" hidden><span class="stat-label">Item</span><span class="belt-note" id="beltNote"></span></div>
       <div class="belt kin" id="kinBox" hidden><span class="stat-label" id="kinLbl">Path</span><span class="belt-note" id="kinNote"></span></div>
@@ -4577,6 +4643,14 @@ body.in-fight.in-lab #bfx { background: none !important; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "188", name: "The Standoff", date: "2 Dec 2026", items: [
+      "<b>A new fight screen.</b> The whole fight now fits on one screen: the foe at the top, the fight's story in the middle, and you and your moves at the bottom.",
+      "<b>Four tabs for your moves.</b> Strike, Guard, Mend and More. Strike is open at the start of every round. Guard shows a red dot when there's a tell to answer; Mend shows a green one when you're bleeding, blinded or badly hurt. Using an item sits under Mend.",
+      "<b>Shorter buttons.</b> Each move shows its name and one line. Hover (or press and hold) for the whole rule.",
+      "<b>What it does next is spelled out under the foe</b> once you've learned to read it, instead of hiding in the Pace strip.",
+      "<b>Your HP never leaves the screen,</b> with your bleeding, blindness and the rest right beside it. On a desktop, your moves take the character sheet's place until the fight ends; the Pack button opens the rest.",
+      "<b>Achievements wait.</b> They show up after the fight instead of covering it."
+    ] },
     { ver: "187", name: "The Quiet Book", date: "1 Dec 2026", items: [
       "<b>The Black Tithe, rewritten.</b> The sixth of the chapter rewrites. Every errand, trick, puzzle, vote and ending is still there.",
       "<b>The Quiet Passengers keep a book.</b> Every name they whisper off the <i>Widow's Tally</i> is written in it, with the bargain the Salt King made on the cover. Each run hides it in a different place aboard: the bread-room, the lazarette, the cable tier, the chain locker, the stern gallery or the sail locker.",
@@ -6793,13 +6867,16 @@ body.in-fight.in-lab #bfx { background: none !important; }
   function grant(id) { if (started && !hasAch(id)) achEarn(ACH.filter(a => a.id === id)); }
   const ACH_ICON = '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#3b3018" stroke="#cfa850" stroke-width="1.5"/><path d="M17 6v22M17 13l-6-5M17 13l6-5M17 20l-7-4M17 20l7-4" stroke="#cfa850" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
   const achQueue = [];
+  let achUp = false;
   function achToast(a) {
     achQueue.push(a);
-    if (achQueue.length === 1) achShow();
+    achShow();
   }
+  // In a fight the toasts wait (they covered the board); bfxClose lets them through.
   function achShow() {
     const a = achQueue[0];
-    if (!a) return;
+    if (!a || achUp || document.body.classList.contains("in-fight")) return;
+    achUp = true;
     const t = el("button", "ach-toast", (a.icon || ACH_ICON) + "<span><small>" + (a.kicker || "Achievement") + "</small><b>" + a.name + "</b><span>" + a.desc + "</span></span>");
     t.type = "button";
     t.setAttribute("aria-label", (a.kicker ? a.kicker + ": " : "Achievement earned: ") + a.name + ". " + a.desc + " Open your journal.");
@@ -6807,7 +6884,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     $("achToasts").appendChild(t);
     setTimeout(() => {
       t.classList.add("out");
-      setTimeout(() => { t.remove(); achQueue.shift(); achShow(); }, reduced ? 0 : 320);
+      setTimeout(() => { t.remove(); achQueue.shift(); achUp = false; achShow(); }, reduced ? 0 : 320);
     }, 4200);
   }
   function achSection() {
@@ -7089,6 +7166,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
   function add(node) {
     node.classList.add("fade");
     story.appendChild(node);
+    if (FOE.on && dkOn()) { scrollNext = false; dkKeep(); return node; }
     if (scrollNext) {
       scrollNext = false;
       requestAnimationFrame(() => {
@@ -7333,12 +7411,14 @@ body.in-fight.in-lab #bfx { background: none !important; }
     return new Promise(resolve => {
       const box = el("div", "choices");
       let detach = null;
-      const vis = opts.filter(shown), grouped = main && FOE.on && vis.length >= 4, grp = {};
-      if (grouped) { box.classList.add("grouped"); FC_GROUPS.forEach(([k, l]) => { grp[k] = el("div", "fc-grp g-" + k); grp[k].dataset.l = l; }); }
+      const vis = opts.filter(shown), grouped = main && FOE.on && vis.length >= 4, grp = {}, docked = dkOn();
+      if (docked) box.classList.add("fd-box");
+      if (grouped) { box.classList.add("grouped"); FC_GROUPS.forEach(([k, l]) => { grp[k] = el("div", "fc-grp g-" + k); grp[k].dataset.l = l; }); grp.mend = docked ? el("div", "fc-grp g-mend") : grp.guard; }
       vis.forEach((o, i) => {
         const txt = wpnTxt(o.label) + (o.tag ? '<span class="tag">' + wpnTxt(o.tag) + "</span>" : "");
         const b = el("button", (i === 0 && !o.plain ? "primary" : "") + (o.pic ? " has-pic" : ""), o.pic ? picHTML(o.pic, "ipic-sm") + '<span class="pic-txt">' + txt + "</span>" : txt);
         b.type = "button";
+        if (docked && o.tag) b.title = String(wpnTxt(o.tag)).replace(/<[^>]*>/g, "");
         const rt = o.key === "escape" && FOE.on && FOE.rtAsk;
         if (rt) { b.classList.add("fc-rt"); b.setAttribute("aria-haspopup", "dialog"); }
         b.onclick = async () => {
@@ -7347,6 +7427,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
           b.classList.add("chosen");
           if (detach) detach();
           scrollNext = true;
+          if (box.parentNode === $("fdMenu")) dkPicked(box, o.label);
           resolve(o.key);
         };
         if (rt && grouped) box.prepend(b); else (grouped ? grp[fcGroup(o, i)] : box).appendChild(b);
@@ -7354,12 +7435,13 @@ body.in-fight.in-lab #bfx { background: none !important; }
       // In a fight, every prompt carries the quick-hands item button.
       const hands = grouped ? grp.hands : box;
       swapAttach(hands, null);
-      detach = beltAttach(box, hands, main ? () => { box.querySelectorAll("button").forEach(x => x.disabled = true); if (detach) detach(); resolve(BELT_WON); } : null);
-      if (grouped) FC_GROUPS.forEach(([k]) => { if (grp[k].children.length) box.appendChild(grp[k]); });
+      detach = beltAttach(box, hands, main ? () => { box.querySelectorAll("button").forEach(x => x.disabled = true); if (detach) detach(); if (box.parentNode === $("fdMenu")) dkPicked(box, "Use an item"); resolve(BELT_WON); } : null);
+      if (grouped && docked) dkTabs(box, grp);
+      else if (grouped) FC_GROUPS.forEach(([k]) => { if (grp[k].children.length) box.appendChild(grp[k]); });
       const veil = cmdVeil(opts);
       if (veil) { const v = el("button", "veiled", wpnTxt(veil.label) + '<span class="tag">The Seer\'s Veil: a way that\'s here, closed to you for now' + (veil.tag ? " · " + wpnTxt(veil.tag) : "") + "</span>"); v.type = "button"; v.disabled = true; box.appendChild(v); }
       if (FOE.on) { fightCompact(); box.classList.add("fc"); }
-      add(box);
+      if (docked) dkPut(box); else add(box);
     });
   }
   // The fight menu, sorted: attacks first, then guarding and mending, then tricks, then your hands, then the way out.
@@ -7369,7 +7451,8 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (i === 0 && !o.plain) return "atk";
     if (o.grp) return o.grp;
     if (/^(escape|flee|run|yield|leave|retreat)/.test(k)) return "leave";
-    if (/^(evade|wipe|mend|band|breath|pavise|quick|ground|cx-step|kc-guard|kc-tame|ht-hold|ht-tear|dig|heal|guard|brace)/.test(k) || /regain|\bHP\b|bandage/i.test(t) && !/damage/i.test(t)) return "guard";
+    if (/^(wipe|mend|band|breath|quick|heal)/.test(k) || /regain|\bHP\b|bandage/i.test(t) && !/damage/i.test(t)) return "mend";
+    if (/^(evade|pavise|ground|cx-step|kc-guard|kc-tame|ht-hold|ht-tear|dig|guard|brace|hbrace)/.test(k)) return "guard";
     if (/^(atk|cls|kin|low|feint|gems|book|shard|cx-s-|kc-s-|kc-rend|kc-harry|kc-all|kc-accord|cx-grasp|cx-hand|cx-tick|cx-mid|cx-verd|tk-|snt-)/.test(k) || /\d+d\d+|swing|strike|damage|no roll/i.test(t)) return "atk";
     return "more";
   }
@@ -16929,7 +17012,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       if (low || bfxBeat % 2 === 0) { try { SND.drum(low); } catch (e) {} }
     }, 575);
   }
-  function bfxClose() { clearInterval(bfxTimer); bfxTimer = 0; FOE.pblind = 0; document.body.classList.remove("in-fight", "fight-low", "fight-hit", "blinded"); fsClose(); }
+  function bfxClose() { clearInterval(bfxTimer); bfxTimer = 0; FOE.pblind = 0; document.body.classList.remove("in-fight", "fight-low", "fight-hit", "blinded"); fsClose(); setTimeout(achShow, 700); }
   // ---------- the fight board ----------
   // In a fight the foe's card (#foeBox) leaves the sheet for a board pinned above the story (#fightStage), next to
   // a card for you. The name slams onto the board instead of blacking out the screen. fsScene(html) fills the
@@ -16940,7 +17023,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     const st = $("fightStage"), box = $("foeBox");
     if (!st || !box) return;
     if (!fsHome && box.parentNode !== $("fsRow")) fsHome = { parent: box.parentNode, next: box.nextElementSibling };
-    $("fsRow").insertBefore(box, $("fsYou"));
+    $("fsRow").prepend(box);
     st.hidden = false;
     fsScene("");
     fm = { yhp: null, fhp: null, by: null, drop: null }; clearTimeout(fsShut); fsShut = 0; if ($("fsMat")) { delete $("fsMat").dataset.bg; $("fsMat").querySelectorAll(".fm-drop, .fm-rain").forEach(x => x.remove()); } ["fmUs", "fmThem"].forEach(k => { const b = $(k); if (b) { b.dataset.k = ""; b.innerHTML = ""; } });
@@ -16949,7 +17032,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
     st.classList.remove("intro"); void st.offsetWidth; st.classList.add("intro");
     clearTimeout(fsIntroT); fsIntroT = setTimeout(() => st.classList.remove("intro"), 1000);
     if (!fsRO && typeof ResizeObserver === "function") { fsRO = new ResizeObserver(fsSize); fsRO.observe(st); }
-    fsYou(); fsSize();
+    fsYou(); fsSize(); dkOpen();
   }
   let fsShut = 0;
   function fsClose() {
@@ -16959,7 +17042,96 @@ body.in-fight.in-lab #bfx { background: none !important; }
     if (!st.hidden && fmDropShow()) { clearTimeout(fsShut); fsShut = setTimeout(() => { fsShut = 0; if (!FOE.on) fsClose(); }, 900); return; }
     if (fsHome && box.parentNode !== fsHome.parent) fsHome.parent.insertBefore(box, fsHome.next && fsHome.next.parentNode === fsHome.parent ? fsHome.next : null);
     st.hidden = true; st.classList.remove("intro");
-    fsScene(""); fsSize();
+    fsScene(""); fsSize(); dkClose();
+  }
+  // ---------- the dock (2026-12-02, "The Standoff") ----------
+  // You and your moves, at the bottom of a phone screen or in the sheet's column on desktop. fsOpen puts your
+  // card (#fsYou) in it; every fight menu chooseRaw builds goes into it (dkPut) instead of the story, and a
+  // picked move leaves a short line in the log (dkPicked). A main menu is sorted into tabs (dkTabs).
+  let dkRO = null, dkTab = "atk";
+  function dkOn() { return FOE.on && !!$("fightDock") && !$("fightDock").hidden; }
+  function dkOpen() {
+    const d = $("fightDock"); if (!d) return;
+    d.hidden = false; dkTab = "atk";
+    $("fdYou").appendChild($("fsYou"));
+    $("fdMenu").innerHTML = "";
+    if (!d.querySelector(".fd-pack")) { const b = el("button", "ghost fd-pack", "Pack"); b.type = "button"; b.onclick = () => packOpen(); d.appendChild(b); }
+    if (!dkRO && typeof ResizeObserver === "function") { dkRO = new ResizeObserver(dkSize); dkRO.observe(d); }
+    dkSize();
+  }
+  function dkClose() {
+    const d = $("fightDock"); if (!d) return;
+    if ($("fsYou").parentNode !== $("fsRow")) $("fsRow").appendChild($("fsYou"));
+    // A menu still up when the fight ends (a scene that ends it from outside): back to the story, as before.
+    [...$("fdMenu").children].forEach(n => { n.remove(); if (n.querySelector("button:not([disabled])")) add(n); });
+    d.hidden = true; dkSize();
+  }
+  function dkSize() {
+    const d = $("fightDock");
+    const h = d && !d.hidden && getComputedStyle(d).position === "fixed" ? d.offsetHeight : 0;
+    document.documentElement.style.setProperty("--fd-h", h + "px");
+  }
+  function dkPut(box) {
+    const m = $("fdMenu");
+    [...m.children].forEach(n => { if (n !== box) { n.remove(); if (n.querySelector("button:not([disabled])")) add(n); } });
+    m.appendChild(box);
+    if (!box.dataset.hold) dkHold(box);
+    dkSize(); dkKeep();
+  }
+  // Press and hold a move (phones) to read its whole rule in a line over the buttons; letting go doesn't pick it.
+  function dkHold(box) {
+    box.dataset.hold = "1";
+    let t = 0, held = false;
+    const tipEl = () => box.querySelector(":scope > .dk-tip") || box.insertBefore(el("p", "dk-tip"), box.firstChild);
+    box.addEventListener("pointerdown", e => {
+      const b = e.target.closest("button"); held = false; clearTimeout(t);
+      if (!b || !b.title || b.disabled) return;
+      t = setTimeout(() => { held = true; const p = tipEl(); p.innerHTML = "<b>" + esc(b.childNodes[0] ? b.childNodes[0].textContent : "") + ":</b> " + esc(b.title); p.hidden = false; dkSize(); }, 450);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(k => box.addEventListener(k, () => clearTimeout(t)));
+    box.addEventListener("click", e => { if (held) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    box.addEventListener("contextmenu", e => { if (e.target.closest("button[title]")) e.preventDefault(); });
+  }
+  function dkPicked(box, label) {
+    box.remove();
+    add(el("p", "fs-pick", wpnTxt(String(label)).replace(/<[^>]*>/g, "")));
+  }
+  // Keep the newest line of the log in sight above the dock.
+  function dkKeep() {
+    const last = story.lastElementChild; if (!last) return;
+    requestAnimationFrame(() => {
+      const r = last.getBoundingClientRect(), lim = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fd-h")) || 0) - 12;
+      if (r.bottom > lim) window.scrollBy({ top: r.bottom - lim, behavior: reduced ? "auto" : "smooth" });
+    });
+  }
+  // The four tabs: Strike, Guard, Mend (with items and weapons) and More (tricks, callings, the way out).
+  const DK_TABS = [["atk", "Strike", ["atk"]], ["guard", "Guard", ["guard"]], ["mend", "Mend", ["mend", "hands"]], ["more", "More", ["more", "leave"]]];
+  function dkTabs(box, grp) {
+    const rt = box.querySelector(":scope > .fc-rt");
+    if (rt) grp.leave.prepend(rt);
+    const bar = el("div", "fd-tabs"), trays = {}, tabs = [];
+    bar.setAttribute("role", "tablist");
+    DK_TABS.forEach(([k, l, from]) => {
+      const t = el("div", "fd-tray"); t.setAttribute("role", "tabpanel"); t.dataset.k = k;
+      from.forEach(g => { while (grp[g] && grp[g].firstChild) t.appendChild(grp[g].firstChild); });
+      if (!t.children.length) return;
+      const n = t.querySelectorAll(":scope > button").length;
+      const b = el("button", "plain", l + (n ? "<small>" + n + "</small>" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.k = k;
+      if (k === "guard" && t.querySelector('button[class]') && [...t.querySelectorAll("button")].some(x => /counter|^brace-/i.test(x.textContent))) b.classList.add("warn");
+      if (k === "mend" && (bleeds().length || FOE.pblind > 0 || S.hp <= Math.max(1, S.maxHp * 0.3))) b.classList.add("need");
+      b.onclick = () => { dkTab = k; show(); };
+      trays[k] = t; tabs.push(b);
+    });
+    const show = () => {
+      if (!trays[dkTab]) dkTab = trays.atk ? "atk" : tabs[0].dataset.k;
+      tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.k === dkTab ? "true" : "false"));
+      Object.entries(trays).forEach(([k, t]) => { t.hidden = k !== dkTab; });
+      dkSize();
+    };
+    bar.style.setProperty("--n", tabs.length);
+    bar.append(...tabs);
+    box.append(bar, ...Object.values(trays));
+    dkTab = "atk"; show();
   }
   function fsSize() {
     const st = $("fightStage");
@@ -18012,7 +18184,7 @@ body.in-fight.in-lab #bfx { background: none !important; }
       paint();
       if (!beltItems().length) btn.remove();
       scrollNext = true;
-      add(node);
+      if (node.classList.contains("fd-box") && dkOn()) dkPut(node); else add(node);
       beltHook = run; renderSheet();
     };
     btn.onclick = () => run();
