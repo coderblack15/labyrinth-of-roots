@@ -1488,7 +1488,7 @@ Sixth chapter rewrite. Every errand, trick, puzzle, vote and ending is kept.
 - **The skimmer** (`pqSkimDeal`) is dealt: random statements from `PQ_SAYS` until exactly one thief fits (only the thief lies). Jen tastes a dealt honest one. Lash instead of the sea (`owed`): they take one foe off your fight at the Black Tithe. Wrong (`drowned`): ECHOES `pzDrowned` (debt), a net-mender in a Reach town on the roads back, settled with the truth (Persuasion DC 13) or 40 gold (`pqEchoTown`).
 - Bag line `pqItems`, journal `pqCaseHtml`, tip `quietbook`, feats pzbook/pzwoke (pursuit "quietbook", ver 72).
 
-### Half the East (2 December 2026, NEWS v188)
+### Half the East (2 December 2026, NEWS v189)
 
 Seventh chapter rewrite. Every puzzle, tower, bout, Reaping and ending is kept.
 

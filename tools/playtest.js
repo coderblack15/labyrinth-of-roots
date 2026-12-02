@@ -50,6 +50,8 @@ const POOL = `(() => {
   const ok = (b) => !b.disabled && b.offsetParent !== null && !b.closest("[hidden]") && (!b.classList.contains("map-link") || b.classList.contains("f50-leave")) && !b.classList.contains("rw-copy") && !b.classList.contains("taken") && b.style.pointerEvents !== "none";
   const dlg = [...document.querySelectorAll("dialog[open]")];
   let pool = dlg.length ? [...dlg[dlg.length - 1].querySelectorAll("button, input[type=submit]")].filter(ok) : [];
+  // The fight dock (the Standoff, 2026-12-02): in a fight the moves sit there, not in the story.
+  if (!pool.length) { const dk = document.getElementById("fdMenu"); if (dk) pool = [...dk.querySelectorAll("button, input[type=submit]")].filter(ok); }
   if (!pool.length) {
     const all = [...story.querySelectorAll("button, input[type=submit]")].filter(ok);
     if (all.length) { let g = all[all.length - 1]; while (g.parentElement && g.parentElement !== story) g = g.parentElement; pool = all.filter(b => g.contains(b)); }
