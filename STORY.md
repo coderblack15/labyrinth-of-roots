@@ -1498,6 +1498,25 @@ Seventh chapter rewrite. Every puzzle, tower, bout, Reaping and ending is kept.
 - **Effects.** Bringing the keynote down by any route gives feat hnkeynote. In `hnReaping` the start souls are 2 + standing towers, +2 if the keynote stands, −2 if the lantern was cracked early (which also starts `lanternCut`). In `partHalfEast` the peal is 1 longer with the keynote up. A failed peal costs +2 lost with the keynote up, or −1 if towers stand without it.
 - **Traces.** ECHOES `hnHum` (debt): the keynote was left standing and the peal failed. A Rahdaria carter, Strength DC 14 to break it (`knEchoTown`). Bag line `knItems`, journal `knCaseHtml`, tip `keynote`, feats hnkeynote/hnambush (pursuit "keynote", ver 73).
 
+### The Unmapped (2 December 2026, NEWS v190)
+
+Eighth chapter rewrite. Every redrawing, puzzle, boss and ending is kept.
+
+- **The Scraper.** `sk()` lazily adds `S.unm.k2` = {salt (one of `U.lost`, dealt), order (the clean places, dealt), out, drew, watch ("" | "none" | "empty" | "lost" | "won"), at, knife}. Wenn Oddry, Hollin Marrisk's apprentice, has knife-marked the `salt` place.
+- **Clues** (`skClue`, texts `SK_HOW`) each strike off the next clean place:
+  - the carter, after the first Drafts (always);
+  - the road out of wrong country (if the order puzzle is solved);
+  - the dead in part LXXXVI (always);
+  - Ysolt (if she walks with you);
+  - the Quire's legend (if it's solved).
+  
+  When only one place is left and it isn't drawn yet, you get the feat unsalt. `skMeet` introduces him at the milestone.
+- **Drawing the marked place** (`skDrewSalt`, after `redrawPuzzle` in `unRedraw`). Without the knife: up to 3 drops drain away, "true" becomes "wrong", and `drew` is set. With the knife: it draws normally. Choice tags show "knife-marked" once it's certain.
+- **The watch** (`skWatch`, end of part LXXXVII, before the last redrawing). You pick a lost place that isn't drawn yet (or the marked one).
+  - Wrong place: a random place drawn back true turns wrong, or you lose 2 ink.
+  - Right place: Stealth DC 14 for advantage, then Wenn (HP 40, AC 15). Win: you get the knife, +3 ink, effort +3 and the feat unscraper. Lose: −2 ink.
+- **Traces.** A First Sheet line (your ink in Hollin's coast, or Wenn's empty stool). ECHOES `unCut` (debt, if `drew`): Drafts on the Rahdaria roads back, settled by a fight (`skEchoTown`). Bag line `skItems`, journal `skCaseHtml`, tip `scraper`, feats unsalt and unscraper (pursuit "scraper", ver 74).
+
 ## Valuables (30 November 2026, NEWS v179)
 
 Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
