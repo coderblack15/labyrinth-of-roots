@@ -1488,6 +1488,16 @@ Sixth chapter rewrite. Every errand, trick, puzzle, vote and ending is kept.
 - **The skimmer** (`pqSkimDeal`) is dealt: random statements from `PQ_SAYS` until exactly one thief fits (only the thief lies). Jen tastes a dealt honest one. Lash instead of the sea (`owed`): they take one foe off your fight at the Black Tithe. Wrong (`drowned`): ECHOES `pzDrowned` (debt), a net-mender in a Reach town on the roads back, settled with the truth (Persuasion DC 13) or 40 gold (`pqEchoTown`).
 - Bag line `pqItems`, journal `pqCaseHtml`, tip `quietbook`, feats pzbook/pzwoke (pursuit "quietbook", ver 72).
 
+### Half the East (2 December 2026, NEWS v189)
+
+Seventh chapter rewrite. Every puzzle, tower, bout, Reaping and ending is kept.
+
+- **The keynote.** `kn()` lazily adds `S.hn.k2` = {key (dealt from `KN_TRAIT`), dims (the order facts come in), facts, ambush ("" | "won" | "lost" | "empty"), at, early, hum}. Each tower has three traits (`KN_DIMS`: water, guard, sight), no two alike: Wend 1-0-1, Hobble Cross 0-1-0, Lantry 0-0-1, Pellmarsh 1-0-0, Ninefields 0-1-1.
+- **Facts** (`knFact`, texts `KN_HOW`): the chain-master's tally at Ostle Ford (if the mill-yard fight isn't fled), Ysolt's sheets (if `sheetsPuzzle` is solved), and Corvane at Gauntry (if the back-stairs Stealth or the masks puzzle succeeded). Three facts pin it down.
+- **Towers.** A summary before day one. Option tags say "the keynote" once it's certain. On the first day, "Lie in wait for Corvane tonight" (`knAmbush`) takes the day at a chosen tower. Wrong: blank −1 and you bring that tower down anyway. Right: Stealth DC 14 for advantage, then Corvane alone (HP 44, AC 16). Win: `early`, the lantern is cracked (feat hnambush, effort +3) and the keynote comes down. Lose: blank −1 and no tower that day.
+- **Effects.** Bringing the keynote down by any route gives feat hnkeynote. In `hnReaping` the start souls are 2 + standing towers, +2 if the keynote stands, −2 if the lantern was cracked early (which also starts `lanternCut`). In `partHalfEast` the peal is 1 longer with the keynote up. A failed peal costs +2 lost with the keynote up, or −1 if towers stand without it.
+- **Traces.** ECHOES `hnHum` (debt): the keynote was left standing and the peal failed. A Rahdaria carter, Strength DC 14 to break it (`knEchoTown`). Bag line `knItems`, journal `knCaseHtml`, tip `keynote`, feats hnkeynote/hnambush (pursuit "keynote", ver 73).
+
 ## Valuables (30 November 2026, NEWS v179)
 
 Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
