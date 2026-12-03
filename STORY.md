@@ -1517,6 +1517,23 @@ Eighth chapter rewrite. Every redrawing, puzzle, boss and ending is kept.
   - Right place: Stealth DC 14 for advantage, then Wenn (HP 40, AC 15). Win: you get the knife, +3 ink, effort +3 and the feat unscraper. Lose: −2 ink.
 - **Traces.** A First Sheet line (your ink in Hollin's coast, or Wenn's empty stool). ECHOES `unCut` (debt, if `drew`): Drafts on the Rahdaria roads back, settled by a fight (`skEchoTown`). Bag line `skItems`, journal `skCaseHtml`, tip `scraper`, feats unsalt and unscraper (pursuit "scraper", ver 74).
 
+### Rimehold (3 December 2026, NEWS v191)
+
+Ninth chapter rewrite. Every puzzle, ring, Twin meeting, Offer and ending is kept. The caravan ledger puzzle stays fixed on Tallowby, because the whole chapter (and later ones) names it.
+
+- **The Rimehand's spotter.** `rmSp()` lazily adds `S.rm.k2` = {who (one of `SP_WHO`, dealt), dims (a dealt order of the 3 traits), facts, named ("" | "none" | a suspect), turned ("" | "home" | "gap"), early ("" | "won" | "lost"), told}. Five people at Weatherend (Oskel, Ude Starling, Cobb Lanner, Mother Harl, Jory Fennick), each with 3 traits in `SP_DIMS` (writes or knots the word, raven or runner, came up the Long White or wintered at Weatherend), no two alike.
+- **Clues** (`rmSpFact`, texts `RM_SP_HOW`) each tell one trait of the spotter:
+  - the raider's glove after the Tallowby raid (always);
+  - the crooked stone at the last cairn of the Long White (always);
+  - Weatherend's hearth, from Tam Carrow if you dug him out or the reeve if the Kindling puzzle went first try.
+  
+  When only one suspect fits after 2 or more clues, you get the feat rmspotter.
+- **Naming them** (`rmSpAccuse`, end of Weatherend). Say nothing, or name one of the five.
+  - Wrong: they're put out into the cold, and the pass gets +2 raiders.
+  - Right: effort +2, then turn them. "home" sends word you've gone back: −3 raiders at the pass. "gap" calls Brannoc out alone to the Wind Gap (`rmSpEarly`, HP 42, AC 15). Win: effort +3, feat rmwindgap; the pass loses 2 raiders and the bomb-mistress, and at the inner gate Brannoc has −15 HP and 2 fewer guards. Lose: he takes up to 100 gold, and the pass gets +2 raiders.
+  - `rmSpPass()` gives the raider change for the pass. If the spotter was never named right, Brannoc names them at the inner gate (`told`).
+- **Traces.** ECHOES `rmSpot` (debt, if the spotter wasn't named right): on the rime roads back, a fight with the Rimehand on the north road, then the innocent is taken home or the spotter is driven out (`rmSpEchoTown`). Bag line `rmSpItems`, journal `rmSpCaseHtml`, tip `spotter`, feats rmspotter and rmwindgap (pursuit "spotter", ver 75).
+
 ## Valuables (30 November 2026, NEWS v179)
 
 Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
