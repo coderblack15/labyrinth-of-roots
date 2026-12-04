@@ -4645,6 +4645,14 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "192", name: "The Hesk", date: "4 Dec 2026", items: [
+      "<b>Corlan \"the Hesk\" Hesker.</b> A new character: a no-nonsense Ashgate hunter with a knack for Hesk, in a coat of their shell, who hums like them when he's thinking. He's your rival in the Corrach Three, and he keeps a tally of Hesk and contracts against yours.",
+      "<b>Bet him, hunt with him, or ignore him.</b> Meet him at the Reckoning Board. A wager puts ten gold on the count. Hunting together puts his spear in your fights, but he keeps the crests and half the gate money.",
+      "<b>He turns up wherever the hunting is.</b> On the barricade at the north gate, lying in the scree with a lure-hum (beat him to the gleaners, warn them off, or watch him work), racing you up the goat path to Skarrit, and taking Skarrit himself if you're too slow.",
+      "<b>He knows who's been on the cradle tier.</b> Hesker is a new clue source for who's breaking the cradles.",
+      "<b>Thrumhold and the Long Drum.</b> He hunts the sleepers in their cradles unless you stop him, and he wants Korr-Vesh's crest. If the Long Drummer heard the truth from you, you'll have to stand between them, talk him down, or step aside. Whoever's ahead on the tally gets listened to.",
+      "<b>It's remembered.</b> The Hesk remember a soft-skin who warned the gleaners. Rook counts the tally on a slate. If Hesker's alive, he turns up on the roads back, here and there, after the same prey as you. Three new feats in a new pursuit, <i>The Hesk</i>."
+    ] },
     { ver: "190", name: "The Scraper", date: "2 Dec 2026", items: [
       "<b>The Unmapped, rewritten.</b> The eighth of the chapter rewrites. Every redrawing, puzzle, boss and ending is still there.",
       "<b>Somebody's been at the white with a knife.</b> Wenn Oddry, the Quire's last apprentice, goes ahead of you through the Unmapped, and he's already cut one of the lost places, a different one each run. Ink drawn there runs down his cuts to Hollin Marrisk's new coast: it can't come back true, and it costs you drops.",
@@ -6345,6 +6353,9 @@ p.fs-pick::before { content: "› "; }
     { id: "umstay", name: "Without a Rope", desc: "In The Undermoon, bring Corwen Lisk down without tying her.", test: () => false },
     { id: "umearly", name: "Before the Tide Turns", desc: "In The Undermoon, go down to the Heartfall before the second tide is out.", test: () => false },
     { id: "haunted", name: "Nothing Stays Buried", desc: "Meet three of the things that come back to haunt you on the roads back.", test: () => !!(S.echo && ["jackalFree", "jackalSewn", "ruskBack", "saltCarts", "hkLoose", "hkWronged", "nkShamed"].filter(k => S.echo.seen.includes(k)).length >= 3) },
+    { id: "hskwin", name: "Better Than the Hesk", desc: "In the Corrach Three, come down off the mountain ahead of Corlan Hesker's tally.", test: () => false },
+    { id: "hskcrest", name: "Not Everything's a Trophy", desc: "In the Corrach Three, keep Corlan Hesker off Korr-Vesh after the Long Drummer heard the truth.", test: () => false },
+    { id: "hskroad", name: "Count's Open", desc: "On the roads back, beat Corlan Hesker to the kill three times.", test: () => false },
     { id: "hkculprit", name: "Who Broke the Cradles", desc: "In the Corrach Three, find out who has been breaking the Hesk cradles, and see them finished.", test: () => false },
     { id: "uphunter", name: "Return to Sender", desc: "Beat the hunter sent to stop you partway through a chapter.", test: () => false },
     { id: "uptaken", name: "Came Back for Them", desc: "Get a taken companion back from the charcoal-burners.", test: () => false },
@@ -6806,6 +6817,8 @@ p.fs-pick::before { content: "› "; }
       ids: ["hnkeynote", "hnambush"] },
     { id: "scraper", name: "The Scraper", ver: "74", desc: "The Unmapped rewritten: a knife-marked place dealt each run, clean places to rule out, and a night's watch for the Quire's apprentice.",
       ids: ["unsalt", "unscraper"] },
+    { id: "hesker", name: "The Hesk", ver: "76", desc: "Corlan \"the Hesk\" Hesker: a hunter in the Corrach Three who keeps a tally against yours, and keeps it on the roads back.",
+      ids: ["hskwin", "hskcrest", "hskroad"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -15311,6 +15324,7 @@ p.fs-pick::before { content: "› "; }
     ruskBack: { ch: "Half the East", why: "You fought Idony Rusk, the Hinge's Knife, and she never forgot how it went.", where: "the roads round Rahdaria", on: () => !!(S.hn && S.hn.rusk && S.hn.done) },
     saltCarts: { ch: "The Corrach Three", why: "You met the landslide in the road and let Hadley Coke's carts go under the scree.", where: "Ashgate", on: () => !!(S.hz && S.hz.scene && S.hz.scene.slide === "buried"), debt: true },
     hkLoose: { ch: "The Corrach Three", why: "You never said who was breaking the cradles, and they didn't stop being who they were.", where: "the Corrach roads", on: () => !!(S.hk2 && S.hk2.end === "loose" && HK_CUL[S.hk2.cul]), debt: true },
+    hskRoad: { ch: "The Corrach Three", get why() { return S.hsk && S.hsk.end === "beaten" ? "You beat Corlan Hesker and let him walk away. He's still hunting, and he's still counting." : "You came down off Corrach with Corlan Hesker's tally still open. He's on the roads now, and so is the count."; }, where: "the roads back", on: () => !!(S.hsk && S.hsk.met && S.hsk.end && S.hsk.end !== "dead") },
     hkWronged: { ch: "The Corrach Three", why: "You named the wrong one for breaking the cradles, in front of Ashgate.", where: "Ashgate", on: () => !!(S.hk2 && S.hk2.end === "wronged" && HK_CUL[S.hk2.named]), debt: true },
     nkShamed: { ch: "The Kept Noon", why: "You named an innocent in the square at Ammaret.", where: "Ammaret", on: () => !!(S.nk && S.nk.k2 && SUSPECTS[S.nk.k2.shamed]), debt: true }
   };
@@ -15554,6 +15568,7 @@ p.fs-pick::before { content: "› "; }
     if (echoDue("jackalSewn") && calNight() && d(4) === 1) { htHead("A shadow that wants out", r); await htSewn(); return true; }
     if (r === "rahdaria" && echoDue("ruskBack") && d(3) === 1) { htHead("The Hinge's Knife", r); await htRusk(); return true; }
     if (r === "corrach" && echoDue("hkLoose") && d(3) === 1) { htHead("Somebody sent from Ashgate", r); await htLoose(); return true; }
+    if (S.hsk && S.hsk.met && S.hsk.end && S.hsk.end !== "dead" && d(echoSeen("hskRoad") ? 10 : 4) === 1) { htHead("Somebody else on the trail", r); await hskRoad(r); return true; }
     return false;
   }
   // The Blackjackal, let go in Ammaret, wearing someone in a town on the roads back.
@@ -30032,6 +30047,7 @@ p.fs-pick::before { content: "› "; }
         song: "Ninefold sings you the story the waking Hesk tell each other: the soft-skins who came into the cradle tier wore copper on their heads, and carried fire in bags, and every time the fire spoke, more sleepers woke screaming.",
         iyu: "Iyu draws it in the shell-sand for you with one long claw: a miner's helmet, a cracked cradle, and a crown stamped on the side of a cart.",
         quiet: "In the Reeve's oldest ledger, a year before the drum, there's a line in his own hand: <i>East heading: powder, forty bags. Do not record.</i>",
+        hesker: "\"Men in copper helmets,\" Hesker says. \"Up on the cradle tier at night, with sacks of powder on their backs. I followed them down once. They went into the Reeve's yard by the back gate.\"",
         night: "At dawn you notice that every one of the Reeve's ore-carts had been moved inside his yard wall before the bell rang. He knew which night they'd come."
       },
       boss: { name: "Foreman Brask Tolley", who: "Tolley", whoShort: "Tolley", hp: 42, ac: 14, atk: 5, n: 2, s: 6, type: "bludgeoning",
@@ -30048,6 +30064,7 @@ p.fs-pick::before { content: "› "; }
         song: "Ninefold sings you the story the waking Hesk tell each other: soft-skins came up in the dark and poured salt-water into the cradles, and the salt woke the sleepers, and the soft-skins tied red string round the ones who woke.",
         iyu: "Iyu draws it in the shell-sand for you with one long claw: a face with one eye, a string of knots, and cradles with water running into them.",
         quiet: "The Reeve's books show him paying Rook's board twice what any other town on the salt road pays for its contracts. In the margin, in his hand: <i>She keeps them coming. Ask no more.</i>",
+        hesker: "\"Rook's own lot,\" Hesker says, and spits. \"Up on the cradle tier at night with brine-skins, waking the sleepers so there's always something on her board. I don't hunt what's been salted awake. No sport in it.\"",
         night: "At dawn the Reckoning Board already has new notices on it, the paint dry, for Hesk that only came down last night."
       },
       boss: { name: "Jessamy Rook", who: "Rook", whoShort: "Rook", hp: 44, ac: 15, atk: 6, n: 1, s: 10, type: "piercing",
@@ -30064,13 +30081,14 @@ p.fs-pick::before { content: "› "; }
         song: "Ninefold sings you the story the waking Hesk tell each other: soft-skins broke the oldest cradles open for the shell-silver the sleepers keep, and a man with keys round his neck weighed it.",
         iyu: "Iyu draws it in the shell-sand for you with one long claw: a man with a ring of keys round his neck, a little scale, and an open cradle.",
         quiet: "The Reeve's ledgers show a loan from the Coffer-House he could never repay, secured on <i>the east heading</i>, and signed for by Merrow the week before the drum started.",
+        hesker: "\"Porters with empty sacks,\" Hesker says. \"Up the cradle tier at night, down again with full ones that clinked. They took them in the back door of the Coffer-House. I don't care about silver. I noticed.\"",
         night: "At dawn the Coffer-House's iron doors are the only doors in the north quarter that weren't touched, and they were shut and barred before the bell."
       },
       boss: { name: "Ulla Brann, the Coffer-House captain", who: "Ulla Brann", whoShort: "Brann", hp: 42, ac: 15, atk: 5, n: 2, s: 6, type: "slashing",
         hitWhy: "Brann's falchion bites deep.", miss: "Brann's falchion skids off the drum's rim.",
         come: "Keys on the stair, a whole ring of them, jingling: Cassius Merrow, with his guard-captain Ulla Brann and four porters with empty sacks. The old tier still has silver in it. He's come for the rest." } }
   };
-  const HK_SRC = { cart: "the cart in the square", shaft: "Shaft Nine", gorse: "Wat Gorse's tally", box: "the dead man's box", skarrit: "Skarrit's last words", song: "the story the Hesk tell", iyu: "Iyu", quiet: "the Reeve's ledgers", night: "the morning after the raid" };
+  const HK_SRC = { cart: "the cart in the square", shaft: "Shaft Nine", gorse: "Wat Gorse's tally", box: "the dead man's box", skarrit: "Skarrit's last words", song: "the story the Hesk tell", iyu: "Iyu", quiet: "the Reeve's ledgers", hesker: "Corlan Hesker", night: "the morning after the raid" };
   function hk2() {
     if (!S.hk2) { const ks = Object.keys(HK_CUL); S.hk2 = { cul: ks[d(ks.length) - 1], clues: [], herring: "", named: "", right: null, early: 0, afterDone: false, taken: false, freedTaken: false, korr: "", end: "" }; }
     const H = S.hk2;
@@ -30160,6 +30178,7 @@ p.fs-pick::before { content: "› "; }
       return "wrong";
     }
     let ok = S.song >= 2 || S.iyu;
+    if (!ok && S.hsk && S.hsk.slope === "warned") { ok = true; await say("Korr-Vesh's crest dips. <i>You are the soft-skin who warned the gleaners off the hunter,</i> he sings. <i>Say it slowly. I will listen.</i>"); }
     if (!ok) {
       const r = await check({ label: "Persuasion check (saying it in bad Hesk)", mod: 1, dc: 13, cta: "Sing the name" });
       ok = r.ok;
@@ -30239,6 +30258,186 @@ p.fs-pick::before { content: "› "; }
     const rows = H.clues.map(s => "<li><b>" + HK_SRC[s] + ":</b> " + HK_CUL[s === "cart" ? H.herring : H.cul].clue[s] + "</li>").join("");
     const verdict = !done ? "Not settled yet." : H.end === "loose" ? "You never said a name." : (H.right ? "You named " + HK_CUL[H.cul].name + ", and you were right." : "You named " + HK_CUL[H.named].name + ". It was " + HK_CUL[H.cul].name + ".");
     return "<section><h3>Who broke the cradles · Slot " + SLOT + "</h3><p class=\"j-sub\">The Corrach Three. One of these clues is a lie.</p><ul>" + rows + "</ul><p class=\"j-note\">" + verdict + "</p></section>";
+  }
+  // ---------- Corlan "the Hesk" Hesker (Adrian's character, NEWS v192) ----------
+  // A no-nonsense Ashgate hunter with a knack for Hesk, and your rival. He keeps a tally of Hesk and
+  // contracts against yours, turns up where the hunting is (the board, the gate, the scree, Skarrit's
+  // ledge, Thrumhold), goes after Skarrit himself if you're slow, and wants Korr-Vesh's crest. Whoever's
+  // ahead on the tally gets listened to. Alive after the chapter, he turns up on the roads back.
+  const HSK_FIRST = "Corlan";
+  function hsk() { return (S.hsk = S.hsk || { met: false, deal: "", you: 0, him: 0, crest: "", slope: "", ledge: "", korr: "", end: "", road: 0, roadWon: 0, paid: false }); }
+  const hskAlive = () => !!(S.hsk && S.hsk.met && S.hsk.end !== "dead");
+  const hskWith = () => hskAlive() && S.hsk.deal === "together" && S.hsk.end !== "beaten";
+  async function hskScore(who, n, why) {
+    const K = hsk(); K[who] += n; renderSheet();
+    await mech("<b>Hesker's tally.</b> " + why + " You " + K.you + ", Hesker " + K.him + ".", who === "you" ? "loot" : "hurt");
+  }
+  // His spear in your fight, when he's fighting beside you (or just beside you, on his own account).
+  function hskSpear(F) {
+    const was = F.before;
+    F.hskKills = 0;
+    F.before = async (st) => {
+      if (was) { await was(st); if (FOE.hp <= 0) return; }
+      if (d(3) === 1) return;
+      if (F.heads) { foeHit(1); F.hskKills++; await say("Hesker's spear takes one of them under the chin-plate. He doesn't look round."); }
+      else await foeBurst(1, 6, 1, "Hesker's spear");
+    };
+    return F;
+  }
+  async function hskMeet() {
+    const K = hsk(); K.met = true;
+    await say("There's a man at the board before you, collecting. He's lean and weathered and somewhere past forty, in a long coat sewn all over with plates of grey Hesk shell, so that from behind he looks like one of them. He lays a severed Hesk wing on Rook's barrel, folded like a letter, and holds out his hand for the money without a word.");
+    await say("\"" + HSK_FIRST + " Hesker,\" Rook says, counting coins into his palm. \"Ashgate calls him <b>the Hesk</b>. He's been up that mountain so long he hums when he's thinking. Forty-one of them since the drum started. He doesn't work for me. He works against everybody.\"", "voice");
+    await say("Hesker looks you over the way you'd look over a mule you weren't going to buy. \"Another one,\" he says. \"Rook gets one a week. They go up the mountain and I bring their boots down.\" He taps a notched stick on his belt. \"I keep a tally. Every Hesk, every contract. You hunt here, you're on it.\"", "voice");
+    const c = await choose([
+      { key: "wager", label: "\"Then let's make it worth it.\"", tag: "a wager · 10 gold each · the better tally takes 20", show: S.coins >= 10 },
+      { key: "together", label: "Offer to hunt with him", tag: "his spear beside yours · he keeps the crests and half the gate money", plain: true },
+      { key: "none", label: "\"Keep your tally. I'm not here for you.\"", plain: true }
+    ]);
+    K.deal = c;
+    if (c === "wager") { S.coins -= 10; renderSheet(); await say("He takes your ten without smiling and gives it to Rook to hold, with ten of his own. \"Skarrit's crest counts two,\" he says. \"Everything else, one a head. When you come down off that mountain, if you come down, we count.\"", "voice"); }
+    if (c === "together") await say("He thinks about it longer than you'd like. \"I take the crests,\" he says at last. \"You can have the bounty money. I'll have the heads.\" He spits in his palm and holds it out. \"Don't slow me down.\"", "voice");
+    if (c === "none") await say("\"Everybody's here for me,\" Hesker says. \"They just don't know it yet.\" He walks off towards the north gate, humming, low in his chest, and it does sound like them.", "voice");
+    await mech("<b>" + HSK_FIRST + " \"the Hesk\" Hesker</b> is your rival in the Corrach Three. He keeps a tally of Hesk and contracts against yours, and he'll turn up wherever the hunting is. When it matters, whoever's ahead gets listened to.");
+  }
+  // On the slopes: you see him hunting them.
+  async function hskSlope() {
+    const K = hsk();
+    await say("Halfway up the scree, a man is lying flat among the stones in a coat of grey shell, so still you take him for one more rock. It's Hesker. He's humming: three beats, a rest, one, low and steady, the beat the Hesk drum over cradles.");
+    await say("Downhill of him, two young Hesk gleaners have stopped picking through the husks. Their heads come up. They start towards the sound, slow and puzzled, the way a sleepwalker crosses a room. His spear is lying under his hand.");
+    const c = await choose([
+      { key: "race", label: "Beat him to them", tag: "a fight · the tally" },
+      { key: "warn", label: "Warn them off", tag: (S.song >= 1 ? "sing the alarm" : "shout, throw a stone") + " · he won't forget it", plain: true },
+      { key: "watch", label: "Keep still and watch him work", tag: "he'll talk after", plain: true }
+    ]);
+    K.slope = c;
+    if (c === "race") {
+      await say("You come down the scree at a run. Hesker swears, and comes up out of the stones after you, and the gleaners turn, and there isn't any time to be puzzled any more.");
+      const F = hskSpear(HESK({ name: "Hesk gleaners", heads: 2, unit: "gleaner|gleaners", who: "the gleaners", whoShort: "Hesk gleaner" }));
+      await hkFight(F);
+      const his = F.hskKills || 0, mine = 2 - his;
+      if (mine > 0) await hskScore("you", mine, "You got " + (mine === 2 ? "both of them" : "one of them") + " before he did.");
+      if (his > 0) await hskScore("him", his, "He got " + (his === 2 ? "both" : "one") + ".");
+      await say(mine >= his ? "Hesker wipes his spear on the grass. \"Fast,\" he says, the way you'd say <i>rain</i>. \"Fast isn't the same as good.\"" : "Hesker wipes his spear on the grass and doesn't say anything at all, which is worse.");
+    }
+    if (c === "warn") {
+      await say(S.song >= 1 ? "You sing the one alarm call Ninefold taught you, as loud as your chest will go. The gleaners stop dead, and stare at you, and go back up the scree like blown leaves." : "You stand up and shout and throw a stone that cracks off the husks beside them. The spell breaks. They go back up the scree like blown leaves.");
+      S.drum = Math.max(0, S.drum - 1); renderSheet();
+      await hkDrumMoved(false, "Two Hesk went home and told the mountain a soft-skin warned them.");
+      await say("Hesker gets up slowly and walks over to you, and stands closer than he needs to. \"I was eleven days on those two,\" he says. \"I'll remember you.\"", "voice");
+    }
+    if (c === "watch") {
+      await say("They come right up to him. He lets them. Then the spear comes up out of the stones, twice, so fast you hear it before you see it, and he's already notching the stick on his belt.");
+      await hskScore("him", 2, "Two gleaners, clean.");
+      await say("He sits on a rock and cleans the spear and talks, because you didn't get in his way. \"I'm up on the cradle tier most nights. That's where the good ones are. I see who else is up there.\"", "voice");
+      await hkClue("hesker");
+    }
+  }
+  // Hesker on his own against you: a spear, snares and no nonsense.
+  async function hskDuel(why) {
+    await say(why);
+    await hkFight({ name: "Corlan Hesker", hp: 38 + Math.max(0, lv() - 12), ac: 15, atk: 6, n: 1, s: 8, type: "piercing", bloom: 0, who: "Hesker", whoShort: "Hesker",
+      hitWhy: "Hesker's hunting spear goes in low and comes out red.", miss: "The spear goes past your ear close enough to hear.", hitLine: "Shell plates crack off his coat.",
+      turn: async (st) => { if (st.round % 3 !== 0) return; st.dis = true; await say("Hesker flicks a weighted snare round your ankles, the one he uses on Hesk legs."); await mech("Snared: your next swing has disadvantage.", "hurt"); } });
+    await say("Hesker is down on one knee with his spear across his thighs, breathing hard. He doesn't ask for anything.");
+    const c = await choose([{ key: "spare", label: "Leave him his life", tag: "he walks off the mountain" }, { key: "kill", label: "Finish it", plain: true }]);
+    const K = hsk();
+    if (c === "kill") { K.end = "dead"; await say("You do it. He doesn't make a sound, and nobody in Ashgate asks where he went."); if (vaelricSpeaks()) await voice("\"He'd have done it to you,\" Vaelric says. \"Probably.\""); }
+    else { K.end = "beaten"; await say("He gets up, slowly, and picks up his spear, and cuts a notch in his own stick, and shows it to you. \"That one's yours,\" he says. \"First anybody's had.\" Then he walks away, and doesn't look back."); }
+    return c;
+  }
+  // Thrumhold: he followed you in, or got in first.
+  async function hskLedge() {
+    const K = hsk();
+    await say("High on the third tier, a figure in a coat of grey shell is going from cradle to cradle with a lamp. At each sealed door he stops, and hums the cradle-beat, and when the wax cracks and something inside stirs to the sound, he puts his spear through the crack. Hesker. He's hunting the sleepers in their beds.");
+    await say("\"Biggest tally on the mountain,\" he says, when you reach him, not stopping. \"They can't run. You want some, there's thousands.\"", "voice");
+    const ahead = K.you > K.him;
+    const c = await choose([
+      { key: "stop", label: "Stop him", tag: "he won't stop for asking" },
+      { key: "talk", label: "Tell him it's no kind of hunting", tag: "Persuasion DC " + (ahead ? 12 : 16) + (ahead ? " · your tally's better, he'll listen" : ""), plain: true },
+      { key: "leave", label: "Leave him to it", tag: "every crack wakes the cavern", plain: true }
+    ]);
+    if (c === "leave") { K.ledge = "left"; S.alarm = Math.min(3, S.alarm + 1); renderSheet(); await hskScore("him", 5, "Five sleepers, in their cradles."); await mech("The ledges have heard. The alarm climbs an extra step.", "hurt"); return; }
+    if (c === "talk") {
+      const r = await check({ label: "Persuasion check (with a hunter)", mod: 1, dc: ahead ? 12 : 16, cta: "Say it" });
+      if (r.ok) { K.ledge = "talked"; await say("He stops with the spear raised. For a long moment he looks at the crack in the wax, and the thing breathing behind it. \"No,\" he says at last. \"It isn't.\" He goes back down the stair without another word, and doesn't come back up it."); return; }
+      await say("\"Tally's a tally,\" he says, and puts his spear through the next crack.");
+    }
+    K.ledge = "stopped";
+    await hskDuel("You put yourself between him and the next cradle. He looks at you, and then at his spear, and then he sets down the lamp.");
+  }
+  // The Long Drum: Hesker wants the biggest crest there is.
+  async function hskKorr(spared) {
+    const K = hsk();
+    if (!hskAlive() || K.end === "beaten" || K.ledge === "talked") return;
+    if (spared) {
+      await say("Korr-Vesh turns back towards his drum, slow and spent, and a spear comes out of the dark at the foot of the stair and stops a hand from his throat, because you've put your arm across it. Hesker. \"That's mine,\" he says. \"Biggest crest in the mountain. Forty years of tally and that's the one I came for. Move.\"", "voice");
+      const ahead = K.you > K.him;
+      const c = await choose([
+        { key: "stand", label: "Stand between them", tag: "fight him" },
+        { key: "talk", label: "Talk him down", tag: "Persuasion DC " + (13 + (ahead ? -3 : 3) + (hskWith() ? -2 : 0)) + (ahead ? " · your tally's better" : " · his tally's better"), plain: true },
+        { key: "let", label: "Step aside", tag: "Korr-Vesh dies · the Hesk won't sleep for him", plain: true }
+      ]);
+      if (c === "let") { K.korr = "took"; hk2().korr = "killed"; await say("You step aside. Korr-Vesh hasn't the strength left to turn. Hesker does it quickly, the way he does everything, and cuts the crest off, and notches his stick, and walks back up the stair with the crest under his arm. The ledges have gone silent. Nothing up there knows what to do now."); await hskScore("him", 5, "Korr-Vesh's crest."); return; }
+      if (c === "talk") {
+        const r = await check({ label: "Persuasion check (a hunter's reasons)", mod: 1, dc: 13 + (ahead ? -3 : 3) + (hskWith() ? -2 : 0), cta: "Say it" });
+        if (r.ok) { K.korr = "spared"; grant("hskcrest"); await say("\"He told you who broke the cradles,\" you say. \"You'd have spent forty years killing the wrong things.\" Hesker looks at the old Hesk on the drum for a long time. Then he takes his spear back, and puts it on his shoulder. \"Somebody else's,\" he says. \"Fine.\""); return; }
+        await say("\"Words,\" he says. The spear comes up.");
+      }
+      K.korr = "stood";
+      await hskDuel("He goes for the drum, and you go for him.");
+      grant("hskcrest");
+      return;
+    }
+    // You fought Korr-Vesh down: the crest is there for whoever takes it.
+    await say("Into the silence comes Hesker, up onto the drum's skin with his knife already out for the crest. \"Fair's fair,\" he says. \"Count says it's mine.\"");
+    if (K.you > K.him) { K.korr = "yours"; await say("He stops, and looks at his notched stick, and does the sum. \"No,\" he says, sourly. \"It's yours.\" He holds the knife out to you, handle first."); await hskScore("you", 5, "Korr-Vesh's crest."); return; }
+    const c = await choose([{ key: "take", label: "Take it anyway", tag: "he'll fight you for it" }, { key: "let", label: "Let him have it", plain: true }]);
+    if (c === "let") { K.korr = "took"; await hskScore("him", 5, "Korr-Vesh's crest."); return; }
+    K.korr = "yours";
+    await hskDuel("He doesn't argue. He just changes his grip on the knife and picks the spear up.");
+    await hskScore("you", 5, "Korr-Vesh's crest.");
+  }
+  // When the chapter's done: the count.
+  async function hskCount() {
+    const K = hsk();
+    if (!K.met || K.paid) return;
+    K.paid = true;
+    await say("At the Reckoning Board, Rook takes down a slate and writes two columns on it in chalk, because the whole of Ashgate wants to know.");
+    const win = K.you > K.him;
+    await mech("<b>The count.</b> You " + K.you + ", " + HSK_FIRST + " Hesker " + K.him + (K.end === "dead" ? ", and he isn't here to argue it" : "") + ".", win ? "loot" : "hurt");
+    if (win) { grant("hskwin"); xpGain(30); }
+    if (K.deal === "wager") {
+      if (win) { S.coins += 20; renderSheet(); await mech("Rook hands you the stakes: 20 gold.", "loot"); }
+      else if (K.end === "dead") await say("Rook keeps the stakes. \"Nobody won that,\" she says.");
+      else await say("Rook hands the stakes to Hesker, who pockets them without counting.");
+    }
+    if (K.end !== "dead" && K.end !== "beaten") K.end = "rival";
+    if (K.end === "rival") await say(win ? "Hesker reads the slate twice. \"There's more out there than Hesk,\" he says. \"I'll see you on the roads. Count starts again.\"" : "Hesker reads the slate, nods once, as if it's only what he expected. \"Roads are full of things worth killing,\" he says. \"I'll be on them. Try to keep up.\"");
+    if (K.end === "beaten") await say("Hesker isn't there for the count. Somebody says he's gone over the pass, hunting on his own, and that he's cut a notch in his stick with your name on it.");
+  }
+  // On the roads back, here and there: he's hunting the same thing you are.
+  async function hskRoad(r) {
+    const K = hsk();
+    K.road++;
+    if (echoDue("hskRoad")) await echoMark("hskRoad");
+    const prey = { corrach: "a Hesk gone wild in the scree, its shell grown over with Bloom", desert: "a sand-lion with a price on it", rahdaria: "a Bathyr that came too far inland", reach: "a skerry-cat that's been taking goats", fen: "a mire-pike that's been taking dogs off the causeway", mere: "something in the moat that drowned a ferryman", glass: "a glass-backed lizard the size of a cart", rime: "a frost-bear that's eaten two trappers", wetwood: "a boar the size of a pony, with a price on its tusks" }[r] || "something big with a bounty on its head";
+    await say("Fresh tracks in the road ahead, and over them, a second set: hunter's boots, long-strided. Round the next bend " + (K.end === "beaten" ? "is " + HSK_FIRST + " Hesker, the notch with your name on it still on his stick" : "is " + HSK_FIRST + " Hesker, in his shell coat") + ", crouched over the same trail. He's after " + prey + ".");
+    await say(K.end === "beaten" ? "\"You,\" he says. \"Good. I owe you one.\"" : "\"Count's open,\" he says, without looking up. \"First to it.\"", "voice");
+    const c = await choose([
+      { key: "race", label: "Race him to it", tag: "Survival, against his" },
+      { key: "with", label: "Hunt it together", tag: "split the bounty", plain: true, show: K.end !== "beaten" },
+      { key: "let", label: "Let him have this one", plain: true }
+    ]);
+    if (c === "let") { K.him++; await say("He nods once and goes, at a lope, and an hour later you hear it end, somewhere off the road."); return; }
+    if (c === "with") { const g = 8 + d(8); S.coins += g; renderSheet(); xpGain(15); await say("It takes the two of you the afternoon. He doesn't talk, and you don't need him to."); await mech("Half the bounty: " + g + " gold.", "loot"); return; }
+    const ok = await contest({ label: "Survival contest (the trail)", mod: 2 + Math.floor(lv() / 10), foe: "Hesker", foeMod: 3 + Math.floor(lv() / 12), cta: "Track" });
+    if (ok) {
+      K.you++; K.roadWon++; const g = 15 + d(10); S.coins += g; renderSheet(); xpGain(25);
+      await say("You find it first, and it's done before he comes over the rise. He looks at it, and at you, and cuts a notch on your side of his stick.");
+      await mech("The bounty is yours: " + g + " gold. On the road, you " + K.roadWon + " to Hesker.", "loot");
+      if (K.roadWon >= 3) grant("hskroad");
+    } else { K.him++; await say("By the time you get there, it's on its back and he's already cutting off what Rook would want for proof. \"Slow,\" he says. That's all."); }
   }
   async function partAshgate() {
     heading("XXXV", "Ashgate");
@@ -30406,8 +30605,17 @@ p.fs-pick::before { content: "› "; }
     }
     const heads = S.drum >= 7 ? 4 : 3;
     await say("The miners have built a barricade of ore-carts across the gate. There are eleven of them with picks and one with a halberd that was old when his grandfather carried it. They make room for you.");
-    await hkFight(HESK({ name: "Hesk raiders", heads, unit: "raider|raiders", who: "the raiders", whoShort: "Hesk raider" }));
-    const pay = heads * 3;
+    const RF = HESK({ name: "Hesk raiders", heads, unit: "raider|raiders", who: "the raiders", whoShort: "Hesk raider" });
+    const hk = hskAlive() && S.hsk.end !== "beaten";
+    if (hk) { await say(hskWith() ? "Hesker is on the barricade already, and moves up to make room for you without a word." : "At the far end of the barricade, Hesker is crouched on an ore-cart with his spear across his knees, counting the dark."); hskSpear(RF); }
+    await hkFight(RF);
+    if (hk) {
+      const his = RF.hskKills || 0;
+      if (heads - his > 0) await hskScore("you", heads - his, "Raiders at the gate.");
+      if (his) await hskScore("him", his, "Raiders at the gate.");
+    }
+    const pay = hskWith() ? Math.ceil(heads * 3 / 2) : heads * 3;
+    if (hskWith()) await say("Hesker takes his half of the gate money before Rook has finished counting it.");
     S.coins += pay; renderSheet();
     await say("When it's over there are " + heads + " Hesk lying in the road with their eyes open, and the drone from the mountain hasn't changed at all.");
     await mech("Rook pays the gate's bounty at dawn: " + pay + " gold.", "loot");
@@ -30486,7 +30694,8 @@ p.fs-pick::before { content: "› "; }
   async function boardVisit(night) {
     light(night ? "torch" : "sun");
     await say(night ? "Rook sits under the board's little roof with a lantern and a bottle, as if she's never left." : "Rook is under the board, scraping the old notices off with a knife.");
-    const open = Object.keys(BOUNTIES).filter(k => !S.bounty.done.includes(k) && !S.bounty.taken.includes(k) && (k !== "quiet" || S.bounty.quiet === "offered"));
+    if (!hsk().met) await hskMeet();
+    const open = Object.keys(BOUNTIES).filter(k => !S.bounty.done.includes(k) && !S.bounty.taken.includes(k) && (k !== "quiet" || S.bounty.quiet === "offered") && !(k === "skarrit" && S.hsk && S.hsk.crest === "his"));
     const opts = open.map(k => {
       const b = BOUNTIES[k], ok = night ? b.night : b.day;
       return { key: k, label: b.name + ", " + b.crime, tag: b.pay + (ok ? "" : night ? " · by day only" : " · by night only"), show: true, plain: !ok, dis: !ok };
@@ -30568,24 +30777,41 @@ p.fs-pick::before { content: "› "; }
   async function bountySkarrit() {
     await say("<b>SKARRIT.</b> The Hesk who leads the raids, tall even for a Hesk, with a crest of orange shell like a cockscomb. <i>Twenty gold for the crest.</i>");
     await say("\"He comes down with the raiders and goes back up before them,\" Rook says. \"There's a lookout ledge above the north road where they gather. Go up there at night and you'll find him, or he'll find you.\"", "voice");
+    const hk = hskAlive() && S.hsk.end !== "beaten", K = hsk();
+    let first = true;
+    if (hk && hskWith()) {
+      await say("Hesker is waiting at the foot of the goat path when you get there. \"Crest's mine,\" he reminds you. \"Money's yours.\" On the way up, in the dark, he talks, which surprises you. \"I'm up on the cradle tier most nights. I see who else is up there.\"");
+      await hkClue("hesker");
+    } else if (hk) {
+      await say("At the foot of the goat path there are fresh boot-prints going up, long-strided, a hunter's. Hesker heard Rook too.");
+      first = await contest({ label: "Athletics contest (the goat path, in the dark)", mod: 3, foe: "Hesker", foeMod: 4, cta: "Climb" });
+      if (!first) await say("You're quick on the path, but he's been up it a hundred times.");
+    }
     light("dark");
     await say("You climb the goat path in the dark, by feel. Above you, the drone of the mountain is so loud that the stones under your palms vibrate.");
     const s = await check({ label: "Stealth check", mod: 2, dc: 13, adv: S.song >= 1, cta: "Creep up" });
     if (S.song >= 1) await say("You can understand them. They're talking about the cold, and about a cradle that has cracked, and about you, a little, the way you talk about weather.");
     await say("On the ledge, Skarrit stands at the edge looking down at the lights of Ashgate, his orange crest lit from below. At his feet, a spore-hound lies with its blind head on its paws. It lifts its head and opens a mouth with no teeth in it, only a white fur of fungus.");
-    if (!s.ok) await say("The hound has heard you. It comes off the ledge in one long low rush.");
+    if (!first) await say("Hesker got here first. The spore-hound is already dead at his feet, and he's walking out along the ledge towards Skarrit with his spear low. \"Mine,\" he says, without turning round. \"Keep the dog.\"");
+    else if (!s.ok) await say("The hound has heard you. It comes off the ledge in one long low rush.");
     else await say("You get the first move.");
-    await hkFight(HESK({ name: "Spore-hound", hp: 10, atk: 4, n: 1, s: 6, type: "poison", bloom: 13, who: "the spore-hound", whoShort: "spore-hound", hitWhy: "The hound's spore-breath billows over you.", miss: "Its jaws clap shut on air.", hitLine: "The hound yelps through its fungus." }));
+    if (first) await hkFight((hk ? hskSpear : (f) => f)(HESK({ name: "Spore-hound", hp: 10, atk: 4, n: 1, s: 6, type: "poison", bloom: 13, who: "the spore-hound", whoShort: "spore-hound", hitWhy: "The hound's spore-breath billows over you.", miss: "Its jaws clap shut on air.", hitLine: "The hound yelps through its fungus." })));
     S.hides.push("poison"); renderSheet();
     await mech("You take the spore-hound's pelt for Granny Ebb (poison thread).", "loot");
     await say("Skarrit doesn't run. He lifts his hook-glaive across his body and his crest lifts with it, and the sound in his chest changes to a hard, rising rattle that you understand without any lessons at all.");
-    await hkFight(HESK({ name: "Skarrit", hp: 26, ac: 14, atk: 5, n: 1, s: 10, bloom: 13, who: "Skarrit", hitWhy: "Skarrit's hook-glaive tears through you.", hitLine: "Shell splinters off Skarrit's shoulder.",
-      turn: async (st) => { if (st.round % 3 === 0) { await say("Skarrit vents a cloud of spores from the slits in his sides."); if (!hasGear("mask")) await bloomSave(12, "You breathe it in."); else await say("Your saltroot mask turns it."); return "done"; } } }));
+    await hkFight((hk ? hskSpear : (f) => f)(HESK({ name: "Skarrit", hp: 26, ac: 14, atk: 5, n: 1, s: 10, bloom: 13, who: "Skarrit", hitWhy: "Skarrit's hook-glaive tears through you.", hitLine: "Shell splinters off Skarrit's shoulder.",
+      turn: async (st) => { if (st.round % 3 === 0) { await say("Skarrit vents a cloud of spores from the slits in his sides."); if (!hasGear("mask")) await bloomSave(12, "You breathe it in."); else await say("Your saltroot mask turns it."); return "done"; } } })));
     await say("Skarrit kneels, slowly, the way the old kneel. The rattle in his chest runs down. Before it stops he says something, and if you've had lessons, you understand it: <i>it is too loud, the drum, it is too loud, I wanted to sleep.</i>");
     if (S.song >= 1) await hkClue("skarrit");
     S.drum = Math.max(0, S.drum - 2); S.doorKnown = true; renderSheet();
     await hkDrumMoved(false, "With Skarrit dead, the raiders lose their leader.");
     await say("From the ledge you can see where the raiders' path goes: up, across the scree, to a door-shaped shadow in the mountainside that wasn't on Orrin's map. The Singing Door.");
+    if (hk && (hskWith() || !first)) {
+      K.crest = "his";
+      await say("Hesker cuts the orange crest off with three strokes of his knife and puts it in his bag." + (hskWith() ? " \"Money's yours,\" he says. \"Like I said.\"" : " \"Mine,\" he says again. \"I was here first.\""));
+      await hskScore("him", 2, "Skarrit's crest.");
+      if (!hskWith()) { await say("Rook pays him for it in the morning. Your name isn't anywhere on the board."); return; }
+    } else if (hk) { K.crest = "yours"; await hskScore("you", 2, "Skarrit's crest. Hesker arrives on the ledge in time to watch you take it."); }
     await payBounty("skarrit", 20, "Skarrit's crest.");
   }
 
@@ -30742,6 +30968,7 @@ p.fs-pick::before { content: "› "; }
         { key: "root", label: "Dig saltroot", tag: "Wisdom DC 12" + (hasSkill("herb") ? " · Herbcraft +2" : "") },
         { key: "tarn", label: "The Meltwater Tarn", tag: "frost-eel · a hide for Ebb", plain: true, show: !S.hv.eel },
         { key: "shells", label: "The shell field", tag: "where the young Hesk shed", plain: true, show: !S.hv.shells },
+        { key: "hesker", label: "A man lying very still in the scree", tag: "Hesker, hunting", plain: true, show: hskAlive() && !S.hsk.slope },
         { key: "map", label: "Follow the Tarn Pay-Chest map", tag: "treasure", plain: true, show: S.maps.includes("tarn") && !S.dug.includes("tarn") },
         { key: "down", label: "Go back down", plain: true }
       ];
@@ -30757,6 +30984,7 @@ p.fs-pick::before { content: "› "; }
       }
       if (c === "tarn") await tarnEel();
       if (c === "shells") await shellField();
+      if (c === "hesker") await hskSlope();
       if (c === "map") await treasureHunt("tarn");
     }
     await say("The light goes. You come down the scree in the blue dusk with the drone at your back.");
@@ -30867,6 +31095,12 @@ p.fs-pick::before { content: "› "; }
     light("sun");
     if (S.bloom >= 3 && !S.molt) await hurt(1, 4, "necrotic", "The rot in you is worse in the cold air.");
     await say("On the fourth morning the drum is so loud that the salt-dust walks across the tables in the Pit Pony on its own. Rook meets you at the north gate with a hand on your shoulder and nothing to say.");
+    if (hskAlive() && S.hsk.end !== "beaten" && !S.bounty.done.includes("skarrit") && S.hsk.crest !== "his") {
+      S.hsk.crest = "his"; S.drum = Math.max(0, S.drum - 2); S.doorKnown = true; renderSheet();
+      await say("There's an orange crest nailed to the Reckoning Board this morning, still wet, with a notch cut in the wood beside it. Hesker went up for Skarrit on his own, last night, while you were busy. \"Raiders' path goes up to a door,\" Rook says. \"He drew it for me. He says you'll want it.\"");
+      await hskScore("him", 2, "Skarrit's crest, without you.");
+      await hkDrumMoved(false, "With Skarrit dead, the raiders lose their leader.");
+    }
     if (S.tyraHk) await say("Tyra falls in beside you without being asked. \"I've got forty-two keys,\" she says. \"Not one of them's from inside a mountain.\"");
     const opts = [{ key: "door", label: "Climb to the Singing Door", tag: S.doorKnown ? "you know the way" : "Survival DC 13 to find it" }];
     if (S.breach) opts.push({ key: "breach", label: "Go in through the breach in Shaft Nine", tag: "no door · thicker spores", plain: true });
@@ -30957,6 +31191,7 @@ p.fs-pick::before { content: "› "; }
     await say("That is <b>Korr-Vesh</b>, the Long Drummer. Even from here you can see that he is white with the Bloom from crest to heels, so thick with it that it hangs off him in tatters like moss off a dead tree.");
     if (vaelricSpeaks()) await voice("\"He's keeping them awake,\" Vaelric says. \"All of them. On purpose. He's rotting, and he doesn't want to sleep alone.\"");
     if (S.song >= 1) await say("You can understand the drum. It isn't a song. It's one word, over and over: <i>wake. wake. wake. wake.</i>");
+    if (hskAlive() && S.hsk.end !== "beaten") await say(hskWith() ? "Hesker comes out of the tunnel behind you, and looks at the tiers going up and up, and breathes out through his teeth like a man looking at a feast." : "Somewhere up on the tiers, a lamp is moving that isn't green. Hesker got in first, or followed you in. Either way, he's here.");
     await mech("You can do <b>three things</b> in Thrumhold before Korr-Vesh knows you're here. Each one raises the alarm.");
     S.alarm = S.alarm || 0;
     while (S.alarm < 3) {
@@ -30967,6 +31202,7 @@ p.fs-pick::before { content: "› "; }
         { key: "cache", label: "The oldest tier", tag: S.song >= 1 ? "the Seventeen-Year Cache" : "you can't read the map", show: S.maps.includes("cache") && !S.dug.includes("cache") && S.song >= 1 && !S.hv.cacheTry },
         { key: "deep", label: "The deep stair", tag: "something the Blackjackal left", show: !S.hv.deep },
         { key: "taken", label: "The people taken from Ashgate", tag: "thirty of them, somewhere below", show: hk2().taken && !hk2().freedTaken },
+        { key: "hesker", label: "The lamp on the third tier", tag: "Hesker, hunting the sleepers", show: hskAlive() && S.hsk.end !== "beaten" && !S.hsk.ledge },
         { key: "go", label: "Go straight for the drum", plain: true }
       ];
       const c = await choose(opts);
@@ -30976,11 +31212,13 @@ p.fs-pick::before { content: "› "; }
       if (c === "ring") await ringOfEchoes();
       if (c === "iyu") { await freeIyu(); await hkClue("iyu"); }
       if (c === "taken") await hkFreeTaken();
+      if (c === "hesker") await hskLedge();
       if (c === "cache") { S.hv.cacheTry = true; await treasureHunt("cache"); light("torch"); }
       if (c === "deep") await deepStair();
       if (S.alarm < 3) await mech("The alarm is " + S.alarm + " of 3.");
       checkpoint();
     }
+    if (hskAlive() && S.hsk.end !== "beaten" && !S.hsk.ledge) { S.hsk.ledge = "left"; await say("Up on the third tier, the strange lamp goes from cradle to cradle, stopping at each one."); await hskScore("him", 5, "Five sleepers in their cradles, while you were busy."); }
     await say(S.alarm >= 3 ? "A drone goes up from the ledges above you, from a hundred chests at once, and the drum stops. In the silence, Korr-Vesh turns his head and looks straight at you." : "You walk out onto the cavern floor. One by one, the Hesk on the ledges see you and go still. The drum stops. Korr-Vesh turns his head.");
   }
 
@@ -31067,15 +31305,21 @@ p.fs-pick::before { content: "› "; }
       hk2().korr = "spared";
       await hkCulpritFight();
       light("torch");
-      await say("When it's over, Korr-Vesh climbs back onto his drum, very slowly. He doesn't beat it. He lies down on the skin, with his drum-bones across his chest, and the Bloom on him goes still.");
-      await say("Then, from the cradles all round the walls, very softly, the sleepers who never woke start to breathe again, slow and even, the way sleepers should.");
+      await hskKorr(true);
+      if (hsk().korr === "took") await say("Then, from the cradles all round the walls, nothing. The sleepers go on stirring in their wax, waiting for a drum that nobody is going to beat.");
+      else {
+        await say("When it's over, Korr-Vesh climbs back onto his drum, very slowly. He doesn't beat it. He lies down on the skin, with his drum-bones across his chest, and the Bloom on him goes still.");
+        await say("Then, from the cradles all round the walls, very softly, the sleepers who never woke start to breathe again, slow and even, the way sleepers should.");
+      }
     } else {
       hk2().korr = "killed";
       const hp = 44;
       await mech("Korr-Vesh has " + hp + " HP. When he goes back to his drum, he beats out a call, and the louder the drum got while you were in Ashgate, the more of the ledges answer it." + (S.song >= 2 ? " With your song lessons, you can answer the call by singing it back to him in reverse, which breaks it." : ""));
       if (asked === "wrong") await foeSwingFirst();
       let called = 0;
-      await hkFight(HESK({ name: "Korr-Vesh", hp, ac: 14, atk: 5, n: 1, s: 10, type: "piercing", bloom: 14, who: "Korr-Vesh", hitWhy: "A drum-bone spears into you.", hitLine: "White rags of Bloom tear away from his shell.", miss: "The drum-bone goes into the rock beside you a hand deep.",
+      const hkWith = hskAlive() && S.hsk.end !== "beaten" && S.hsk.ledge !== "talked";
+      if (hkWith) await say("Hesker comes down the ledges behind Korr-Vesh at a run, spear low. He isn't helping you. He wants the crest.");
+      await hkFight((hkWith ? hskSpear : (f) => f)(HESK({ name: "Korr-Vesh", hp, ac: 14, atk: 5, n: 1, s: 10, type: "piercing", bloom: 14, who: "Korr-Vesh", hitWhy: "A drum-bone spears into you.", hitLine: "White rags of Bloom tear away from his shell.", miss: "The drum-bone goes into the rock beside you a hand deep.",
         extra: (st) => (S.phrase && S.iyu && !st.used.sleep && FOE.hp <= FOE.max / 2) ? [{ key: "sleep", label: "Sing the Long Sleep with Iyu", tag: "a song of 6 notes" }] : [],
         onExtra: async (c, st) => {
           st.used.sleep = true;
@@ -31104,9 +31348,10 @@ p.fs-pick::before { content: "› "; }
             if (hasGear("mask")) await bloomSave(12, "Their dust finds the edges of your mask."); else await bloomSave(14, "Their dust gets into the cuts.");
           }
           return "done";
-        } }));
+        } })));
       light("torch");
       await say("Korr-Vesh goes down on the drum he beat for four years. The drum-bones roll off the skin. The silence is so big it rings.");
+      if (hkWith) await hskKorr(false);
       await say("Then, from the cradles all round the walls, very softly, the sleepers who never woke start to breathe again, slow and even, the way sleepers should.");
     }
     const opts = [];
@@ -31141,6 +31386,7 @@ p.fs-pick::before { content: "› "; }
     if (!S.hv.deep) await deepStair();
     { const H = hk2(); if (H.taken) await say(H.freedTaken ? "The thirty from the north quarter are waiting at the top of the stair, wrapped in your spare clothes and each other's. They walk down to Ashgate with you." : "You never found the thirty from the north quarter. The cradles are sealed again now, and some of them are sealed from the inside."); }
     await hkReckoning();
+    await hskCount();
     await say("Back in Ashgate, the salt dust lies still on the tables of the Pit Pony for the first time in four days.");
     if (S.bank.open) await mech("Your Coffer-House account holds " + S.bank.bal + " gold. Merrow will release it to you any time you pass through the Three.");
     S.hk = false; renderSheet();
@@ -63809,6 +64055,7 @@ p.fs-pick::before { content: "› "; }
       s.molt && "You drank moltwater, and the Pale Bloom left you.",
       s.iyu && "You found Iyu, the Old Cantor, folded in her cradle.",
       s.hk2 && s.hk2.early && "The drum got too loud too soon, and the Hesk came down on Ashgate before you went up." + (s.hk2.freedTaken ? " You brought the thirty taken back." : " You never found the thirty taken."),
+      s.hsk && s.hsk.met && ("Corlan \"the Hesk\" Hesker kept a tally against you: you " + s.hsk.you + ", him " + s.hsk.him + "." + ({ dead: " You killed him.", beaten: " You beat him, and let him walk.", rival: " He's still out there, counting." }[s.hsk.end] || "") + ({ took: " He took Korr-Vesh's crest.", yours: " You kept Korr-Vesh's crest from him.", spared: " You talked him off Korr-Vesh.", stood: " You stood between him and Korr-Vesh." }[s.hsk.korr] || "")),
       s.hk2 && s.hk2.end && HK_CUL[s.hk2.cul] && ({ beaten: "It was " + HK_CUL[s.hk2.cul].name + " breaking the cradles. You told Korr-Vesh, and fought them beside him.", exposed: "It was " + HK_CUL[s.hk2.cul].name + " breaking the cradles, and you named them in the square.", wronged: "You named " + (HK_CUL[s.hk2.named] || {}).name + " for breaking the cradles. It was " + HK_CUL[s.hk2.cul].name + ".", loose: "You never found out who was breaking the cradles." }[s.hk2.end]),
       { sleep: s.hk2 && s.hk2.korr === "spared" && !s.iyu ? "Korr-Vesh beat the Hesk back to sleep, the slow beat for cradles." : "You let Iyu sing the Hesk back to sleep, and Thrumhold fell silent.", truce: "You left the waking Hesk awake, in an uneasy peace.",
         blast: "You set the charges and brought the drum hall down on all of them.", leave: "You walked away and let the Hesk decide what they are." }[s.ending2]
