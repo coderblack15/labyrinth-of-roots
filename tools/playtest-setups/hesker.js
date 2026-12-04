@@ -1,4 +1,4 @@
-// Charlie "the Hesk" Hesker (NEWS v192): a level-14 adventurer sent straight to Ashgate (Part XXXV), so the
+// Corlan "the Hesk" Hesker (NEWS v192): a level-14 adventurer sent straight to Ashgate (Part XXXV), so the
 // bot plays the Corrach Three with Hesker in it: the board, the gate, the scree, Skarrit, Thrumhold and the
 // Long Drum, then the count. Then it meets him once on the roads back.
 //   node tools/playtest.js --setup tools/playtest-setups/hesker.js --stop 41 --steps 6000 \
