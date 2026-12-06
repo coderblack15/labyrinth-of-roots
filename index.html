@@ -2296,6 +2296,23 @@ body.fight-hit .story { animation: quake .35s cubic-bezier(.36, .07, .19, .97) b
 .fm-mini.hit .fm-fig { animation: fmHit .45s ease; }
 .fm-us .fm-mini.lunge .fm-fig { animation: fmLungeR .42s cubic-bezier(.3, 1.4, .5, 1); }
 .fm-them .fm-mini.lunge .fm-fig { animation: fmLungeL .42s cubic-bezier(.3, 1.4, .5, 1); }
+/* Company captains and the ranks (2026-12-06): a captain stands full-length out of their painting, unframed, on a
+   gilt-rimmed base; the ranks are one drawn shield wall (coSoldier) that thins as soldiers topple. */
+.fm-mini.fm-cap { --w: 70px; }
+.fm-cap .fm-fig { height: calc(var(--w) * 1.55); margin-bottom: calc(var(--w) * -.3); border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.fm-cap .fm-fig::after { display: none; }
+.fm-cap .fm-fig img { object-position: 50% 0; -webkit-mask-image: radial-gradient(ellipse 50% 58% at 50% 44%, #000 48%, transparent 100%); mask-image: radial-gradient(ellipse 50% 58% at 50% 44%, #000 48%, transparent 100%);
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, .9)) brightness(1.12) contrast(1.06); }
+.fm-cap .fm-base { width: calc(var(--w) * 1.05); height: calc(var(--w) * .34); box-shadow: 0 0 0 1px #b8862f, 0 3px 4px rgba(0, 0, 0, .7); }
+.fm-cap.drawn .fm-fig { display: grid; place-items: end center; }
+.fm-cap.drawn .fm-fig svg { width: 100%; height: auto; }
+.fm-mini.fm-wall { --w: auto; width: auto; }
+.fm-wall .fm-fig { width: auto; height: auto; display: flex; align-items: flex-end; padding-left: 14px; margin-bottom: -6px; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.fm-wall .fm-fig::after, .fm-wall .fm-base, .fm-wall .fm-nm, .fm-wall .fm-elm, .fm-wall .fm-ench { display: none; }
+.fm-wall .fm-fig svg.co-sol { width: 38px; height: auto; margin-left: -14px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .8)); transform-origin: 50% 96%; transition: transform .6s cubic-bezier(.6, 0, .8, 1.3), opacity .6s, filter .6s; }
+.fm-wall .fm-fig svg.co-sol.down { transform: translateY(8px) rotate(-78deg) scale(.9); opacity: .5; filter: grayscale(.9) brightness(.5); }
+.fm-wall.down .fm-fig { transform: none; }
+@media (max-width: 560px) { .fm-mini.fm-cap { --w: 52px; } .fm-wall .fm-fig svg.co-sol { width: 32px; margin-left: -13px; } }
 .fm-mini.down { filter: grayscale(.9) brightness(.55); }
 .fm-mini.down .fm-fig { transform: translateY(calc(var(--w) * .42)) scaleY(.34) skewX(-28deg); transition: transform .55s cubic-bezier(.6, 0, .8, 1.3); }
 .fm-us .fm-mini.down .fm-fig { transform: translateY(calc(var(--w) * .42)) scaleY(.34) skewX(28deg); }
@@ -4680,6 +4697,10 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "195", name: "The Shield Wall", date: "6 Dec 2026", items: [
+      "<b>Captains in the flesh.</b> In a company battle, each armoured captain now stands on the mat full-length, out of their own painting, on a gilt-rimmed base that shows their health. The fight's header shows the first captain too, not a blank silhouette.",
+      "<b>The ranks.</b> Behind the captains the soldiers are one locked shield wall, up to 8 of them (5 on a phone), and each one topples as you break them. Every company has its own kit: Bathyr in drowned bronze with the wave sign, Cascade companies in sea-green plate, Saltwrit marines in steel and navy, Hinge brass, the Rimehand in furs, pirate crews in knit caps with cutlasses and hooks, gang stockades in horned helms, and more."
+    ] },
     { ver: "194", name: "Taylor's Peace", date: "5 Dec 2026", items: [
       "<b>Troy Taylor.</b> A new character: sixty-six, once Rahdaria's Keeper of the Gates. He told the Council to wall up the cisterns, Vantry overruled him, the Bathyr came in that way, and the Council pensioned him off for it. Now he runs every farm within a day of Holloway Stand as <i>Taylor's Peace</i>, with the best gang on the Blood-bought Roads behind him. On the roads back, once the Siege is done.",
       "<b>The Holloway Watch.</b> An elite gang: forty of the old Terrace Watch, fighting in a line on his count. Their Wall covers whoever you go for, and they don't rout.",
@@ -11593,7 +11614,7 @@ p.fs-pick::before { content: "› "; }
     const capT = C.k === "eye" ? (S.me && (S.me.lens.corse === null || S.me.lens.corse === "spared") ? "Corse Wendle, the Quiet Lens" : "The Shepherd of the Stair") : C.k === "raven" ? "The Raven's Sergeant" : (C.k === "stockade" && C.gang ? bnName(gangById(C.gang), "wall") : "The " + K.chief[0] + "'s second");
     tacReg = K.field; nextReg = C.reg;
     const F = await companyOr("road", { soldiers: n, captains: [capT], capKeys: C.k === "stockade" ? ["stockade"] : null, capHp: 18 + 4 * C.size, capThem: "them", cover: { stockade: "the woodpile", pressyard: "the hurdles", tollfort: "a toll-wagon", warren: "the powder kegs", cutters: "a stack of heartwood", raven: "the eel-baskets", eye: "the well of cups" }[C.k],
-      F: { name: esc(C.place) + "'s garrison", ac: 12 + C.size, atk: 4 + C.size, n: 1, s: 8, type: "slashing", bloom: 0, hesk: false, bathyr: false, fdEmb: null, who: "the garrison", whoShort: "men", road: true, reg: C.reg,
+      F: { name: esc(C.place) + "'s garrison", kit: C.k === "eye" ? "eye" : C.k === "raven" ? "raven" : "gang", ac: 12 + C.size, atk: 4 + C.size, n: 1, s: 8, type: "slashing", bloom: 0, hesk: false, bathyr: false, fdEmb: null, who: "the garrison", whoShort: "men", road: true, reg: C.reg,
         hitWhy: "A blade comes out of the press and into you.", miss: "The blow cracks on the stakes behind you.", hitLine: "One of them goes down in the mud and stays there." } });
     if (!F || F.fled) {
       await say("You go back over the wall the way you came, or another way, and they let you go, because there's no need to chase you. They know your face now.");
@@ -17324,6 +17345,107 @@ p.fs-pick::before { content: "› "; }
   // foe, one per head of a pack (up to six), each captain and a few of the ranks in a company battle. Rebuilt only
   // when who's on the field changes, so the lunge/rock/topple animations aren't cut off by every redraw.
   // fmBy(id) before a companion's blow lands makes their mini the one that lunges.
+  // ---------- the ranks, drawn (2026-12-06) ----------
+  // Adrian: the armoured captains and soldiers on the mat looked plain (one blank silhouette for all of
+  // them). Now each captain stands full-length, cut out of their own painting (CAP_PICS, or a spare face),
+  // and the ranks behind them are a drawn shield wall in the company's own kit: armour metal, tabard,
+  // cloak, shield and the sign on it, helm and arms. The wall thins as they fall (fmWall). A company fight
+  // picks its kit from o.kit / F.kit, else by its name (CO_KIT_BY), else "road". New factions: a CO_KIT line.
+  //   metal/dark: plate and its shade · cloth: tabard · cape · shield: face colour · sign: shield sign
+  //   helm: sallet | kettle | hood | cap | horned · arms: the weapons the ranks carry, in turn
+  const CO_SIGNS = {
+    wave: '<path d="M15 50q-5 6 0 12q5 6 0 12M11 57h8" fill="none" stroke="#c9b57a" stroke-width="1.4"/>',
+    eye: '<circle cx="15" cy="60" r="5" fill="none" stroke="#e6d9a8" stroke-width="1.3"/><circle cx="15" cy="60" r="1.8" fill="#e6d9a8"/><path d="M9 60h12" stroke="#e6d9a8" stroke-width=".8"/>',
+    ring: '<circle cx="15" cy="58" r="5" fill="none" stroke="#9fe6d4" stroke-width="1.3"/><path d="M15 50v16" stroke="#9fe6d4" stroke-width="1"/>',
+    cross: '<path d="M10 52l10 10M20 52l-10 10" stroke="#e8d3a2" stroke-width="1.6"/>',
+    coin: '<circle cx="15" cy="58" r="5.5" fill="#b89a4a" stroke="#3a2a12" stroke-width="1"/><path d="M12 58h6M15 55v6" stroke="#3a2a12" stroke-width="1"/>',
+    gear: '<circle cx="15" cy="58" r="4.5" fill="none" stroke="#e0b860" stroke-width="2.4" stroke-dasharray="2 1.6"/><circle cx="15" cy="58" r="1.6" fill="#e0b860"/>',
+    star: '<path d="M15 51l1.8 4.6 4.9.3-3.8 3.1 1.3 4.8-4.2-2.7-4.2 2.7 1.3-4.8-3.8-3.1 4.9-.3z" fill="#dfe8ee"/>',
+    sun: '<circle cx="15" cy="58" r="3.4" fill="#e0a83c"/><path d="M15 50v3M15 63v3M7 58h3M20 58h3M9.5 52.5l2 2M18.5 61.5l2 2M20.5 52.5l-2 2M11.5 61.5l-2 2" stroke="#e0a83c" stroke-width="1.2"/>',
+    feather: '<path d="M11 66q2-12 9-16q-1 9-9 16zM11 66l7-12" fill="#141414" stroke="#9a9a9a" stroke-width=".8"/>',
+    tally: '<path d="M10 52v12M13 52v12M16 52v12M19 52v12M8 62l13-8" stroke="#d8cfb8" stroke-width="1.2"/>',
+    chain: '<path d="M9 55a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM15 55a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0z" fill="none" stroke="#c9c1ae" stroke-width="1.2"/>',
+    skull: '<path d="M11 55a4 4 0 0 1 8 0v4l-1 1v2h-6v-2l-1-1z" fill="#e8dcc0"/><circle cx="13.5" cy="57" r="1" fill="#222"/><circle cx="16.5" cy="57" r="1" fill="#222"/>'
+  };
+  const CO_KIT = {
+    road: { metal: "#7c7a72", dark: "#1e1d1b", cloth: "#5a1e1a", cape: "#2a1512", shield: "#3a2a22", sign: "skull", helm: "sallet", arms: ["spear", "halberd", "spear", "bow"] },
+    bathyr: { metal: "#7a8068", dark: "#1c2019", cloth: "#263a38", cape: "#1a2422", shield: "#323c30", sign: "wave", helm: "sallet", arms: ["spear", "halberd", "spear", "hook"] },
+    cascade: { metal: "#5d8478", dark: "#10221e", cloth: "#1d2b2a", cape: "#0f1c1a", shield: "#223b36", sign: "ring", helm: "sallet", arms: ["spear", "halberd", "bow", "spear"], wet: true },
+    fleet: { metal: "#6f8a74", dark: "#182219", cloth: "#2c3f33", cape: "#1a1f18", shield: "#3a3324", sign: "coin", helm: "kettle", arms: ["cutlass", "hook", "cutlass", "bow"] },
+    crew: { metal: "#8a7356", dark: "#21170e", cloth: "#5a1e1a", cape: "#2a120f", shield: "#3a261a", sign: "cross", helm: "cap", arms: ["cutlass", "hook", "cutlass", "spear"] },
+    saltwrit: { metal: "#a2a6ab", dark: "#23272d", cloth: "#1f2a44", cape: "#141b2c", shield: "#25304a", sign: "star", helm: "kettle", arms: ["spear", "spear", "halberd", "bow"] },
+    hinge: { metal: "#a8894c", dark: "#2c2110", cloth: "#3b2c1c", cape: "#20170e", shield: "#4a3820", sign: "gear", helm: "sallet", arms: ["halberd", "spear", "halberd", "bow"] },
+    rime: { metal: "#8f9aa3", dark: "#1d2228", cloth: "#4a3b2e", cape: "#5a4a3a", shield: "#3a4048", sign: "tally", helm: "hood", arms: ["spear", "axe", "spear", "bow"], fur: true },
+    yard: { metal: "#7e7466", dark: "#211c16", cloth: "#5c5040", cape: "#2b241c", shield: "#3c3226", sign: "chain", helm: "cap", arms: ["hook", "club", "hook", "torch"] },
+    caravan: { metal: "#a08a62", dark: "#2a2216", cloth: "#b09468", cape: "#6a5638", shield: "#5a4428", sign: "sun", helm: "hood", arms: ["spear", "bow", "spear", "cutlass"] },
+    eye: { metal: "#8a8a86", dark: "#1e1e1c", cloth: "#6b6a62", cape: "#3a3934", shield: "#2e2e2a", sign: "eye", helm: "hood", arms: ["staff", "spear", "staff", "spear"] },
+    raven: { metal: "#4a4a50", dark: "#0e0e12", cloth: "#1a1a1e", cape: "#0c0c10", shield: "#1e1e24", sign: "feather", helm: "hood", arms: ["cutlass", "bow", "cutlass", "spear"] },
+    gang: { metal: "#7a7066", dark: "#1e1a16", cloth: "#4a3a22", cape: "#2a2016", shield: "#3a2e22", sign: "skull", helm: "horned", arms: ["club", "spear", "axe", "bow"] },
+    tithe: { metal: "#857358", dark: "#21170e", cloth: "#4a1612", cape: "#200e0c", shield: "#3a261a", sign: "tally", helm: "kettle", arms: ["cutlass", "hook", "spear", "bow"] }
+  };
+  const CO_KIT_BY = [[/Cascade/i, "cascade"], [/landing company|Bathyr/i, "bathyr"], [/Saltwrit/i, "saltwrit"], [/Salt King|of the Fleet|Tithe/i, "fleet"],
+    [/Hinge|Tower guard|tower-warden|chain-master/i, "hinge"], [/Rimehand/i, "rime"], [/yardmen|torch-men/i, "yard"], [/caravan/i, "caravan"], [/crew|boarders|deck/i, "crew"]];
+  function coKit(o, F) {
+    const k = (o && o.kit) || (F && F.kit);
+    if (k && CO_KIT[k]) return k;
+    const s = ((F && F.name) || "") + " " + ((o && o.capMiss) || "") + " " + ((o && o.captains) || []).join(" ");
+    const hit = CO_KIT_BY.find(([re]) => re.test(s));
+    return hit ? hit[1] : "road";
+  }
+  // One soldier of the ranks, 56 x 100 view box, feet at the bottom. Same id twice is fine (gradients are per call).
+  let coSvgN = 0;
+  function coSoldier(kitId, i, w) {
+    const K = CO_KIT[kitId] || CO_KIT.road, m = K.metal, dk = K.dark, g = "cog" + (coSvgN++).toString(36);
+    const kind = K.arms[i % K.arms.length], pole = (top, len) => '<path d="M41 ' + top + 'V92" stroke="#4a3522" stroke-width="2.4"/>' + (len || "");
+    const arm = {
+      spear: pole(4, '<path d="M41 0l3 9-3 3-3-3z" fill="#d8d6cc" stroke="#111" stroke-width=".6"/>'),
+      halberd: pole(6, '<path d="M41 10l9 4-2 9-7-2z" fill="' + m + '" stroke="#111" stroke-width=".8"/><path d="M41 3l2 7h-4z" fill="#d8d6cc"/>'),
+      hook: pole(8, '<path d="M41 8q8-2 7 6q-1 4-4 3" fill="none" stroke="#c9c1ae" stroke-width="2"/>'),
+      staff: pole(10, '<circle cx="41" cy="9" r="3" fill="' + m + '" stroke="#111" stroke-width=".6"/>'),
+      bow: '<path d="M44 28q15 24 0 50" fill="none" stroke="#5a3d22" stroke-width="2.4"/><path d="M44 28V78" stroke="#cbb" stroke-width=".6"/>',
+      cutlass: '<path d="M41 58q9-14 6-30q4 14-3 31z" fill="#d8d6cc" stroke="#111" stroke-width=".6"/><path d="M38 58h7" stroke="#8a6a2a" stroke-width="2"/>',
+      club: '<path d="M41 60l4-30" stroke="#4a3522" stroke-width="3"/><path d="M45 30l-2-9 6 1z" fill="#6a5a44" stroke="#111" stroke-width=".6"/>',
+      axe: pole(18, '<path d="M41 20q10-3 10 7q-6-1-10 2z" fill="' + m + '" stroke="#111" stroke-width=".7"/>'),
+      torch: '<path d="M41 62V28" stroke="#4a3522" stroke-width="2.6"/><path d="M41 28q-5-7 0-16q5 9 0 16z" fill="#f0a63a"/><path d="M41 27q-2-4 0-8q2 4 0 8z" fill="#ffe3a0"/>'
+    }[kind] || "";
+    const helm = {
+      sallet: '<path d="M28 12c-8 0-11 6-11 13l1 9h20l1-9c0-7-3-13-11-13z" fill="url(#' + g + ')" stroke="#111" stroke-width=".9"/><path d="M18 24h20" stroke="#0b0705" stroke-width="2.4"/><path d="M28 13v8" stroke="' + dk + '" stroke-width="1.2"/>',
+      kettle: '<path d="M21 26q0-12 7-12t7 12z" fill="url(#' + g + ')" stroke="#111" stroke-width=".9"/><path d="M14 26q14-4 28 0q-14 3-28 0z" fill="url(#' + g + ')" stroke="#111" stroke-width=".8"/><path d="M22 27q6 9 12 0v6q-6 4-12 0z" fill="#3a2a22" stroke="#111" stroke-width=".6"/>',
+      hood: '<path d="M28 11c-9 0-12 7-12 14l1 10h22l1-10c0-7-3-14-12-14z" fill="' + K.cape + '" stroke="#0a0705" stroke-width=".9"/><path d="M22 22q6-3 12 0v9q-6 3-12 0z" fill="#16100c"/><path d="M24 25h3M29 25h3" stroke="' + (kitId === "eye" ? "#e6d9a8" : "#7a6a5a") + '" stroke-width="1"/>',
+      cap: '<path d="M22 22q0-9 6-9t6 9v8q-6 4-12 0z" fill="#6a4a36" stroke="#111" stroke-width=".8"/><path d="M20 20q8-10 16 0z" fill="' + K.cloth + '" stroke="#111" stroke-width=".8"/>',
+      horned: '<path d="M28 13c-8 0-10 6-10 12l1 9h18l1-9c0-6-2-12-10-12z" fill="url(#' + g + ')" stroke="#111" stroke-width=".9"/><path d="M19 23h18" stroke="#0b0705" stroke-width="2.2"/><path d="M19 17q-7-3-6-10q3 5 8 6zM37 17q7-3 6-10q-3 5-8 6z" fill="#d8ccb0" stroke="#111" stroke-width=".6"/>'
+    }[K.helm] || "";
+    w = w || 40;
+    return '<svg class="co-sol" width="' + w + '" height="' + Math.round(w * 100 / 56) + '" viewBox="0 0 56 100" aria-hidden="true">' +
+      '<defs><linearGradient id="' + g + '" x1="0" x2="1"><stop offset="0" stop-color="' + dk + '"/><stop offset=".45" stop-color="' + m + '"/><stop offset=".6" stop-color="#f2ecd8" stop-opacity=".5"/><stop offset=".75" stop-color="' + m + '"/><stop offset="1" stop-color="' + dk + '"/></linearGradient></defs>' +
+      '<ellipse cx="28" cy="96" rx="20" ry="4" fill="#000" opacity=".55"/>' +
+      '<path d="M14 36q14-8 28 0l6 54q-20 6-40 0z" fill="' + K.cape + '" stroke="#0a0705" stroke-width=".8"/>' + (K.fur ? '<path d="M12 36q16-9 32 0q-4 6-16 6t-16-6z" fill="#8a7a62" stroke="#3a3024" stroke-width=".8"/>' : "") +
+      arm +
+      '<path d="M20 66l-2 26h7l2-24zM30 66l2 26h7l-2-26z" fill="url(#' + g + ')" stroke="#111" stroke-width=".8"/>' +
+      '<path d="M16 36q12-6 24 0l2 32H14z" fill="url(#' + g + ')" stroke="#111" stroke-width=".9"/>' +
+      '<path d="M19 46h18l-1 24H20z" fill="' + K.cloth + '" stroke="#111" stroke-width=".6"/>' +
+      '<path d="M12 34q6-6 12-2l-2 8q-6 2-10-6zM44 34q-6-6-12-2l2 8q6 2 10-6z" fill="url(#' + g + ')" stroke="#111" stroke-width=".8"/>' +
+      '<path d="M40 40q4 8 1 18" fill="none" stroke="url(#' + g + ')" stroke-width="5" stroke-linecap="round"/><circle cx="41" cy="58" r="3" fill="' + dk + '" stroke="#111" stroke-width=".6"/>' +
+      helm +
+      '<path d="M6 44h18v18q0 12-9 16q-9-4-9-16z" fill="' + K.shield + '" stroke="#111" stroke-width="1"/><path d="M8 46h14v16q0 9-7 13q-7-4-7-13z" fill="none" stroke="' + m + '" stroke-width="1.1" opacity=".8"/>' +
+      (CO_SIGNS[K.sign] || "") +
+      (K.wet ? '<path d="M17 36v10M33 38v8M24 60v9" stroke="#9fe6d4" stroke-width=".8" opacity=".6"/>' : "") +
+      "</svg>";
+  }
+  // A captain's painting id: the named one, a key's, or the spare face their made-up name hashes to.
+  // used (a Set) keeps two made-up captains of one company from sharing a face.
+  function capPicId(n, key, used) {
+    const byId = id => Object.values(CAP_PICS).find(c => c[0] === id);
+    const c = (key && byId(key)) || CAP_PICS[n];
+    if (c && PIC_SRC["cap_" + c[0]]) return c[0];
+    const sp = CAP_SPARES.filter(id => PIC_SRC["cap_" + id]);
+    if (!sp.length) return "";
+    let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    let k = h % sp.length;
+    for (let t = 0; used && t < sp.length && used.has(sp[k]); t++) k = (k + 1) % sp.length;
+    if (used) used.add(sp[k]);
+    return sp[k];
+  }
   const FM_PIC = { burr: "p_burr", tyra: "p_tyra", odran: "p_odran", wenna: "p_wenna", caddock: "p_caddock" };
   const FM_FAR = { haggith: "sc_me_haggith_calm", tharen: "sc_raven", clauneck: "sc_me_clauneck", aulden: "sc_me_aulden" };
   const FM_DOG = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 54l2-14c-3-4-3-10 1-14l4-12 4 8h10l4-8 4 12c4 4 4 10 1 14l2 14z" fill="#2a2620" stroke="#8a7a5a" stroke-width="1.4"/><circle cx="26" cy="32" r="2" fill="#e8c46a"/><circle cx="38" cy="32" r="2" fill="#e8c46a"/></svg>';
@@ -17360,9 +17482,11 @@ p.fs-pick::before { content: "› "; }
     const elc = (b ? " el-burn" : "") + (fr ? " el-frost" : "") + (v ? " el-ven" : "");
     const caps = FOE.armF && FOE.armF.company && FOE.armF.caps;
     if (caps) {
-      caps.forEach((c, i) => them.push({ k: "cap" + i, nm: c.name.split(" ").pop(), pic: FACE_SVG.person, hp: blind ? 1 : c.hp / c.max, cls: "fm-foe big" + elc, tags: i ? [] : ft, title: c.name }));
-      const all = Math.max(0, FOE.max - caps.length), up = Math.max(0, FOE.hp - caps.filter(c => c.hp > 0).length), n = Math.min(all, 4), live = all ? Math.ceil(up / all * n) : 0;
-      for (let i = 0; i < n; i++) them.push({ k: "s" + i, nm: "", pic: FACE_SVG.person, hp: 1, cls: "fm-foe small" + (i >= live ? " down" : ""), tags: [], title: "The ranks" });
+      // Captains stand full-length out of their paintings; the ranks are one drawn shield wall (fmWall).
+      caps.forEach((c, i) => them.push({ k: "cap" + i, nm: c.name.split(" ").pop(), pic: c.pic ? fmImg(picUrl("cap_" + c.pic)) : coSoldier(FOE.armF.kit, 0, 60), hp: blind ? 1 : c.hp / c.max, cls: "fm-foe fm-cap" + (c.pic ? "" : " drawn") + elc, tags: i ? [] : ft, title: c.name }));
+      const all = Math.max(0, FOE.max - caps.length), up = Math.max(0, FOE.hp - caps.filter(c => c.hp > 0).length);
+      const n = Math.min(all, fmNarrow() ? 5 : 8), live = all ? Math.ceil(up / all * n) : 0;
+      if (n) them.push({ k: "wall", wall: { kit: FOE.armF.kit || "road", n, live }, nm: "", pic: "", cls: "fm-foe fm-wall" + elc, tags: [], title: up + " of the ranks standing" });
       if (all) them.push({ more: up + " standing" });
     } else if (FOE.unit) {
       const all = FOE.max, n = Math.min(all, all > 6 ? 5 : 6), live = all > 6 ? Math.ceil(FOE.hp / all * n) : FOE.hp;
@@ -17370,6 +17494,18 @@ p.fs-pick::before { content: "› "; }
       if (all > 6) them.push({ more: FOE.hp + " left" });
     } else them.push({ k: "foe", nm: nm.split(/[,(]/)[0].replace(/^The /, ""), pic: fpic, hp: blind ? 1 : Math.max(0, FOE.hp) / (FOE.max || 1), cls: "fm-foe " + (FOE.boss ? "boss" : "big") + elc + (FOE.hp <= 0 ? " down" : ""), tags: ft, title: nm });
     return { us, them };
+  }
+  const fmNarrow = () => typeof matchMedia === "function" && matchMedia("(max-width: 560px)").matches;
+  // The shield wall: n drawn soldiers, overlapped; the last (n - live) lie fallen. Soldiers are drawn once and
+  // only their .down class changes after, so each one topples as it's broken.
+  function fmWall(e, w) {
+    const fig = e.querySelector(".fm-fig"); if (!fig) return;
+    if (fig.dataset.k !== w.kit + "|" + w.n) {
+      fig.dataset.k = w.kit + "|" + w.n;
+      let h = ""; for (let i = 0; i < w.n; i++) h += coSoldier(w.kit, i, fmNarrow() ? 32 : 38);
+      fig.innerHTML = h;
+    }
+    [...fig.children].forEach((sv, i) => sv.classList.toggle("down", i >= w.live));
   }
   function fmHtml(m, i) {
     if (m.more) return '<span class="fm-more" data-i="' + i + '">' + esc(m.more) + "</span>";
@@ -17385,6 +17521,7 @@ p.fs-pick::before { content: "› "; }
       e.className = "fm-mini " + m.cls + (m.hp != null && m.hp <= 0 ? " down" : "") + (m.hp != null && m.hp > 0 && m.hp <= .3 ? " low" : m.hp != null && m.hp <= .6 ? " mid" : "") + (keep.length ? " " + keep.join(" ") : "");
       if (m.hp != null) e.style.setProperty("--hp", Math.max(0, Math.min(1, m.hp)).toFixed(3));
       e.title = m.title || m.nm;
+      if (m.wall) fmWall(e, m.wall);
       e.querySelector(".fm-nm").textContent = m.nm;
       const en = e.querySelector(".fm-ench"); if (en) { const h = S.axe ? trIcos(wpnKey()) : ""; if (en.dataset.h !== h) { en.dataset.h = h; en.innerHTML = h; } }
       e.querySelector(".fm-tags").innerHTML = m.tags.map(t => '<i class="' + t[0] + '" title="' + esc(t[2]) + '">' + t[1] + "</i>").join("");
@@ -35844,11 +35981,14 @@ p.fs-pick::before { content: "› "; }
   };
   async function companyFight(o) {
     capPics(o.captains, o.capKeys);
-    const caps = o.captains.map(n => { const m = Math.max(1, Math.round(o.capHp * (1 + (foeMult() - 1) / 2))); return { name: n, hp: m, max: m }; });
+    const picUsed = new Set();
+    const caps = o.captains.map((n, i) => { const m = Math.max(1, Math.round(o.capHp * (1 + (foeMult() - 1) / 2))); return { name: n, hp: m, max: m, pic: capPicId(n, o.capKeys && o.capKeys[i], picUsed) }; });
     const alive = () => caps.filter(c => c.hp > 0);
     const soldiers = () => Math.max(0, FOE.hp - alive().length);
     const F = BATHYR(Object.assign({ heads: o.soldiers + caps.length, unit: "standing" }, o.F));
-    const baseAc = F.ac; F.company = true; F.caps = caps;
+    const baseAc = F.ac; F.company = true; F.caps = caps; F.kit = coKit(o, F);
+    // The fight header shows the first captain's painting rather than the pack silhouette.
+    if (!F.pic && caps[0] && caps[0].pic) { F.pic = picUrl("cap_" + caps[0].pic); F.picAlt = caps[0].name; }
     // order: this round's order; last: the one before; drill: the company's combo links;
     // stagger: soldiers lose this round's swings; reach: only this many soldiers can reach you; braced: the coming charge is broken.
     const G = { order: null, last: null, drill: 0, stagger: false, reach: 0, braced: false, cal: 0, calN: 0, mines: [], rot: 0, stance: null, hunt: null, out: {}, coverT: 0, coverHp: 3 + (o.wagon ? 2 : 0), panic: 0, smoke: 0, burnN: 0, conc: false };
