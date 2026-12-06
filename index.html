@@ -4702,6 +4702,9 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "199", name: "The Violet Watch", date: "6 Dec 2026", items: [
+      "<b>Four more Nightmare-tinged soldiers</b> from Adrian for the Tithe Fleet's guard: an axeman with a coin shield, a spearman with a buckler, a hook-and-lantern man and a crossbowman, all wreathed in violet. Met as Nightmares, the Fleet's wall now cycles through four looks a rank, so the line never repeats itself."
+    ] },
     { ver: "198", name: "Painted Ranks", date: "6 Dec 2026", items: [
       "<b>Adrian's painted soldiers in the shield wall.</b> The Bathyr landing companies, the Cascade-drowned companies, the Saltwrit marines and the Tithe Fleet's guard now stand in the wall as Adrian painted them (the Tithe Fleet with a violet Nightmare tinge when you meet them as Nightmares): a front rank with shields and a second rank with hooks, halberds, crossbows and lanterns, two takes of each, mixed down the line so no two neighbours are twins. Every other company keeps its drawn soldiers until its pair is painted."
     ] },
@@ -8086,11 +8089,12 @@ p.fs-pick::before { content: "› "; }
     if (t.classList.contains("title-pic") && t.parentElement) t.parentElement.classList.remove("has-title-pic");
   }, true);
   const PIC_SRC = {
-    // Shield-wall soldiers (art/shield-wall-soldiers.md, 6 Dec 2026): sol_<kit>_1 front rank, _2 second rank; a "b" is a second take, an "n" the Nightmare-tinged look.
+    // Shield-wall soldiers (art/shield-wall-soldiers.md, 6 Dec 2026): sol_<kit>_1 front rank, _2 second rank; "b", "c", "d" are more takes, an "n" the Nightmare-tinged look.
     sol_bathyr_1: "art/sol_bathyr_1.webp", sol_bathyr_2: "art/sol_bathyr_2.webp", sol_cascade_1: "art/sol_cascade_1.webp", sol_cascade_2: "art/sol_cascade_2.webp", sol_saltwrit_1: "art/sol_saltwrit_1.webp", sol_saltwrit_2: "art/sol_saltwrit_2.webp",
     sol_bathyr_1b: "art/sol_bathyr_1b.webp", sol_bathyr_2b: "art/sol_bathyr_2b.webp", sol_cascade_1b: "art/sol_cascade_1b.webp", sol_cascade_2b: "art/sol_cascade_2b.webp", sol_saltwrit_1b: "art/sol_saltwrit_1b.webp", sol_saltwrit_2b: "art/sol_saltwrit_2b.webp",
     sol_fleet_1: "art/sol_fleet_1.webp", sol_fleet_1b: "art/sol_fleet_1b.webp", sol_fleet_2: "art/sol_fleet_2.webp", sol_fleet_2b: "art/sol_fleet_2b.webp",
     sol_fleet_1n: "art/sol_fleet_1n.webp", sol_fleet_1nb: "art/sol_fleet_1nb.webp", sol_fleet_2n: "art/sol_fleet_2n.webp", sol_fleet_2nb: "art/sol_fleet_2nb.webp",
+    sol_fleet_1nc: "art/sol_fleet_1nc.webp", sol_fleet_1nd: "art/sol_fleet_1nd.webp", sol_fleet_2nc: "art/sol_fleet_2nc.webp", sol_fleet_2nd: "art/sol_fleet_2nd.webp",
     // the last ten of the 5 Dec painting list (Adrian, 6 Dec 2026, nos. 28-33 and 40-43)
     sc_hesker: "art/sc_hesker.webp", sc_rook: "art/sc_rook.webp", sc_merriel: "art/sc_merriel.webp", sc_tavish: "art/sc_tavish.webp", sc_scathe: "art/sc_scathe.webp", sc_croll: "art/sc_croll.webp", sc_ll_lamp: "art/sc_ll_lamp.webp", sc_rmv_chain: "art/sc_rmv_chain.webp", sc_rv_needle: "art/sc_rv_needle.webp", sc_llamp: "art/sc_llamp.webp",
     // the Rope Ring and Taylor's Peace (Adrian's paintings, 6 Dec 2026, list of 5 Dec nos. 1-17)
@@ -17480,10 +17484,16 @@ p.fs-pick::before { content: "› "; }
   // A painted soldier for place i of a company's wall: ranks alternate (sol_<kit>_1 front, _2 second), and each
   // rank alternates its two takes (_1, _1b) so no two neighbours are twins. Any painted one stands in for a missing one.
   // In a Nightmare fight (nm) the Nightmare-tinged takes (_1n, _1nb...) come first, where the company has them.
+  // A rank cycles through every take it has (up to four: "", b, c, d) along the wall.
   function coSolPic(kit, i, nm) {
-    const r = i % 2 + 1, o = 3 - r, t = Math.floor(i / 2) % 2 ? "b" : "", u = t ? "" : "b", p = "sol_" + kit + "_";
-    const set = [p + r + t, p + r + u, p + o + t, p + o + u];
-    return (nm ? set.map(k => k.replace(/_(\d)/, "_$1n")) : []).concat(set).find(k => PIC_SRC[k]) || "";
+    const p = "sol_" + kit + "_", step = Math.floor(i / 2);
+    const takes = (rank) => ["", "b", "c", "d"].map(t => p + rank + t).filter(k => PIC_SRC[k]);
+    const r = i % 2 + 1, o = 3 - r;
+    for (const rank of (nm ? [r + "n", o + "n"] : []).concat([r, o])) {
+      const ks = takes(rank);
+      if (ks.length) return ks[step % ks.length];
+    }
+    return "";
   }
   // A captain's painting id: the named one, a key's, or the spare face their made-up name hashes to.
   // used (a Set) keeps two made-up captains of one company from sharing a face.
