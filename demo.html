@@ -4704,7 +4704,7 @@ p.fs-pick::before { content: "› "; }
   // Newest first. A release adds an entry at the top.
   const NEWS = [
     { ver: "197", name: "Painted Ranks", date: "6 Dec 2026", items: [
-      "<b>Adrian's painted soldiers in the shield wall.</b> The Bathyr landing companies, the Cascade-drowned companies, the Saltwrit marines and the Tithe Fleet's guard now stand in the wall as Adrian painted them: a front rank with shields and a second rank with hooks, halberds, crossbows and lanterns, two takes of each, mixed down the line so no two neighbours are twins. Every other company keeps its drawn soldiers until its pair is painted."
+      "<b>Adrian's painted soldiers in the shield wall.</b> The Bathyr landing companies, the Cascade-drowned companies, the Saltwrit marines and the Tithe Fleet's guard now stand in the wall as Adrian painted them (the Tithe Fleet with a violet Nightmare tinge when you meet them as Nightmares): a front rank with shields and a second rank with hooks, halberds, crossbows and lanterns, two takes of each, mixed down the line so no two neighbours are twins. Every other company keeps its drawn soldiers until its pair is painted."
     ] },
     { ver: "196", name: "The Shield Wall", date: "6 Dec 2026", items: [
       "<b>Captains in the flesh.</b> In a company battle, each armoured captain now stands on the mat full-length, out of their own painting, on a gilt-rimmed base that shows their health. The fight's header shows the first captain too, not a blank silhouette.",
@@ -8082,10 +8082,11 @@ p.fs-pick::before { content: "› "; }
     if (t.classList.contains("title-pic") && t.parentElement) t.parentElement.classList.remove("has-title-pic");
   }, true);
   const PIC_SRC = {
-    // Shield-wall soldiers (art/shield-wall-soldiers.md, 6 Dec 2026): sol_<kit>_1 front rank, _2 second rank; a "b" is a second take.
+    // Shield-wall soldiers (art/shield-wall-soldiers.md, 6 Dec 2026): sol_<kit>_1 front rank, _2 second rank; a "b" is a second take, an "n" the Nightmare-tinged look.
     sol_bathyr_1: "art/sol_bathyr_1.webp", sol_bathyr_2: "art/sol_bathyr_2.webp", sol_cascade_1: "art/sol_cascade_1.webp", sol_cascade_2: "art/sol_cascade_2.webp", sol_saltwrit_1: "art/sol_saltwrit_1.webp", sol_saltwrit_2: "art/sol_saltwrit_2.webp",
     sol_bathyr_1b: "art/sol_bathyr_1b.webp", sol_bathyr_2b: "art/sol_bathyr_2b.webp", sol_cascade_1b: "art/sol_cascade_1b.webp", sol_cascade_2b: "art/sol_cascade_2b.webp", sol_saltwrit_1b: "art/sol_saltwrit_1b.webp", sol_saltwrit_2b: "art/sol_saltwrit_2b.webp",
     sol_fleet_1: "art/sol_fleet_1.webp", sol_fleet_1b: "art/sol_fleet_1b.webp", sol_fleet_2: "art/sol_fleet_2.webp", sol_fleet_2b: "art/sol_fleet_2b.webp",
+    sol_fleet_1n: "art/sol_fleet_1n.webp", sol_fleet_1nb: "art/sol_fleet_1nb.webp", sol_fleet_2n: "art/sol_fleet_2n.webp", sol_fleet_2nb: "art/sol_fleet_2nb.webp",
     // the Rope Ring and Taylor's Peace (Adrian's paintings, 6 Dec 2026, list of 5 Dec nos. 1-17)
     sc_rr_aldith: "art/sc_rr_aldith.webp", sc_rr_gorrick: "art/sc_rr_gorrick.webp", sc_rr_grisel: "art/sc_rr_grisel.webp", sc_rr_dagny: "art/sc_rr_dagny.webp", sc_rr_odger: "art/sc_rr_odger.webp", sc_rr_keziah: "art/sc_rr_keziah.webp", sc_rr_yestin: "art/sc_rr_yestin.webp", sc_rr_lorcan: "art/sc_rr_lorcan.webp", sc_rr_ring: "art/sc_rr_ring.webp", sc_rr_rope: "art/sc_rr_rope.webp", sc_el_thornjaw: "art/sc_el_thornjaw.webp", sc_el_glasswife: "art/sc_el_glasswife.webp", sc_el_cinderdam: "art/sc_el_cinderdam.webp", sc_el_motherrust: "art/sc_el_motherrust.webp", sc_el_highstep: "art/sc_el_highstep.webp", sc_el_saltmark: "art/sc_el_saltmark.webp", sc_tc_taylor: "art/sc_tc_taylor.webp",
     // Selvaine exploration (Adrian, 6 Dec 2026): the Sowers' Table
@@ -17468,9 +17469,11 @@ p.fs-pick::before { content: "› "; }
   }
   // A painted soldier for place i of a company's wall: ranks alternate (sol_<kit>_1 front, _2 second), and each
   // rank alternates its two takes (_1, _1b) so no two neighbours are twins. Any painted one stands in for a missing one.
-  function coSolPic(kit, i) {
+  // In a Nightmare fight (nm) the Nightmare-tinged takes (_1n, _1nb...) come first, where the company has them.
+  function coSolPic(kit, i, nm) {
     const r = i % 2 + 1, o = 3 - r, t = Math.floor(i / 2) % 2 ? "b" : "", u = t ? "" : "b", p = "sol_" + kit + "_";
-    return [p + r + t, p + r + u, p + o + t, p + o + u].find(k => PIC_SRC[k]) || "";
+    const set = [p + r + t, p + r + u, p + o + t, p + o + u];
+    return (nm ? set.map(k => k.replace(/_(\d)/, "_$1n")) : []).concat(set).find(k => PIC_SRC[k]) || "";
   }
   // A captain's painting id: the named one, a key's, or the spare face their made-up name hashes to.
   // used (a Set) keeps two made-up captains of one company from sharing a face.
@@ -17526,7 +17529,7 @@ p.fs-pick::before { content: "› "; }
       caps.forEach((c, i) => them.push({ k: "cap" + i, nm: c.name.split(" ").pop(), pic: c.pic ? fmImg(picUrl("cap_" + c.pic)) : coSoldier(FOE.armF.kit, 0, 60), hp: blind ? 1 : c.hp / c.max, cls: "fm-foe fm-cap" + (c.pic ? "" : " drawn") + elc, tags: i ? [] : ft, title: c.name }));
       const all = Math.max(0, FOE.max - caps.length), up = Math.max(0, FOE.hp - caps.filter(c => c.hp > 0).length);
       const n = Math.min(all, fmNarrow() ? 5 : 8), live = all ? Math.ceil(up / all * n) : 0;
-      if (n) them.push({ k: "wall", wall: { kit: FOE.armF.kit || "road", n, live }, nm: "", pic: "", cls: "fm-foe fm-wall" + elc, tags: [], title: up + " of the ranks standing" });
+      if (n) them.push({ k: "wall", wall: { kit: FOE.armF.kit || "road", n, live, nm: !!(FOE.lvd && cascadeOn()) }, nm: "", pic: "", cls: "fm-foe fm-wall" + elc, tags: [], title: up + " of the ranks standing" });
       if (all) them.push({ more: up + " standing" });
     } else if (FOE.unit) {
       const all = FOE.max, n = Math.min(all, all > 6 ? 5 : 6), live = all > 6 ? Math.ceil(FOE.hp / all * n) : FOE.hp;
@@ -17540,11 +17543,11 @@ p.fs-pick::before { content: "› "; }
   // only their .down class changes after, so each one topples as it's broken.
   function fmWall(e, w) {
     const fig = e.querySelector(".fm-fig"); if (!fig) return;
-    if (fig.dataset.k !== w.kit + "|" + w.n) {
-      fig.dataset.k = w.kit + "|" + w.n;
+    if (fig.dataset.k !== w.kit + "|" + w.n + "|" + w.nm) {
+      fig.dataset.k = w.kit + "|" + w.n + "|" + w.nm;
       // Adrian's painted soldiers where the company has them (1 at odd places, 2 at even), else the drawn one.
       let h = ""; for (let i = 0; i < w.n; i++) {
-        const k = coSolPic(w.kit, i);
+        const k = coSolPic(w.kit, i, w.nm);
         h += k ? '<img class="co-sol pic" alt="" src="' + picUrl(k) + '" decoding="async">' : coSoldier(w.kit, i, fmNarrow() ? 32 : 38);
       }
       fig.innerHTML = h;
