@@ -10,11 +10,11 @@ askCalling = async function () {
   S.coins += 900; S.iron = 6; S.part = 40; S.roamEnd = 40;
   save(); renderSheet();
   await mineBench("rahdaria");
-  ["pwasp", "swasp", "sling", "nest", "hive"].forEach(k => { if (!demoKnows(k)) { demoPlans().push(k); if (k === "sling") demoPlans().push("stone"); } });
+  ["pwasp", "swasp", "sling", "nest", "hive", "wflask", "fvial", "bladder", "knot", "quarry"].forEach(k => { if (!demoKnows(k)) { demoPlans().push(k); if (k === "sling") demoPlans().push("stone"); } });
   S.cl.tal = Object.assign(S.cl.tal || {}, { demo: 3 }); S.demo.ok = true;
   S.iron = 14; S.coins += 400;
   await mineBench("fen");
-  Object.assign(demoKit(), { iwasp: 4, pwasp: 4, swasp: 2, nest: 2, hive: 2, stone: 6 }); demoS().sling = true;
+  Object.assign(demoKit(), { iwasp: 2, pwasp: 2, swasp: 1, nest: 1, hive: 1, stone: 6, wflask: 3, fvial: 3, bladder: 3, knot: 3, quarry: 2 }); demoS().sling = true;
   await roamHub();
 };
 "the calling card sends an Axe-Sworn to a mine-maker's bench, then onto the roads back";
