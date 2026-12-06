@@ -2315,6 +2315,9 @@ body.fight-hit .story { animation: quake .35s cubic-bezier(.36, .07, .19, .97) b
 .fm-beast .fm-fig::after { display: none; }
 .fm-beast .fm-fig img { object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .85)) brightness(1.1) contrast(1.05); }
 .fm-us .fm-beast .fm-fig img { transform: scaleX(-1); }
+.fm-beast[data-bid] { cursor: pointer; }
+.fm-note figcaption { margin-top: 8px; line-height: 1.45; }
+.fm-note .fm-note-t { font-family: var(--body, Georgia, serif); font-variant: normal; text-transform: none; letter-spacing: 0; font-style: italic; }
 .fm-beast .fm-base { width: calc(var(--w) * 1.02); height: calc(var(--w) * .3); box-shadow: 0 0 0 1px #8a5a2a, 0 3px 4px rgba(0, 0, 0, .7); }
 .fm-foe.fm-beast .fm-fig, .fm-foe.fm-beast.el-burn .fm-fig, .fm-foe.fm-beast.el-frost .fm-fig { box-shadow: none; }
 @media (max-width: 560px) { .fm-mini.fm-beast { --w: 50px; } .fm-mini.fm-beast.big { --w: 66px; } .fm-mini.fm-beast.boss { --w: 74px; } .fm-mini.fm-beast.small { --w: 38px; } }
@@ -4715,6 +4718,7 @@ p.fs-pick::before { content: "› "; }
   const NEWS = [
     { ver: "205", name: "Whole at Last", date: "6 Dec 2026", items: [
       "<b>Nine more beasts stand on the fight mat</b>, from Adrian's new paintings: the brackray, a brimling of the Drowned Choir, the glacier pike, the scree-lurker, the Mudsire, the row-pruner, the toll-heron, the Unwound Vassal and the wall-gar, each whole from head to tail.",
+      "<b>Tap a beast on the mat</b> to see its painting and a line on how it fights, from Adrian's field notes.",
       "<b>The Unbridled are painted:</b> Thornjaw, the Glasswife, Cinderdam, Mother Rust and Highstep each have their own painting now. When one is at your heel, it stands beside you on the fight mat and steps into the Rope Ring as itself, not as its kind."
     ] },
     { ver: "204", name: "Beasts on the Mat", date: "6 Dec 2026", items: [
@@ -17562,6 +17566,18 @@ p.fs-pick::before { content: "› "; }
     return id && PIC_SRC["bm_" + id] ? [picUrl("bm_" + id), true] : null;
   }
   const fmBeastCls = (st) => st ? " fm-beast" : "";
+  // Tap a standing beast on the mat: its painting and how it fights (Adrian's field notes, 6 Dec 2026), else
+  // the bestiary's tactic. Pointer only; the bestiary in the journal has the same and more.
+  const FM_NOTES = {"ticks": "It waits in packed earth and lunges to fasten on a limb.", "lamprey": "It surges from still water to latch on and drain.", "crows": "It watches from the dead and strikes at the eyes.", "mites": "It scuttles out of the chaff and burrows under armour.", "cutshade": "It steps from cuts in the air and rakes with cold claws.", "quietings": "It muffles noise and blots out sight in a soft cloud.", "wreckgulls": "It dives out of the wind and tears with the beak.", "rimeshrikes": "It pins its prey and freezes the wound.", "chaffwasps": "It darts in and stings, then pulls back into the dust.", "needlewings": "It stabs and leaves the gum to burn.", "skimmer": "It skims the dune and strikes from cover.", "lurker": "It lies still among the stones and drops on whoever steps on it.", "wallgar": "It lunges out of any standing water and shears with the jaws.", "brackray": "It glides low and wraps you in its wings.", "icepike": "It rises from cold water and swallows whole.", "tollheron": "It waits and spears, then takes its toll.", "rowpruner": "It folds and unfolds, pruning limbs with its hooked arms.", "mudsire": "It wallows and swallows, then sinks back into the mud.", "brimwater": "It drifts and trails its lines, and the drowned shapes inside it sing faintly.", "vassal": "It comes on in measured steps and cuts low with the blade.", "thornjaw": "It tracks by the smell of fear and tears with its thorn muzzle.", "glasswife": "She skims, collects whatever glitters, then strikes.", "cinderdam": "She charges and bites, and the heat of her belly sears what she holds.", "motherrust": "She scuttles and pinches, and the rust eats metal and flesh alike.", "highstep": "It steps high and spears, then claims its tokens."};
+  document.addEventListener("click", (e) => {
+    const m = e.target.closest && e.target.closest("#fsMat .fm-beast[data-bid]"); if (!m) return;
+    const id = m.dataset.bid, E = typeof RR_ELITES !== "undefined" && RR_ELITES.find(x => x.id === id), B = E ? null : beastById(id);
+    const st = E ? beastStand(null, id) : beastStand(id); if (!st) return;
+    const nm = E ? E.nm.replace(/^the /, "The ") : (B && B.name) || "", note = FM_NOTES[id] || (B && B.tactic) || "";
+    const dlg = document.createElement("dialog"); dlg.className = "pic-dlg fm-note";
+    dlg.innerHTML = '<figure><img alt="" src="' + st[0] + '" style="max-height:52vh;width:auto;max-width:100%"><figcaption><b>' + esc(nm) + "</b>" + (note ? '<br><span class="fm-note-t">' + esc(note) + "</span>" : "") + "</figcaption></figure><button type=\"button\">Close</button>";
+    dlg.querySelector("button").onclick = () => dlg.close(); dlg.addEventListener("close", () => dlg.remove()); document.body.appendChild(dlg); dlg.showModal();
+  });
   function fmRoster() {
     const us = [], them = [], max = S.maxHp || 1;
     const youSrc = S.pr !== undefined && typeof ITEM_PICS !== "undefined" && ITEM_PICS[heroFam(S)] ? picUrl(heroFam(S)) : (typeof markerSrc === "function" ? markerSrc() : "");
@@ -17578,7 +17594,7 @@ p.fs-pick::before { content: "› "; }
         const done = FOE.co && (FOE.co[id] || FOE.co["mob-" + id]);
         us.push({ k: id, nm: coName(id).split(" ")[0], pic: fmImg(src) || (id === "burr" ? FM_DOG : FACE_SVG.person), cls: "fm-ally" + (id === "burr" ? " small" : "") + (done ? " spent" : " nohp"), tags: done ? [] : [["t-ready", "⚔", "Ready to strike"]], title: coName(id) + (done ? ": has struck this fight" : ": ready to strike") });
       });
-      try { const kst = FOE.F && FOE.F.st, kb = kst && kst.kb; if (kb && kb.id !== "burr" && kst.kc != null) { const kbs = beastStand(kb.id, kb.el); us.push({ k: "kith", nm: kb.nm, pic: fmImg(kbs ? kbs[0] : BEAST_PICS[kb.id] ? picUrl("b_" + kb.id) : "") || FACE_SVG.beast, hp: kst.kbDown ? 0 : Math.max(0, kst.kbHp) / (kst.kbMax || 1), cls: "fm-ally small" + fmBeastCls(kbs) + (kst.kbDown ? " down" : ""), tags: [], title: kName(kb) + (kst.kbDown ? " (down)" : "") }); } } catch (e) {}
+      try { const kst = FOE.F && FOE.F.st, kb = kst && kst.kb; if (kb && kb.id !== "burr" && kst.kc != null) { const kbs = beastStand(kb.id, kb.el); us.push({ k: "kith", bid: kbs ? (kb.el && PIC_SRC["bm_" + kb.el] ? kb.el : kb.id) : "", nm: kb.nm, pic: fmImg(kbs ? kbs[0] : BEAST_PICS[kb.id] ? picUrl("b_" + kb.id) : "") || FACE_SVG.beast, hp: kst.kbDown ? 0 : Math.max(0, kst.kbHp) / (kst.kbMax || 1), cls: "fm-ally small" + fmBeastCls(kbs) + (kst.kbDown ? " down" : ""), tags: [], title: kName(kb) + (kst.kbDown ? " (down)" : "") }); } } catch (e) {}
       try { if (meCmd()) Object.keys(FM_FAR).filter(cmdOn).forEach(id => us.push({ k: "me-" + id, nm: CMD_AG[id].n.split(" ")[0], pic: fmImg(picUrl(FM_FAR[id])) || FACE_SVG.person, cls: "fm-ally far nohp", tags: [], title: CMD_AG[id].n + ", from afar: " + CMD_AG[id].trick })); } catch (e) {}
     }
     const f = FOE.face || { src: "", kind: ARM_PEOPLE.test(FOE.name || "") ? "person" : "beast" };
@@ -17603,9 +17619,9 @@ p.fs-pick::before { content: "› "; }
       if (all) them.push({ more: up + " standing" });
     } else if (FOE.unit) {
       const all = FOE.max, n = Math.min(all, all > 6 ? 5 : 6), live = all > 6 ? Math.ceil(FOE.hp / all * n) : FOE.hp;
-      for (let i = 0; i < n; i++) them.push({ k: "h" + i, nm: "", pic: fbpic, hp: 1, cls: "fm-foe" + fbc + elc + (n > 3 ? " small" : "") + (i >= live ? " down" : ""), tags: i === 0 ? ft : [], title: nm });
+      for (let i = 0; i < n; i++) them.push({ k: "h" + i, bid: fst ? fbid : "", nm: "", pic: fbpic, hp: 1, cls: "fm-foe" + fbc + elc + (n > 3 ? " small" : "") + (i >= live ? " down" : ""), tags: i === 0 ? ft : [], title: nm });
       if (all > 6) them.push({ more: FOE.hp + " left" });
-    } else them.push({ k: "foe", nm: nm.split(/[,(]/)[0].replace(/^The /, ""), pic: fbpic, hp: blind ? 1 : Math.max(0, FOE.hp) / (FOE.max || 1), cls: "fm-foe " + (FOE.boss ? "boss" : "big") + fbc + elc + (FOE.hp <= 0 ? " down" : ""), tags: ft, title: nm });
+    } else them.push({ k: "foe", bid: fst ? fbid : "", nm: nm.split(/[,(]/)[0].replace(/^The /, ""), pic: fbpic, hp: blind ? 1 : Math.max(0, FOE.hp) / (FOE.max || 1), cls: "fm-foe " + (FOE.boss ? "boss" : "big") + fbc + elc + (FOE.hp <= 0 ? " down" : ""), tags: ft, title: nm });
     return { us, them };
   }
   const fmNarrow = () => typeof matchMedia === "function" && matchMedia("(max-width: 560px)").matches;
@@ -17626,10 +17642,10 @@ p.fs-pick::before { content: "› "; }
   }
   function fmHtml(m, i) {
     if (m.more) return '<span class="fm-more" data-i="' + i + '">' + esc(m.more) + "</span>";
-    return '<div class="fm-mini ' + m.cls + '" data-i="' + i + '"><div class="fm-tags"></div><div class="fm-fig">' + m.pic + (/fm-foe/.test(m.cls) ? '<span class="fm-elm b">' + trIco("fire") + '</span><span class="fm-elm f">' + trIco("frost") + '</span><span class="fm-elm v">' + trIco("venom") + '</span><span class="fm-crack">' + FM_CRACK + "</span>" : "") + '</div>' + (m.k === "you" ? '<span class="fm-ench"></span>' : "") + '<div class="fm-base"></div><div class="fm-nm"></div></div>';
+    return '<div class="fm-mini ' + m.cls + '" data-i="' + i + '"' + (m.bid ? ' data-bid="' + m.bid + '"' : "") + '><div class="fm-tags"></div><div class="fm-fig">' + m.pic + (/fm-foe/.test(m.cls) ? '<span class="fm-elm b">' + trIco("fire") + '</span><span class="fm-elm f">' + trIco("frost") + '</span><span class="fm-elm v">' + trIco("venom") + '</span><span class="fm-crack">' + FM_CRACK + "</span>" : "") + '</div>' + (m.k === "you" ? '<span class="fm-ench"></span>' : "") + '<div class="fm-base"></div><div class="fm-nm"></div></div>';
   }
   function fmSide(box, list) {
-    const key = list.map(m => m.more ? "+" : m.k + "|" + m.pic.length + "|" + m.pic.slice(0, 120)).join(",");
+    const key = list.map(m => m.more ? "+" : m.k + "|" + (m.bid || "") + "|" + m.pic.length + "|" + m.pic.slice(0, 120)).join(",");
     if (box.dataset.k !== key) { box.dataset.k = key; box.innerHTML = list.map(fmHtml).join(""); }
     list.forEach((m, i) => {
       const e = box.querySelector('[data-i="' + i + '"]'); if (!e) return;
