@@ -4702,6 +4702,11 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "202", name: "Second Reel of Flashes", date: "6 Dec 2026", items: [
+      "<b>Six more painted fight flashes</b> from Adrian. A silver streak of mist when you slip a blow with Evade, grey mist sweeping away when you break off and run, three violet embers crumbling to ash when a miss breaks your combo, iron shards and an orange flash when a foe walks onto your caltrops or a mine, and amber lightning bursting into a ring of embers when Vaelric's axe holds you at 1 HP.",
+      "<b>New boss entrances.</b> Rahdaria's bosses now open on smoke pouring up from burning walls, and the bosses of the Labyrinth of Roots and the Heart Beneath the Roots open on pale threads crawling in from the dark. The old burning-wall clip stays behind Heartflare and Flame Strike.",
+      "As before, Settings &gt; Fight flashes turns them all off, and a tap skips one."
+    ] },
     { ver: "201", name: "Under the Roof of Shields", date: "6 Dec 2026", items: [
       "<b>A new painting behind Nightmare company battles</b> from Adrian: a whole company locked under a roof of shields beneath a burning sky. A company met as a Nightmare now fights in front of it instead of the usual company field."
     ] },
@@ -7724,7 +7729,7 @@ p.fs-pick::before { content: "› "; }
     return new Promise(done => {
       let detach = null;
       const resolve = (r) => {
-        if (atk) { FOE.chain = r.ok ? Math.min(3, FOE.chain + 1) : 0; if (!FOE.rounds) { FOE.swung = true; fightTurn(); } renderFoe(); }
+        if (atk) { if (!r.ok && FOE.on && FOE.chain >= 1) fxPlay("snap"); FOE.chain = r.ok ? Math.min(3, FOE.chain + 1) : 0; if (!FOE.rounds) { FOE.swung = true; fightTurn(); } renderFoe(); }
         else if (r.ok) xpGain(3);
         done(r);
       };
@@ -7956,7 +7961,7 @@ p.fs-pick::before { content: "› "; }
     }
     if (saved) jCount("close");
     renderSheet();
-    if (saved === true) tip("axe");
+    if (saved === true) { tip("axe"); fxPlay("hold"); }
     await mech(txt, "hurt");
     if (saved === "ring") await say("The world goes black, and then the grey shell ring on your finger cracks clean through with a sound like a seed splitting, and you're breathing again, on your knees, with 1 HP. <i>Wake, and wake again.</i>");
     else if (saved) {
@@ -9690,7 +9695,7 @@ p.fs-pick::before { content: "› "; }
       await say("You let go of yourself, a little. Your hands go thin as breath, and you can see the floor through your boots.");
       await mech("Ethereal: the next " + (FOE.ether > 1 ? FOE.ether + " blows" : "blow") + " at you " + (FOE.ether > 1 ? "pass" : "passes") + " straight through.", "loot");
     } else if (a === "flare") {
-      fxPlay("boss-siege");
+      fxPlay("fire");
       await say("The blade flares like a coal you blew on.");
       await beltHurt(3, 6, mult, "Heartflare", main);
       if (t !== "fumble") FOE.blind = Math.max(FOE.blind, 1);
@@ -9730,7 +9735,7 @@ p.fs-pick::before { content: "› "; }
       await beltHurt(hot ? 8 : 4, 8, mult, "Unleash", main);
       grant("hnrage");
     } else if (a === "flame") {
-      fxPlay("boss-siege");
+      fxPlay("fire");
       await say("You draw three arrows together, and they catch before they clear the quiver: the string is smouldering, and the fire runs up the shafts to the heads. You loose all three at once.");
       if (FOE.unit) {
         const n = Math.min(FOE.hp, t === "fumble" ? 1 : t === "perfect" ? 3 : 2), keep = main ? n : Math.min(n, FOE.hp - 1);
@@ -17713,6 +17718,14 @@ p.fs-pick::before { content: "› "; }
   //          siege, the Hushfen's violet marsh-fire, creeping frost, Sulmara's glass, green fungus-light in the deep places,
   //          Selvaine's growth. Chapters without one yet play nothing.
   //   death  a pale flower closes: you die (the Bloom rule), as the "You died" line shows
+  // Second reel (2026-12-06, NEWS v202):
+  //   dodge   a silver mist streak: Evade slips a blow
+  //   retreat grey mist sweeps away: you break away from a fight
+  //   snap    three violet embers crumble to ash: a miss breaks a combo of 1 or more
+  //   trap    iron shards and an orange flash: a foe trips your caltrops or a mine (battle maps and the belt)
+  //   hold    amber lightning bursts into a ring of embers: the axe holds you at 1 HP
+  //   fire    the old burning-wall clip (was boss-siege): Heartflare and Flame Strike. boss-siege is now smoke
+  //           over burning walls, and boss-roots (pale threads crawling inward) opens the Labyrinth's bosses.
   // They also turn up where they fit: the heal swirl when you sleep at an inn, the hooded rise when the
   // Cascades wake, the burning wall behind Heartflare and Flame Strike, the frost behind Deep Rime, and
   // the lightning behind Hollow Cut.
@@ -17724,9 +17737,11 @@ p.fs-pick::before { content: "› "; }
   const WU_KEY = "labyrinth-of-roots-windup";
   const FX_CLIPS = { wind: ["fx/windup.mp4", 950], quick: ["fx/windup-quick.mp4", 250], crit: ["fx/crit.mp4", 350], kill: ["fx/killblow.mp4", 0], heal: ["fx/heal.mp4", 0], level: ["fx/levelup.mp4", 0], rise: ["fx/dread.mp4", 0],
     "boss-sea": ["fx/boss-sea.mp4", 0], "boss-siege": ["fx/boss-siege.mp4", 0], "boss-fen": ["fx/boss-fen.mp4", 0], "boss-frost": ["fx/boss-frost.mp4", 0],
-    "boss-glass": ["fx/boss-glass.mp4", 0], "boss-deep": ["fx/boss-deep.mp4", 0], "boss-jungle": ["fx/boss-jungle.mp4", 0], death: ["fx/death.mp4", 1400], vassal: ["fx/vassal.mp4", 0, "solid"] };
+    "boss-glass": ["fx/boss-glass.mp4", 0], "boss-deep": ["fx/boss-deep.mp4", 0], "boss-jungle": ["fx/boss-jungle.mp4", 0], death: ["fx/death.mp4", 1400], vassal: ["fx/vassal.mp4", 0, "solid"],
+    "boss-roots": ["fx/boss-roots.mp4", 0], fire: ["fx/fire.mp4", 0], dodge: ["fx/dodge.mp4", 0], retreat: ["fx/retreat.mp4", 0],
+    snap: ["fx/snap.mp4", 0], trap: ["fx/trap.mp4", 0], hold: ["fx/hold.mp4", 0] };
   // Which boss entrance each chapter (CHAPTERS slug) gets. New region clips go here.
-  const BOSS_FX = { hushfen: "boss-fen", carrowmere: "boss-sea", sounding: "boss-sea", tithe: "boss-sea", rahdaria: "boss-siege", rime: "boss-frost",
+  const BOSS_FX = { labyrinth: "boss-roots", heart: "boss-roots", hushfen: "boss-fen", carrowmere: "boss-sea", sounding: "boss-sea", tithe: "boss-sea", rahdaria: "boss-siege", rime: "boss-frost",
     assize: "boss-glass", corrach: "boss-deep", undermoon: "boss-deep", hand: "boss-jungle", table: "boss-jungle" };
   const wuOn = () => { try { const v = localStorage.getItem(WU_KEY); if (v) return v === "1"; } catch (e) {} try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
   // Adrian (2026-11-29): shorter flashes. Every clip plays at FX_RATE, holds shrink to match, and none stays up
@@ -20980,6 +20995,7 @@ p.fs-pick::before { content: "› "; }
     let [n, sd] = M.dice;
     if (M.fx === "shade" && F.shade) n *= 2;
     if (!["cold", "poison", "psychic", "necrotic"].includes(M.type)) blastFx(M.type === "fire" ? 1 : .7);
+    fxPlay("trap");
     await say("The " + M.name + " goes off under " + (F.heads ? "them" : "it") + ".");
     if (F.heads) { const h = Math.min(FOE.hp, d(2) + (n >= 3 ? 1 : 0)); foeHit(h); await mech(M.name + ": " + h + " down.", "loot"); }
     else await foeBurst(n, sd, 0, M.name);
@@ -26848,7 +26864,7 @@ p.fs-pick::before { content: "› "; }
   }
   async function fdTrip(F, st, u) {
     const fd = st.fd, key = u.x + "," + u.y, tr = fd.traps[key];
-    delete fd.traps[key]; fdState().traps++; grant("fdtrap");
+    delete fd.traps[key]; fdState().traps++; grant("fdtrap"); fxPlay("trap");
     fdDraw(st);
     const isWd = u === fd.wd;
     if (isWd) {
@@ -27878,7 +27894,7 @@ p.fs-pick::before { content: "› "; }
       } else if (c === "escape") {
         const R = escRoll(F);
         const r = await check({ label: "Agility check (breaking away)" + (R.plate ? " (in plate)" : ""), mod: R.mod, dc: escapeDc(F, st), dis: R.dis, adv: R.adv, cta: R.horse ? "Ride" : "Run" });
-        if (r.ok) { st.fled = "you"; await say(horseOk(F.reg) ? "You get a foot in the stirrup and " + horseName() + " is moving before you're up. It doesn't follow far." : "You feint high, drop low, and you're past it and running. It doesn't follow far."); }
+        if (r.ok) { st.fled = "you"; fxPlay("retreat"); await say(horseOk(F.reg) ? "You get a foot in the stirrup and " + horseName() + " is moving before you're up. It doesn't follow far." : "You feint high, drop low, and you're past it and running. It doesn't follow far."); }
         else { st.tries = (st.tries || 0) + 1; st.winded = true; await say("It sees you go and cuts you off. You're still in this."); await mech("Locked in: its next swing has advantage, and the next try is 1 harder.", "hurt"); }
       } else if (c === "cls") {
         await clFightDo(F, st);
@@ -28175,7 +28191,7 @@ p.fs-pick::before { content: "› "; }
     let bonus = (o.atk ?? F.atk) - (F.hesk && hasGear("lamp") ? 2 : 0) - (F.hesk && S.song >= 1 ? 1 : 0) - (F.road && hasMark("tally") ? 1 : 0);
     if (st.evade) {
       const ev = evadeChance();
-      if (d(100) <= ev) { await say(["You sway back and the blow goes past your chin.", "You turn side-on, and it slides off nothing.", "You drop low and roll, and it bites the ground where you were."][d(3) - 1]); await mech("Evaded (" + ev + "%). It's left open: you counter next turn.", "loot"); st.counter = true; await cxDodged(F, st); return false; }
+      if (d(100) <= ev) { fxPlay("dodge"); await say(["You sway back and the blow goes past your chin.", "You turn side-on, and it slides off nothing.", "You drop low and roll, and it bites the ground where you were."][d(3) - 1]); await mech("Evaded (" + ev + "%). It's left open: you counter next turn.", "loot"); st.counter = true; await cxDodged(F, st); return false; }
       await mech("You read it wrong. (Evade failed: " + ev + "%" + (ev < EVADE ? ", weighed down" : "") + ".)", "hurt");
     }
     if (st.brace) st.counter = true;
@@ -28792,7 +28808,7 @@ p.fs-pick::before { content: "› "; }
       turn: async (F, st) => {
         if (st.round % 3) return;
         await say("Its belly flares white, and it opens its mouth and breathes out a roar of cinders.");
-        if (st.evade && d(100) <= EVADE) await mech("You throw yourself flat and the cinders pass over you. Evaded (" + EVADE + "%).", "loot");
+        if (st.evade && d(100) <= EVADE) { fxPlay("dodge"); await mech("You throw yourself flat and the cinders pass over you. Evaded (" + EVADE + "%).", "loot"); }
         else await hurt(2, 6, "fire", "The cinders wash over you.");
         st.evade = false; return "done";
       }
@@ -53621,7 +53637,7 @@ p.fs-pick::before { content: "› "; }
       if (!o.escapable) { log(spar ? "You lower your blade and step back. The bout is theirs." : "You throw down your blade.", "f"); return finish(false, { yielded: true }); }
       st.phase = "wait"; draw();
       const r = await check({ label: "Agility check (breaking away)", mod: 2 + Math.floor(lvk() / 8) + (S.shadow ? 1 : 0), dc: escapeDc(null, st), cta: "Run" });
-      if (r.ok) { log("You beat the blade aside and you're gone.", "s"); return finish(false, { fled: true }); }
+      if (r.ok) { fxPlay("retreat"); log("You beat the blade aside and you're gone.", "s"); return finish(false, { fled: true }); }
       st.tries++; st.back = true; log("They cut you off. Their next attack comes at your back, faster and harder.", "f");
       foeTurn();
     };
