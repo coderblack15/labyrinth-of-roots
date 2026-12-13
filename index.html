@@ -4800,7 +4800,8 @@ p.fs-pick::before { content: "› "; }
   const NEWS = [
     { ver: "212", name: "Ashford, Painted", date: "13 Dec 2026", items: [
       "<b>Adrian's first Ashford paintings.</b> The waystone with its name scraped off, the Hollow Hundred, Ursel Hode at her door, the wicklings in the Wickways, and the Hollower herself as her fight begins.",
-      "<b>Soot-stags and hollowlings stand on the fight mat</b> as painted figures, and the hollowlings have a painting in the bestiary."
+      "<b>Soot-stags and hollowlings stand on the fight mat</b> as painted figures, and the hollowlings have a painting in the bestiary.",
+      "<b>Five Ashford fight flashes:</b> the split mouth opening with every growl, the wicklings running when the Hollower picks her side, your animal bolting into the trunks, the Hollower rising out of the husks as her fight begins, and the Hundred lighting up blue-green when it's over."
     ] },
     { ver: "211", name: "A Coin a Word", date: "8 Dec 2026", items: [
       "<b>Rimehold, rewritten.</b> The ninth of the chapter rewrites. Every puzzle, ring, Twin, offer and ending is still there.",
@@ -17992,10 +17993,12 @@ p.fs-pick::before { content: "› "; }
     snap: ["fx/snap.mp4", 0], trap: ["fx/trap.mp4", 0], hold: ["fx/hold.mp4", 0],
     // Adrian's 6 Dec reel (update 208): block, bleed, rout, and boss entrances for the chapters that had none.
     block: ["fx/block.mp4", 0], bleed: ["fx/bleed.mp4", 0], rout: ["fx/rout.mp4", 0],
-    ...Object.fromEntries(["desert", "carrowmere", "lastwell", "noon", "hinge", "unmapped", "welling", "summons", "cases"].map(k => ["boss-" + k, ["fx/boss-" + k + ".mp4", 0]])) };
+    ...Object.fromEntries(["desert", "carrowmere", "lastwell", "noon", "hinge", "unmapped", "welling", "summons", "cases"].map(k => ["boss-" + k, ["fx/boss-" + k + ".mp4", 0]])),
+    // Adrian's Ashford reel (update 212): the growl, the lights running, the animal bolting, the Hollower rising, the Hundred lit.
+    ...Object.fromEntries(["af-growl", "af-lights", "af-bolt", "af-lit", "boss-ash"].map(k => [k, ["fx/" + k + ".mp4", 0]])) };
   // Which boss entrance each chapter (CHAPTERS slug) gets. New region clips go here.
   const BOSS_FX = { labyrinth: "boss-roots", heart: "boss-roots", hushfen: "boss-fen", carrowmere: "boss-carrowmere", sounding: "boss-sea", tithe: "boss-sea", rahdaria: "boss-siege", rime: "boss-frost",
-    assize: "boss-glass", corrach: "boss-deep", undermoon: "boss-deep", hand: "boss-jungle", table: "boss-jungle", ash: "boss-deep",
+    assize: "boss-glass", corrach: "boss-deep", undermoon: "boss-deep", hand: "boss-jungle", table: "boss-jungle", ash: "boss-ash",
     desert: "boss-desert", lastwell: "boss-lastwell", noon: "boss-noon", hinge: "boss-hinge", unmapped: "boss-unmapped", welling: "boss-welling", summons: "boss-summons", cases: "boss-cases" };
   const wuOn = () => { try { const v = localStorage.getItem(WU_KEY); if (v) return v === "1"; } catch (e) {} try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
   // Adrian (2026-11-29): shorter flashes. Every clip plays at FX_RATE, holds shrink to match, and none stays up
@@ -66010,6 +66013,7 @@ p.fs-pick::before { content: "› "; }
     if (why) await mech(why + " " + nvName() + "'s nerve −" + n + ".", "hurt");
     if (st.nv > 0) return;
     st.nvOut = 2; af().bolts++; renderNv();
+    fxPlay("af-bolt");
     await say(nvPets().length > 1 ? nvName() + " break all at once, yelping, and run: out of the fight, into the black trunks, anywhere that isn't here." : nvName() + " breaks, yelping, and bolts: out of the fight, into the black trunks, anywhere that isn't here.");
     await mech(nvName() + " ran: out of the fight for 2 turns.", "hurt");
   }
@@ -66067,6 +66071,7 @@ p.fs-pick::before { content: "› "; }
   // The growl: one of the recorded takes, and a jolt and a line for anyone with the sound off.
   async function growlWarn(line) {
     SND.growl();
+    fxPlay("af-growl");
     document.body.classList.remove("af-jolt"); void document.body.offsetWidth; document.body.classList.add("af-jolt");
     setTimeout(() => document.body.classList.remove("af-jolt"), 1200);
     tip("afgrowl");
@@ -66729,6 +66734,7 @@ p.fs-pick::before { content: "› "; }
         if (st.round >= 2 && st.round % 2 === 0) {
           const k = ["left", "right", "below"][d(3) - 1], Sd = AF_SIDES[k];
           st.afTell = k;
+          await fxPlay("af-lights");
           const told = nvPets().length && !nvGone(st);
           await say(told ? Sd[1] : "Somewhere, the lights go out and run. You can't see where.");
           if (told) await say(nvName() + " " + (nvPets().length > 1 ? "have" : "has") + " seen it too: " + (nvPets().length > 1 ? "their" : nvThey() === "she" ? "her" : "his") + " head snaps " + (k === "below" ? "down" : "round to the " + k) + ".");
@@ -66793,6 +66799,7 @@ p.fs-pick::before { content: "› "; }
     tacReg = "ash";
     if (A.end !== "led") await say("You come up the kiln-road into Smeath " + ({ exposed: "and the village is waiting for you in the street, all of them, with lamps", denied: "and Mabbot Gorrow is waiting at the top of the shaft with her arms folded, and lets you pass", paid: "and nobody is waiting, which is what you were paid for", with: "with Mabbot Gorrow climbing behind you, black to the elbows" }[A.gorrow] || "") + ". The floors have stopped humming. That night, one at a time, the dogs come home.");
     else await say("Smeath is gone. Where the kilns stood there's a long raw scar along the stream, and a smell of smoke and old earth, and a silence. The people of Smeath stand up on the slag with what they carried out, and look at it, and at you.");
+    fxPlay("af-lit");
     await say("Ashford, when you walk back through it, is " + ({ slain: "quiet. Dead quiet. No moan in the trunks, no growl, no hum: just wind going over the open tops of a hundred hollow trees, like breath over the mouths of empty bottles. But the wicklings have come up out of the roots, all of them, and at night every trunk in the Hundred is lit blue-green from inside, like a hundred lanterns.", sleep: "breathing. The trunks moan, softly, all together, slow, like something sleeping, and the wicklings light them, and the brazier in the ring of stones is burning, and somebody has to keep it burning. Somebody always will now.", led: "silent. The moaning stopped the night she went up the kiln-road. The wicklings have come up into the trunks. And here and there in the ash, round the hollow trees, small green things are coming up." }[A.end]));
     // keeping the hearth
     if (A.end === "sleep") {
