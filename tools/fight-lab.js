@@ -118,6 +118,8 @@ window.__lab = (() => {
       // Read the foe (2026-11-20): a wind-up or howl it can see gets a heavy blow (which staggers it), else a Brace.
       if (FOE.g && ev("typeof tellKnown") === "function") {
         const g = FOE.g, w = ev("gWindNext")(g) && ev("tellKnown")(g, "wind"), hw = ev("gHowlNext")(g) && ev("tellKnown")(g, "howl");
+        // The Pulled Blow (2026-12-26): a feint it can catch (its feet aren't set) gets a plain swing, not a bite.
+        if ((w || hw) && g.feint && g.fhint && has("atk")) return "atk";
         if ((w || hw) && has("g-heavy")) return "g-heavy";
         if (w && has("hbrace")) return "hbrace";
       }
