@@ -490,6 +490,7 @@ body.on-road .gate-film { display: none; }
   position: relative; padding: 15px; margin: 14px 4px 1.6em; border-radius: 3px;
   background: radial-gradient(ellipse at 50% 40%, #241d15, #0d0a07 80%);
   box-shadow: 0 0 0 1px #0a0806, 0 0 0 4px #33271a, 0 0 0 5px #8a6c3a, 0 0 0 7px #120e0a, 0 12px 34px rgba(0,0,0,.65), inset 0 0 22px rgba(0,0,0,.85); }
+.story .scene-pic video { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 1px; border: 1px solid rgba(216,181,106,.55); box-shadow: 0 0 0 3px #0c0907, 0 0 14px rgba(0,0,0,.7); background: #0c0907; }
 .story .scene-pic.framed img { border-radius: 1px; border: 1px solid rgba(216,181,106,.55); box-shadow: 0 0 0 3px #0c0907, 0 0 14px rgba(0,0,0,.7); }
 .story .scene-pic.framed .fc { position: absolute; width: 64px; height: 64px; background: var(--fc) no-repeat center / contain; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.9)); }
 .story .scene-pic.framed .fc.tl { top: -7px; left: -7px; }
@@ -30083,6 +30084,7 @@ p.fs-pick::before { content: "› "; }
     dread: { n: "Hollowstare", ep: ["Hollowstare", "the Dread"], d: "On the first round and every fourth after, it looks at you: a Wisdom save, or 1d6 psychic and disadvantage on your next swing." }
   };
   const NMD_KEYS = Object.keys(NMD_AB);
+  const NMD_CLIPS = ["hound", "mastiff", "ashwraith", "chainwight", "sootstag"];
   // What it calls itself after each time it gets away from you. The cause picks the title.
   const NMD_TTL = { ran: ["Who Got Away", "the Twice-Fled", "Who Always Runs"], you: ["Who Ran You Off", "Who Saw Your Back", "Who Owns This Road"], beat: ["Who Put You Down", "Your Bane", "Who Can't Be Killed"] };
   let nmdPend = null, nmdNext = null;
@@ -30268,8 +30270,20 @@ p.fs-pick::before { content: "› "; }
   async function nmdIntro(N, B) {
     tip("named");
     // Adrian's painting of this kind's champion (art/sc_nmd_<kind>.webp, list in the project's art/named-creatures-paintings.md), when painted.
+    // Five kinds also have Adrian's animated version (fx/nmd-<kind>.mp4, 400 x 600, no sound): it plays in the frame,
+    // over the painting, unless fight flashes are off (Settings) or the device asks for reduced motion.
     const pk = picVariant("sc_nmd_" + N.bid);
-    if (PIC_SRC[pk]) add(framedPic(picUrl(pk), PIC_ALT[pk] || nmdName(N), nmdName(N) + (nmdTitle(N) ? ", " + nmdTitle(N) : ""), "portrait"));
+    if (PIC_SRC[pk]) {
+      const alt = PIC_ALT[pk] || nmdName(N), f = framedPic(picUrl(pk), alt, nmdName(N) + (nmdTitle(N) ? ", " + nmdTitle(N) : ""), "portrait");
+      if (NMD_CLIPS.includes(N.bid) && wuOn()) {
+        const v = document.createElement("video");
+        Object.assign(v, { src: "fx/nmd-" + N.bid + ".mp4", poster: picUrl(pk), muted: true, autoplay: true, loop: true, playsInline: true });
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-label", alt);
+        f.querySelector("img").replaceWith(v);
+        const p = v.play && v.play(); if (p && p.catch) p.catch(() => {});
+      }
+      add(f);
+    }
     const kind = B.name.toLowerCase().replace(/s$/, "");
     if (!N.met) await say("There's a name for this one on every milestone between here and the last town, scratched in by people who got away from it: <b>" + nmdName(N) + "</b>. A " + kind + ", they say, but not like the others. And there it is, in the road, as if it read the posts too.");
     else if (N.from) { await say("You know that shape. <b>" + nmdName(N) + "</b> has followed you all the way from " + REGIONS[N.from] + ", and the wounds you gave it there are still open."); delete N.from; }
