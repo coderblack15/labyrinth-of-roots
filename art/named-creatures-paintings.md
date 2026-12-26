@@ -1,5 +1,7 @@
 # Named creatures: painting list (26 Dec 2026)
 
+**All 36 painted (Adrian, 26 Dec 2026) and in the game.**
+
 One painting per kind of road beast that can turn up as a named creature (Names on the Road, NEWS v218). Each named creature of that kind shows this painting when you first meet it. Tall (portrait, 2:3) works best. Name files by number, e.g. `88.png` or `88 knot-hound.jpg`, and put them in one folder: `python3 tools/add-paintings.py FOLDER` drops them into the game (art/sc_nmd_<kind>.webp).
 
 Every prompt is an original design: a bigger, older, scarred champion of its kind, the sort the roadside names. A crude bounty notice nailed to a milestone somewhere in the picture ties the set together.
