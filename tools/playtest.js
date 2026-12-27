@@ -19,7 +19,8 @@
 //              tools/playtest-setups/eye-command.js on a save from the roads back
 //
 // Output (in --out, default ./playtest-<seed>): log.txt (every click, with HP and the foe),
-// save-partN.json at the start of each part, errors.txt, hang.txt, and final.json.
+// save-partN.json at the start of each part, errors.txt, hang.txt, and final.json. Unresolved pronoun tokens
+// and broken text ("undefined", "NaN", "[object Object]") on the page count as errors.
 // Exit code: 0 finished or out of steps, 1 script errors, 2 soft-lock, 3 hang.
 // Known slow spots that aren't bugs: the forged-orders puzzle in Rahdaria (Part LX) only checks when exactly
 // three are marked, so random toggling can take thousands of clicks; use --prefer or --from a later save.
@@ -109,6 +110,7 @@ const EXIT = /leave|move on|carry on|go on|onward|continue|set out|press on|head
   const log = fs.createWriteStream(path.join(out, "log.txt"));
   const counts = {};
   let lastPart = -1, idle = 0, partSteps = 0, downSteps = 0;
+  const seenBad = new Set();
   for (let step = 0; step < MAX; step++) {
     const r = await guard(page.evaluate((POOL) => {
       const pool = eval(POOL), g = window.__g, S = g.S, story = document.getElementById("story");
@@ -131,6 +133,9 @@ const EXIT = /leave|move on|carry on|go on|onward|continue|set out|press on|head
     // Pronoun tokens ({he}, {g:a|b|c}) should never reach the page unresolved.
     const tok = /\{(g:[^{}]*|[Hh](?:e|im|is|ers|imself|e's|e'd|e'll))\}/.exec(r.tail + " " + r.labels.join(" "));
     if (tok) { console.log("UNRESOLVED TOKEN " + tok[0] + " at S.part " + r.part + ": " + r.tail.slice(-200)); errors.push("token " + tok[0]); }
+    // Broken text: a missing field or a sum gone wrong shows up as "undefined", "NaN" or "[object Object]".
+    const bad = /\bundefined\b|\bNaN\b|\[object \w+\]/.exec(r.tail + " " + r.labels.join(" "));
+    if (bad && !seenBad.has(r.part + bad[0] + r.tail.slice(-60))) { seenBad.add(r.part + bad[0] + r.tail.slice(-60)); console.log("BROKEN TEXT \"" + bad[0] + "\" at S.part " + r.part + ": " + r.tail.slice(-240).replace(/\s+/g, " ")); errors.push("text " + bad[0] + " at part " + r.part); }
     // A foe left at 0 HP with the fight still on means the fight's ending threw: the page only offers
     // the empty sheet buttons from then on, so it would loop for ever without tripping the idle check.
     if (/ 0\/\d+$/.test(r.foe) && ++downSteps > 150) { console.log("SOFT-LOCK at S.part " + r.part + ": " + r.foe + " is down but the fight never ended."); log.write("SOFT-LOCK (foe down, fight still on)\n"); return finish(2); }
