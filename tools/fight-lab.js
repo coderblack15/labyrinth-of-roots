@@ -16,6 +16,8 @@
 //             and bandages. Run both: the gap between them is what reading the fight is worth.
 //   --from    a save (a playtest save-partN.json) to build the hero from; its level/HP are then rescaled
 //   --file    another copy of the game (e.g. main's index.html, to compare before and after a change)
+//   --timeout ms a fight may take before it counts as stuck (default 20000; named creatures and long boss fights need more)
+//   --calm    the Cascades stilled: no Nightmares, even past level 40 (the hero reaches 40 with them running)
 //   --isak    put Isak Corrow in the company at this trust (0-5), optionally with a stance: --isak 3,anvil
 //   LABDBG=1  print every choice and each fight's story (use with --n 1)
 //
@@ -166,6 +168,7 @@ window.__lab = (() => {
       for (const T of TT[b] || []) { while (left > 0 && (S.cl.tal[T.id] || 0) < T.max && ev("vcTalSpent")(b) >= ev("VC_ROW_AT")[T.row]) { S.cl.tal[T.id] = (S.cl.tal[T.id] || 0) + 1; left--; if (T.k === "hp") S.maxHp += 3; } } }
     if (window.__isak) { const [tr, lock] = window.__isak.split(","); S.co = { burr: null, merc: "", loyal: {}, sworn: [], post: "", seen: false, isak: { tr: +tr, how: "show", q: {}, gift: {}, gave: 0, seen: null, sty: { hit: 0, guard: 0, kit: 0 }, st: lock || "wall", lock: lock || "", reads: {}, took: 0, turned: 0, campAt: 1e9 } }; }
     S.hp = S.maxHp; S.gemsSpent = false; S.bleed = [];
+    if (window.__calm) S.cascade = false;
     ev("renderSheet()");
     return S;
   }
@@ -182,7 +185,7 @@ window.__lab = (() => {
       try {
         F = ev("(" + sc.make + ")")();
         ev("FOE.lk = null");
-        const r = await Promise.race([ev("(" + sc.go + ")")(F), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 20000))]);
+        const r = await Promise.race([ev("(" + sc.go + ")")(F), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), window.__tmo || 20000))]);
         const FF = window.__F || F; const won = r === undefined ? !(FF.fled || FF.overtaken) : !!r;
         out.win += won ? 1 : 0;
         out.rounds += (F.__rounds || window.__rounds || 0);
@@ -227,6 +230,18 @@ const SCEN = [
   ["Table: Concern in the hall", 40, { make: "() => CONCERN({ name: 'The Brindle Concern', heads: 3, unit: 'man|men', boss: false })", go: "async (F) => { " + ROUNDS + " await hkFight(F); }" }],
   ["Table: Wrayburn", 40, { make: "() => CONCERN({ name: 'Corisande Wrayburn', hp: 36, ac: 15, atk: 7, n: 1, s: 10, type: 'piercing', who: 'Wrayburn', whoShort: 'Wrayburn', person: true })", go: "async (F) => { " + ROUNDS + " await hkFight(F); }" }],
   ["Table: the Eldest Pruner", 40, { make: "() => ({})", go: "async () => { S.tb = null; tb(); const real = hkFight; hkFight = async (F) => { window.__F = F; const b = F.before; F.before = async (st) => { window.__rounds = st.round; if (b) return b(st); }; try { return await real(F); } finally { hkFight = real; } }; await tbEldest(); return FOE.hp <= 0; }" }],
+  // The three newest chapter bosses, by their numbers only (their tells and endings aren't modelled; the Wanderstone's
+  // fight can end at 60% of its HP by turning the Waymeet or sealing it in, so "lost" there is the cost of slaying it)
+  ["Boss: the Eldest Pruner (numbers)", 40, plain({ name: "The Eldest Pruner", hp: 50, ac: 15, atk: 8, n: 2, s: 6, type: "slashing", reg: "table", boss: true })],
+  ["Boss: the Hollower (numbers)", 41, plain({ name: "The Hollower", hp: 62, ac: 15, atk: 8, n: 2, s: 8, type: "piercing", reg: "ash", boss: true })],
+  ["Boss: the Bramble Sow (numbers)", 42, plain({ name: "The Bramble Sow", hp: 60, ac: 14, atk: 7, n: 2, s: 6, type: "piercing", reg: "grove", boss: true })],
+  ["Boss: the Wanderstone (numbers)", 44, plain({ name: "The Wanderstone", hp: 90, ac: 16, atk: 8, n: 2, s: 8, type: "bludgeoning", reg: "strew", boss: true })],
+  // The newest road creatures (Ashford, the Grove, the Strewing) through meetBeast, as the roads back meet them
+  ["Strewing shagback", 43, { make: "() => ({})", go: "async () => { S.noField = true; S.nmd = { list: [], dry: -99, seq: 0 }; await meetBeast('strew', { forced: true, pick: 'shagback' }); return FOE.hp <= 0; }" }],
+  ["Ashford soot-stag (plain)", 41, { make: "() => ({})", go: "async () => { S.noField = true; S.nmd = { list: [], dry: -99, seq: 0 }; await meetBeast('ash', { forced: true, pick: 'sootstag' }); return FOE.hp <= 0; }" }],
+  // Names on the Road (NEWS v218): a fresh named beast (2 abilities), and one on its last return (4 abilities, won't run)
+  ["Named beast (fresh)", 41, { make: "() => ({})", go: "async () => { S.noField = true; S.nmd = null; const N = nmdMake('ash', beastById('sootstag')); await meetBeast('ash', { forced: true, named: N.k }); return FOE.hp <= 0; }" }],
+  ["Named beast (3rd return)", 41, { make: "() => ({})", go: "async () => { S.noField = true; S.nmd = null; const N = nmdMake('ash', beastById('sootstag')); N.met = 3; N.up = 3; N.ttl = ['Who Got Away', 'the Twice-Fled', 'Who Always Runs']; while (N.ab.length < 4) { const f = NMD_KEYS.filter(a => !N.ab.includes(a)); N.ab.push(f[d(f.length) - 1]); } await meetBeast('ash', { forced: true, named: N.k }); return FOE.hp <= 0; }" }],
   // A real road creature through meetBeast (for the Kithcaller, the taming: did it join?)
   ["Tame a road creature", 20, { make: "() => ({})", go: "async () => { const n0 = (S.cl && S.cl.kith || []).length; await meetBeast('glass', { forced: true }); return !S.cl || S.cl.k !== 'kith' || (S.cl.kith || []).length > n0 || FOE.hp <= 0; }" }],
 ];
@@ -248,6 +263,8 @@ const SCEN = [
   if (process.env.LABDBG) await page.evaluate(() => { window.__dbg = true; });
   if (ISAK) await page.evaluate((v) => { window.__isak = v; }, ISAK);
   if (TAL !== "") await page.evaluate((v) => { window.__tal = v; }, TAL);
+  if (arg("timeout", null)) await page.evaluate((v) => { window.__tmo = v; }, +arg("timeout"));
+  if (process.argv.includes("--calm")) await page.evaluate(() => { window.__calm = true; });
   await page.evaluate(fs_lab_chief());
   const base = FROM ? JSON.parse(fs.readFileSync(FROM, "utf8")) : null;
   const results = [];

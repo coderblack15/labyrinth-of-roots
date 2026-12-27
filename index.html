@@ -4889,6 +4889,12 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "221", name: "A Second Look", date: "27 Dec 2026", items: [
+      "<b>A polish pass over the newest roads</b>, from Adrian's ask: Ashford, the Green Bough Adventurers, the Waymeet and the quiet labyrinth, feints, named creatures and the Turning House, played through again by the test bot and the fight lab.",
+      "<b>The Wanderstone gets a fair start.</b> The two Weeping Rooms could leave you at a sliver of your HP right before the Wanderstone. Now a room takes at most about a third of you, and a dry shelf of root before the chamber lets you catch your breath (back up to 60% if you're below it).",
+      "<b>Named creatures' poison and stare.</b> Blackvenom and Hollowstare were taking a full blow's level bonus on every tick, so one bite could cost fifty HP late on. They grow in dice now, the way bleeds do.",
+      "<b>The Turning House.</b> A first-time tip says what turning keeps and what waits for you. Straight after you've paid Dame Tull, the talent card can be started over for free. Leaving the Rootsinger now always puts the axe back in your hand."
+    ] },
     { ver: "220", name: "The Turning House", date: "27 Dec 2026", items: [
       "<b>Change your calling.</b> Every town on the roads back has a Turning House now, from Adrian's ask. Dame Corisande Tull, who once taught every way there is of carrying the axe, will turn you for 500 gold: take up a different calling and keep your level, gold and gear, with the new calling's kit, a fresh path and your talent points back to spend.",
       "<b>Or walk it again.</b> For the same 500 gold, stay what you are, choose your path again and get every talent point back.",
@@ -30176,13 +30182,13 @@ p.fs-pick::before { content: "› "; }
     gut: { n: "Gutting Bite", ep: ["the Gutter", "Redmaw"], d: "Its blows open you up: most of them leave you bleeding, and they hit a little harder." },
     crack: { n: "Skullcrack", ep: ["Skullcrack", "the Hammer"], d: "Every third round it rears back and brings down a blow with two more dice. You see it coming: Brace or Evade." },
     knit: { n: "Knits Back", ep: ["Knitbone", "the Mending"], d: "It heals a little at the start of every round. Hit it hard and keep hitting." },
-    venom: { n: "Blackvenom", ep: ["Blackvenom", "Sourtooth"], d: "A blow that lands poisons you: 1d4 poison at the start of each of the next 3 rounds, and every new blow starts it again." },
+    venom: { n: "Blackvenom", ep: ["Blackvenom", "Sourtooth"], d: "A blow that lands poisons you: poison at the start of each of the next 3 rounds (1d4, a die more for every 15 levels), and every new blow starts it again." },
     hide: { n: "Stonehide", ep: ["Stonehide", "the Shell"], d: "3 more AC than its kind." },
     frenzy: { n: "Frenzy", ep: ["the Frenzied", "Wildeye"], d: "Below half its HP it attacks twice a turn." },
     howl: { n: "Packcall", ep: ["Packmother", "the Caller"], d: "The first time it's badly hurt it calls its kind: a smaller bite joins its next 3 moves." },
     blind: { n: "Eyeraker", ep: ["Eyeraker", "Grit-spitter"], d: "On the second round and every fourth after, it goes for your eyes: an Agility save, or you're Blinded." },
     grip: { n: "Lockjaw", ep: ["Lockjaw", "the Clamp"], d: "When it lands a blow it hangs on: your next swing is at disadvantage, and breaking away gets harder." },
-    dread: { n: "Hollowstare", ep: ["Hollowstare", "the Dread"], d: "On the first round and every fourth after, it looks at you: a Wisdom save, or 1d6 psychic and disadvantage on your next swing." }
+    dread: { n: "Hollowstare", ep: ["Hollowstare", "the Dread"], d: "On the first round and every fourth after, it looks at you: a Wisdom save, or psychic damage (1d6, a die more for every 12 levels) and disadvantage on your next swing." }
   };
   const NMD_KEYS = Object.keys(NMD_AB);
   const NMD_CLIPS = ["hound", "mastiff", "ashwraith", "chainwight", "sootstag"];
@@ -30265,9 +30271,15 @@ p.fs-pick::before { content: "› "; }
       }
     };
     F.onHit = async (st) => {
-      if (nmdHas(N, "venom")) { const was = st.nmdVen > 0; st.nmdVen = 3; await mech(was ? "Blackvenom: the poison starts over, 3 more rounds." : "Blackvenom: it's in your blood. 1d4 poison at the start of each of the next 3 rounds.", "hurt"); }
+      if (nmdHas(N, "venom")) { const was = st.nmdVen > 0; st.nmdVen = 3; await mech(was ? "Blackvenom: the poison starts over, 3 more rounds." : "Blackvenom: it's in your blood. " + (1 + Math.floor(lvk() / 15)) + "d4 poison at the start of each of the next 3 rounds.", "hurt"); }
       if (nmdHas(N, "grip") && FOE.hp > 0) { st.dis = true; st.tries = (st.tries || 0) + 1; await mech("Lockjaw: it hangs on. Your next swing is at disadvantage, and breaking away is 1 harder.", "hurt"); }
     };
+  }
+  // Blackvenom and Hollowstare aren't blows: they grow with you in dice, the way bleeds do, instead of taking the
+  // whole level (and Nightmare) bonus a blow gets on every tick (that made one bite cost ~50 HP at level 40).
+  async function nmdSting(per, sides, type, why) {
+    const lv0 = FOE.lvd; FOE.lvd = false;
+    try { await hurt(1 + Math.floor(lvk() / per), sides, type, why); } finally { FOE.lvd = lv0; }
   }
   async function nmdRound(F, st, N, reg) {
     const tier = TIER[reg] || 0, r = st.round;
@@ -30275,11 +30287,11 @@ p.fs-pick::before { content: "› "; }
       const n = Math.min(FOE.max - FOE.hp, d(4) + Math.floor(lvk() / 6)); FOE.hp += n; renderFoe(); F.nmdHp = FOE.hp;
       await mech("Knits Back: its wounds pull shut. It heals " + n + ".", "hurt");
     }
-    if (st.nmdVen > 0) { st.nmdVen--; await hurt(1, 4, "poison", "Blackvenom burns in your blood."); if (st.fled) return; }
+    if (st.nmdVen > 0) { st.nmdVen--; await nmdSting(15, 4, "poison", "Blackvenom burns in your blood."); if (st.fled) return; }
     if (nmdHas(N, "dread") && (r === 1 || (r > 1 && r % 4 === 1))) {
       await say("It stops, and looks at you, and for a moment there's nothing behind its eyes at all: just the road, going on without you.");
       const w = await check({ label: "Wisdom save (Hollowstare)", mod: 2 + lvAC(), dc: 13 + Math.floor(tier / 4), cta: "Look away" });
-      if (!w.ok) { await hurt(1, 6, "psychic", "You can't look away."); st.dis = true; await mech("Hollowstare: your next swing is at disadvantage.", "hurt"); if (st.fled) return; }
+      if (!w.ok) { await nmdSting(12, 6, "psychic", "You can't look away."); st.dis = true; await mech("Hollowstare: your next swing is at disadvantage.", "hurt"); if (st.fled) return; }
     }
     if (nmdHas(N, "blind") && (r === 2 || (r > 2 && r % 4 === 2))) {
       await say("It goes for your eyes: claws, grit, spit, whatever it has.");
@@ -38370,6 +38382,7 @@ p.fs-pick::before { content: "› "; }
   // S.cl.was = callings you've worn before, S.cl.turns = how many times you've turned; both stay.
   const TURN_COST = 500;
   const CL_KIT_HP = { axe: 6, bloom: 4 };
+  Object.assign(TIPS, { turning: ["The Turning House", "For " + TURN_COST + " gold, Dame Tull will turn you. <b>A different calling</b>: your level, gold and gear stay, and you get the new calling's kit, a path to pick and your talent points to spend. <b>Your own calling again</b>: pick your path afresh, with every talent point back. A calling you leave isn't lost: its path, talents, kith and songs wait in her yard and come back whole if you turn back to it. Just want your talent points back? A teacher will unlearn them for 10 gold a point."] });
   const clWasTxt = () => (S.cl && S.cl.was || []).filter(k => k !== S.cl.k && CALLINGS[k]).map(k => CALLINGS[k].name).join(", ");
   function clTurnOpts(T) {
     if (!cl() || T.kind !== "town") return [];
@@ -38413,7 +38426,7 @@ p.fs-pick::before { content: "› "; }
       const old = JSON.parse(JSON.stringify(S.cl)); delete old.was; delete old.turns;
       S.clKept[from] = old;
       S.gear = (S.gear || []).filter(g => g !== CALLINGS[from].gear);
-      if (from === "voice" && vcStone()) S.wpn = "axe";
+      if (from === "voice") { const L = lootOf(S.wpn); if (L && L.b === "stone") S.wpn = "axe"; }
       const back = S.clKept[to];
       if (back) {
         delete S.clKept[to]; S.cl = back;
@@ -38436,6 +38449,7 @@ p.fs-pick::before { content: "› "; }
   async function clTurnDo(T) {
     const first = !S.clTull;
     S.clTull = true;
+    tip("turning");
     if (first) {
       await say("The Turning House is a drill-yard with a roof on it, and a woman of about seventy sitting in the middle of it on an upturned bucket. Dame Corisande Tull taught every way there is of carrying an axe, once, to whoever paid. Now she unteaches them.");
       await say("\"Everybody gets taught one way,\" she says, \"and everybody thinks it's the only way, because it's the one they were hit with. Five hundred gold, and I'll knock it out of you and put another in. Or the same one, put in straighter.\" She looks at your hands. \"Mostly the same one, put in straighter.\"");
@@ -38468,7 +38482,7 @@ p.fs-pick::before { content: "› "; }
         if (PIC_SRC["cl_" + to]) add(framedPic(picUrl("cl_" + to), CL_PICS[to], CALLINGS[to].name, "portrait"));
       }
       if (!S.cl.path) await askPath();
-      if (vcTalLeft() > 0) await vcTalCard();
+      if (vcTalLeft() > 0) await vcTalCard({ free: true });
       save(); renderSheet();
       return;
     }
@@ -41708,13 +41722,14 @@ p.fs-pick::before { content: "› "; }
     }).join("") + demoTalHtml(live) + "</div>";
   }
   // The talent card: spend points by tapping a talent, then Done.
-  function vcTalCard() {
+  // o.free: straight after the Turning House (you've just paid Dame Tull), starting the card over costs nothing.
+  function vcTalCard(o = {}) {
     return new Promise(done => {
       const box = el("section", "recap namecard bgcard vc-card", "");
       const draw = () => {
-        const vo = S.cl.k === "voice", rc = talResetCost();
+        const vo = S.cl.k === "voice", rc = o.free ? 0 : talResetCost();
         box.innerHTML = '<div><span class="num">' + CALLINGS[S.cl.k].name + " · level " + lv() + "</span><h3>Your talents</h3></div><p class='recap-now'>" + vcTalLeft() + " point" + (vcTalLeft() === 1 ? "" : "s") + " to spend (one every three levels). Rows open as you spend points in that " + (vo ? "school" : "branch") + ".</p>" + vcTalTable(true) +
-          '<div class="actions">' + (vcTalSpent() && !vo ? '<button type="button" id="vcTalUn"' + (S.coins >= rc ? "" : " disabled") + ">Unlearn them all · " + rc + " gold</button>" : "") + '<button class="primary" type="button" id="vcTalGo">Done</button></div>';
+          '<div class="actions">' + (vcTalSpent() && !vo ? '<button type="button" id="vcTalUn"' + (S.coins >= rc ? "" : " disabled") + ">" + (o.free ? "Start the card over · free while she's watching" : "Unlearn them all · " + rc + " gold") + "</button>" : "") + '<button class="primary" type="button" id="vcTalGo">Done</button></div>';
         box.querySelectorAll(".vc-t[data-t]").forEach(b => b.onclick = () => { const id = b.dataset.t; const T = Object.values(talTree()).flat().find(x => x.id === id); vcTal()[id] = (vcTal()[id] || 0) + 1; if (!vo && T) ctBuy(T);
           grant(vo ? "vc_talent" : "ct_talent"); if (Object.values(talTree()).some(L => L.some(T => T.row === 4 && vt(T.id)))) grant(vo ? "vc_crown" : "ct_crown"); if (vcTalSpent() >= 16) grant("ct_full"); save(); renderSheet(); draw(); });
         const un = box.querySelector("#vcTalUn"); if (un) un.onclick = () => { S.coins -= rc; talReset(); draw(); };
@@ -69710,7 +69725,9 @@ p.fs-pick::before { content: "› "; }
       await kthScar(K, "the acid of the quiet labyrinth, dragging you out");
       grant("wmdrag");
     }
-    if (r.dice) await hurt(Math.min(30, Math.max(1, r.dice)), 2 + Math.floor(lv() / 15), "acid", "The Weeping Room's been at you the whole way across: the mist on every inch of you, and the spray wherever the light was.");
+    // A room can take a lot out of you, but never more than about a third of you: the Wanderstone is still ahead.
+    const sides = 2 + Math.floor(lv() / 15), cap = Math.max(6, Math.floor(S.maxHp * 0.32 / ((sides + 1) / 2)));
+    if (r.dice) await hurt(Math.min(30, cap, Math.max(1, r.dice)), sides, "acid", "The Weeping Room's been at you the whole way across: the mist on every inch of you, and the spray wherever the light was.");
     if (!r.hits && !r.dragged) grant("wmspray");
     save();
   }
@@ -69761,6 +69778,12 @@ p.fs-pick::before { content: "› "; }
     else { await say("Your scabbard ticks against the wall. You don't hear it. The roof does."); await wmTrap("slab"); }
     await wmArm("glaive", "Under the slab that came down before you got here there's an arm in a delver's sleeve, long past help, and in its hand a glaive. The root has grown round the head of it and into it, and grown teeth, and the teeth are wet and green. It comes out of the dead hand as if it had been waiting to be asked.");
     await wmDeep();
+    // A breather on dry stone before the chamber: the Weeping Rooms shouldn't hand the Wanderstone a beaten hero.
+    if (S.hp < Math.ceil(S.maxHp * 0.6)) {
+      await say("Past the second room the throat narrows to a dry shelf of root, the first dry thing you've touched since you came in. You sit on it and scrape the wet off yourself with the back of your blade, and bind what the acid opened, and breathe, until your hands stop shaking. Ahead, very slowly, something grinds.");
+      S.hp = Math.ceil(S.maxHp * 0.6); renderSheet();
+      await mech("You catch your breath on the dry shelf: back up to " + S.hp + " HP.", "loot");
+    }
     await say("The passage opens into a chamber where the root swells like a throat, and there's something in it. It's a stone. A boulder, like the ones on the Strewing, rounded, grey, lichened, as big as a cottage, lodged in the root-way so tight it fills it, wall to wall. And it's moving. Very slowly, it's moving, grinding, the way a tongue moves in a mouth, and with every grind the root round it shudders.");
     scenePic("wm_wander", "", "The Wanderstone");
     await say("And there are faces in it. Pressed into the stone like faces into a pillow, half a dozen, eyes shut, lichen growing on their eyelids: " + (G.names ? WM_HELD.map(h => h[1]).join(", ") : "a man with Hob's chin, a woman in a grey habit, two men who look like brothers, a girl with ink on her cheek, an old man") + ". They're breathing. You can see them breathing. Their mouths are moving, all of them, and you can't hear a word, because it's drinking that too.");
