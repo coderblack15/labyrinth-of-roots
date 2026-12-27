@@ -4889,6 +4889,12 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "220", name: "The Turning House", date: "27 Dec 2026", items: [
+      "<b>Change your calling.</b> Every town on the roads back has a Turning House now, from Adrian's ask. Dame Corisande Tull, who once taught every way there is of carrying the axe, will turn you for 500 gold: take up a different calling and keep your level, gold and gear, with the new calling's kit, a fresh path and your talent points back to spend.",
+      "<b>Or walk it again.</b> For the same 500 gold, stay what you are, choose your path again and get every talent point back.",
+      "<b>Nothing is thrown away.</b> A calling you leave waits for you: your kith in her yard, your songs, your path and your talents all come back if you turn back to it. She remembers every calling you've worn, your Bag says what you once were, and Tyra has something to say about it.",
+      "<b>Three new feats.</b> Another Way to Carry It, Put In Straighter and Old Habits."
+    ] },
     { ver: "219", name: "The Quiet Labyrinth", date: "27 Dec 2026", items: [
       "<b>Inside the one nobody comes back from.</b> The Waymeet's quiet labyrinth now has an inside, from Adrian's call. Nobody came back, so nobody could warn you: no carvings, no tracks, and nothing for an animal to smell, not even your own way in. What it is, you find out when the floor moves.",
       "<b>The Weeping Rooms.</b> Two rooms whose walls spray acid at the brightest light every turn you're in them, while a mist eats at you whatever you do. Your lamp shows the acid pools and draws the spray; shutter it and walk blind, or throw a burning flask across the room to draw the spray and light the floor, or just run and take it.",
@@ -6877,6 +6883,9 @@ p.fs-pick::before { content: "› "; }
     { id: "ct_talent", name: "The Calling's Craft", desc: "Spend a talent point in a calling other than the Rootsinger.", test: () => false },
     { id: "ct_crown", name: "Crowned in the Calling", desc: "Take a crown in a calling's talent table (any calling but the Rootsinger).", test: () => false },
     { id: "ct_full", name: "Every Point Spent", desc: "Spend all sixteen talent points.", test: () => false },
+    { id: "cl_turn", name: "Another Way to Carry It", desc: "Take up a different calling at the Turning House.", test: () => false },
+    { id: "cl_again", name: "Put In Straighter", desc: "Walk your own calling again at the Turning House.", test: () => false },
+    { id: "cl_back", name: "Old Habits", desc: "Turn back to a calling you once left, and find it waiting.", test: () => false },
     { id: "ct_last", name: "Still Standing", desc: "Have a crown keep you on your feet through a blow that should have dropped you.", test: () => false },
     { id: "vc_sea", name: "The Sea Remembers", desc: "Be caught by the tide when a blow would have dropped you.", test: () => false },
     { id: "spoor_first", name: "Off the Road", desc: "Tame a beast you tracked down on the spoor.", test: () => false },
@@ -7352,6 +7361,8 @@ p.fs-pick::before { content: "› "; }
       ids: ["rmspotter", "rmwindgap"] },
     { id: "named", name: "Names on the Road", ver: "84", desc: "Named creatures with deadly abilities, wounds that never close, grudges that follow you, and the choice at the end.",
       ids: ["nmdfirst", "nmdgrudge", "nmdfour", "nmdfive", "nmdmercy"] },
+    { id: "turning", name: "The Turning House", ver: "85", desc: "Change your calling, or walk it again, for 500 gold, and find the one you left waiting.",
+      ids: ["cl_turn", "cl_again", "cl_back"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -17012,6 +17023,7 @@ p.fs-pick::before { content: "› "; }
         ...meTownOpts(T),
         ...rfTownOpts(T),
         ...vcTownOpts(T),
+        ...clTurnOpts(T),
         ...vlTownOpts(T),
         ...rrTownOpts(T),
         ...tcTownOpts(T),
@@ -17029,6 +17041,7 @@ p.fs-pick::before { content: "› "; }
       if (c.startsWith("me:")) await meTownDo(c, T);
       if (c.startsWith("rf:")) await rfTownDo(c, T);
       if (c.startsWith("vc:")) await vcTownDo(c, T, P);
+      if (c === "turn") await clTurnDo(T);
       if (c.startsWith("vl:")) await vlTownDo(c, T);
       if (c.startsWith("rr:")) await rrTownDo(c, T);
       if (c.startsWith("tc:")) await tcTownDo(c, T);
@@ -38347,10 +38360,123 @@ p.fs-pick::before { content: "› "; }
       add(box);
     });
   }
+  // ---- the Turning House: change your calling, or walk it again ----
+  // Adrian's ask (27 Dec 2026): "a way to change or respec a class or build. For 500." In every town on
+  // the roads back, Dame Corisande Tull, an old drill-mistress who once taught every way there is of
+  // carrying the axe, will turn you for 500 gold: take up a different calling (level, gold and gear stay;
+  // the new calling's kit item and a fresh path and talent card), or keep yours and walk it again (the
+  // other path if you like, every talent point back). A calling you leave waits in S.clKept[k], with its
+  // kith in her yard, its songs, its path and its talents, and comes back whole if you turn back to it.
+  // S.cl.was = callings you've worn before, S.cl.turns = how many times you've turned; both stay.
+  const TURN_COST = 500;
+  const CL_KIT_HP = { axe: 6, bloom: 4 };
+  const clWasTxt = () => (S.cl && S.cl.was || []).filter(k => k !== S.cl.k && CALLINGS[k]).map(k => CALLINGS[k].name).join(", ");
+  function clTurnOpts(T) {
+    if (!cl() || T.kind !== "town") return [];
+    return [{ key: "turn", label: "Knock at the Turning House", tag: TURN_COST + " gold · change your calling, or walk it again with your talents back", plain: true }];
+  }
+  // The card: every calling but the one you carry, with any you've left marked as waiting.
+  function clTurnCard() {
+    return new Promise((done) => {
+      let pick = "";
+      const kept = S.clKept || {};
+      const box = el("section", "recap namecard bgcard clcard",
+        '<div><span class="num">The Turning House</span><h3>What will you carry it as now?</h3></div>' +
+        "<p class='recap-now'>You're a " + CALLINGS[S.cl.k].name + " now. Your level, your gold and your gear stay yours. What you learned as a " + CALLINGS[S.cl.k].name + " waits here, if you ever come back for it.</p>" +
+        '<div class="bg-row" data-k="cl"><span class="stat-label">Calling</span><div class="bg-opts">' +
+        Object.entries(CALLINGS).filter(([k]) => k !== S.cl.k).map(([k, C]) => '<button type="button" class="bg-opt" data-v="' + k + '">' + (PIC_SRC["cl_" + k] ? '<img class="cl-thumb" alt="" src="' + picUrl("cl_" + k) + '" decoding="async">' : "") + "<b>" + C.name + (kept[k] ? " · waiting for you" : "") + "</b><small>" + C.blurb + " <i>Leans on " + C.lean + ". " + C.sig + ": " + C.sigTxt(clRank()) + " Comes with " + GEAR[C.gear].name + "." + (kept[k] ? " Everything you had as one comes back: your path, your talents" + (k === "kith" ? ", your kith" : k === "voice" ? ", your songs" : "") + "." : "") + "</i></small></button>").join("") +
+        '</div></div><div class="actions"><button type="button" id="ctNo">Not today</button><button class="primary" type="button" id="ctGo" disabled>Turn · ' + TURN_COST + " gold</button></div>");
+      const goB = box.querySelector("#ctGo");
+      box.querySelectorAll(".bg-opt").forEach(b => b.onclick = () => {
+        pick = b.dataset.v;
+        box.querySelectorAll(".bg-opt").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+        goB.disabled = false;
+      });
+      const end = (v) => { box.querySelectorAll("button").forEach(x => x.disabled = true); box.remove(); done(v); };
+      box.querySelector("#ctNo").onclick = () => end("");
+      goB.onclick = () => { if (pick) end(pick); };
+      scrollNext = true;
+      add(box);
+    });
+  }
+  // Put the calling you carry down, and pick up another (or the same one, fresh: to === S.cl.k).
+  function clSwitch(to) {
+    const from = S.cl.k, same = to === from;
+    const was = [...new Set((S.cl.was || []).concat(same ? [] : [from]))], turns = (S.cl.turns || 0) + 1;
+    // HP talents and the kit's HP come off with the calling.
+    const hpT = ctFx("hp"), kitHp = same ? 0 : CL_KIT_HP[from] || 0;
+    if (hpT + kitHp) { S.maxHp = Math.max(10, S.maxHp - hpT - kitHp); S.hp = Math.max(1, Math.min(S.maxHp, S.hp)); }
+    if (same) {
+      S.cl.tal = {}; S.cl.path = ""; S.cl.kin = 0;
+    } else {
+      S.clKept = S.clKept || {};
+      const old = JSON.parse(JSON.stringify(S.cl)); delete old.was; delete old.turns;
+      S.clKept[from] = old;
+      S.gear = (S.gear || []).filter(g => g !== CALLINGS[from].gear);
+      if (from === "voice" && vcStone()) S.wpn = "axe";
+      const back = S.clKept[to];
+      if (back) {
+        delete S.clKept[to]; S.cl = back;
+        if (ctFx("hp")) { S.maxHp += ctFx("hp"); S.hp += ctFx("hp"); }
+      } else {
+        S.cl = { k: to, b: {}, uses: 0, heard: [] };
+        if (to === "voice") {
+          S.cl.sp = VC_START.slice(); S.cl.brDay = calDay();
+          let L = armLoot().find(x => x.b === "stone");
+          if (!L) L = vcMakeStone("roots", "tempered", null, { keep: true, nm: "The Root-Hum Stone", plainTr: true, lore: "The stone Dame Tull pressed into your hand at the Turning House. It hummed before you'd closed your fingers on it." });
+          S.wpn = "L" + L.id; S.cl.br = vcMax();
+        }
+      }
+      S.gear = S.gear || []; if (!S.gear.includes(CALLINGS[to].gear)) S.gear.push(CALLINGS[to].gear);
+      if (CL_KIT_HP[to]) { S.maxHp += CL_KIT_HP[to]; S.hp += CL_KIT_HP[to]; }
+    }
+    S.cl.was = was; S.cl.turns = turns; S.cl.rk = clRank(); S.cl.turnSaid = false;
+    renderSheet(); save();
+  }
+  async function clTurnDo(T) {
+    const first = !S.clTull;
+    S.clTull = true;
+    if (first) {
+      await say("The Turning House is a drill-yard with a roof on it, and a woman of about seventy sitting in the middle of it on an upturned bucket. Dame Corisande Tull taught every way there is of carrying an axe, once, to whoever paid. Now she unteaches them.");
+      await say("\"Everybody gets taught one way,\" she says, \"and everybody thinks it's the only way, because it's the one they were hit with. Five hundred gold, and I'll knock it out of you and put another in. Or the same one, put in straighter.\" She looks at your hands. \"Mostly the same one, put in straighter.\"");
+    } else await say(S.cl.was && S.cl.was.length ? "Dame Tull looks you up and down from her bucket. \"" + CALLINGS[S.cl.k].name + " this week, is it,\" she says. \"I remember the " + clWasTxt().split(", ").pop() + ". You stood better as that. No, you didn't. I'm teasing.\"" : "Dame Tull is on her bucket, eating an apple with a knife. \"Back,\" she says. \"Good. Most don't come back. They think one turning's enough.\"");
+    for (;;) {
+      const can = S.coins >= TURN_COST, tl = vcTalSpent();
+      const c = await choose([
+        { key: "other", label: "Take up a different calling", tag: TURN_COST + " gold · keep your level, gold and gear · a new path and talent card", show: can },
+        { key: "same", label: "Walk your calling again", tag: TURN_COST + " gold · stay a " + CALLINGS[S.cl.k].name + " · choose your path again" + (tl ? " · all " + tl + " talent points back" : ""), show: can },
+        { key: "ask", label: "Ask what she'd do", plain: true },
+        { key: "no", label: can ? "Not today" : "Come back with " + TURN_COST + " gold (you have " + S.coins + ")", plain: true }
+      ]);
+      if (c === "no") return;
+      if (c === "ask") { await say(["\"Whatever you're worst at,\" she says. \"That's where the gold is. Nobody ever got good at a thing they were already good at.\"", "\"Look at what's in your bag,\" she says. \"If it's all bandages, you want to stop getting hit. If it's all gold, you want to start.\"", "\"The roots don't care how you carry it,\" she says. \"Only that you keep carrying it. The rest is fashion.\""][d(3) - 1]); continue; }
+      let to = S.cl.k;
+      if (c === "other") { to = await clTurnCard(); if (!to) continue; }
+      const from = S.cl.k, back = c === "other" && !!(S.clKept || {})[to];
+      S.coins -= TURN_COST;
+      clSwitch(to);
+      stat("calling", c === "same" ? "Walked the calling again: " + CALLINGS[to].name : "Turned from " + CALLINGS[from].name + " to " + CALLINGS[to].name);
+      grant(c === "same" ? "cl_again" : "cl_turn");
+      if (back) grant("cl_back");
+      if (c === "same") await say("She has you stand in the low guard for an hour while she walks round you poking things with the knife: your elbow, your heel, your opinion of yourself. By the end you're carrying it the way you always did, except every habit you'd picked up on the way has gone, and you can feel where they were.");
+      else {
+        await say("She takes the axe off you and makes you stand without it for a long time. Then she gives it back the wrong way up, and teaches you to hold it like a " + CALLINGS[to].name + ". It's the same axe. It feels like somebody else's, and then, slowly, like yours.");
+        if (from === "kith") await say("Your kith go into Dame Tull's yard, out back. She's kept beasts before. \"They'll be here,\" she says. \"They'll be fat, but they'll be here.\"");
+        if (from === "voice") await say("Your songs go quiet in your chest, not gone, just sleeping. Dame Tull hums one of them back at you, badly, to show she'll remember it for you.");
+        if (back) await mech("Everything you had as a " + CALLINGS[to].name + " comes back to you: your path, your talents" + (to === "kith" ? ", and your kith come bounding out of the yard" : to === "voice" ? ", and your songs" : "") + ".", "loot");
+        else await mech("You're a <b>" + CALLINGS[to].name + "</b> now. <b>" + GEAR[CALLINGS[to].gear].name + ".</b> " + GEAR[CALLINGS[to].gear].desc + " " + CALLINGS[to].sig + ": " + CALLINGS[to].sigTxt(clRank()), "loot");
+        if (PIC_SRC["cl_" + to]) add(framedPic(picUrl("cl_" + to), CL_PICS[to], CALLINGS[to].name, "portrait"));
+      }
+      if (!S.cl.path) await askPath();
+      if (vcTalLeft() > 0) await vcTalCard();
+      save(); renderSheet();
+      return;
+    }
+  }
   function clItems(items) {
     const c = cl(); if (!c) return;
     const C = CALLINGS[c.k], r = clRank();
-    items.push(["calling", "token", "Calling: " + C.name + ", Rank " + CL_RANKS[r], "+" + clLean() + " to " + C.lean + " checks. <b>" + C.sig + "</b>: " + C.sigTxt(r) + (r < 5 ? " Next rank at level " + [0, 10, 20, 30, 40][r] + "." : "")]);
+    items.push(["calling", "token", "Calling: " + C.name + ", Rank " + CL_RANKS[r] + (clWasTxt() ? " (once " + clWasTxt() + ")" : ""), "+" + clLean() + " to " + C.lean + " checks. <b>" + C.sig + "</b>: " + C.sigTxt(r) + (r < 5 ? " Next rank at level " + [0, 10, 20, 30, 40][r] + "." : "")]);
     if (clPath()) items.push(["calling-path", "token", "Path: " + clPath().name, kinTxt(c.k, c.path, r)]);
     if (cxOn()) items.push(["calling-power", "token", clIs("bloom") ? "The Withered Colossus: " + bloomState(r) : "The " + cxName() + " of the " + clockForm(r), cxTxt()]);
     if (clIs("kith")) items.push(["calling-kith", "token", "Your kith", kithTxt()]);
@@ -42373,6 +42499,7 @@ p.fs-pick::before { content: "› "; }
   async function clCamp(k) {
     const c = cl(); if (!c) return;
     c.heard = c.heard || [];
+    if (c.turns && !c.turnSaid && k === "tyra") { c.turnSaid = true; await say(c.was && c.was.length ? "\"You went and had yourself turned,\" Tyra says, at camp. \"A " + CALLINGS[c.k].name + ". After all that.\" She watches you for a while. \"You still sit the same. You still eat like a dog. I suppose it's still you.\"" : "\"You've been to the Turning House,\" Tyra says. \"You stand straighter. It's unsettling. Stop it.\""); return; }
     if (c.heard.includes(k)) return;
     const t = (CL_CO[c.k] || {})[k]; if (!t) return;
     c.heard.push(k);
