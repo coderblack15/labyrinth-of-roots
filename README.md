@@ -1,6 +1,7 @@
 # Labyrinth of Roots
 
-**Created by: Adrian Blackshire and Claude**
+**Created by: Adrian Blackshire and Claude**  
+Art by: Grok
 
 ## Introduction
 
