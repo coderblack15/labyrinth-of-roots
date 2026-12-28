@@ -2167,6 +2167,23 @@ body.af-jolt main, body.af-jolt .story { animation: afJolt .5s ease-out 2; }
 .wm-gul .wm-g.seen { background: #2a3a1e; }
 .wm-gul .wm-g.walked { background: #3a4a2a; }
 .wm-gul .wm-g:disabled { opacity: 1; cursor: default; }
+/* 2026-12-28 (The Drawn Sea): the counting floor, the salt pans, the Weir's cisterns. */
+.eb-floor .eb-f { background: #2a2620; color: #e8dcc0; }
+.eb-floor .eb-f.soon { background: #3e3626; }
+.eb-floor .eb-f.lit { background: #8a6a2a; color: #1a1408; }
+.eb-pans .eb-p { background: #d8d4c8; color: #4a463c; font-weight: 700; }
+.eb-pans .eb-p.mark { box-shadow: inset 0 0 0 2px #6a8aa0; }
+.eb-pans .eb-p.wet { background: #9ab8c8; color: #10283a; }
+.eb-pans .eb-p.src { border-top: 4px solid #2a6a8a; }
+.eb-pans .eb-p.exit-n { border-top: 4px dashed #c08a2a; } .eb-pans .eb-p.exit-s { border-bottom: 4px dashed #c08a2a; }
+.eb-pans .eb-p.exit-e { border-right: 4px dashed #c08a2a; } .eb-pans .eb-p.exit-w { border-left: 4px dashed #c08a2a; }
+.eb-cist { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.eb-tank { position: relative; overflow: hidden; width: 104px; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding-top: 10px; }
+.eb-tank b { font-size: 1.4em; position: relative; z-index: 1; }
+.eb-tank small { position: relative; z-index: 1; color: var(--muted); font-size: .72em; line-height: 1.2; margin-top: 4px; }
+.eb-tank .eb-water { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(60, 120, 160, .45); transition: height .3s; }
+.eb-tank.on { box-shadow: inset 0 0 0 2px var(--gold); }
+.eb-tank.goal { border-color: #6a8aa0; }
 .wm-gul .wm-g.wm-pool { background: #3d5a1a; color: #c8f070; }
 .wm-gul .wm-g.wm-spray { box-shadow: inset 0 0 0 2px #9be03a, inset 0 0 12px rgba(155, 224, 58, .55); }
 /* 2026-11-15 (Adrian's mission, the Lost Hand): the Watch Round, the Counting Floor, the pin lock and the sluices. */
@@ -3659,6 +3676,13 @@ p.fs-pick::before { content: "› "; }
         every(sc, 24, 48, () => bell(sc.out, hz(pick([40, 45, 47])), 0.009, 7));
       },
       strew(sc) { return this.waymeet(sc); },
+      drawn(sc) {       // the Ebbmarch: dry wind over salt, far surf from the standing sea, a gull, a mule's bell
+        wind(sc, { type: "bandpass", cut: 700, q: 1.1, vol: 0.04, sweep: 300, rate: 0.025 });
+        drone(sc, [36, 43, 48], { type: "sine", cut: 220, vol: 0.016, wob: 0.02 });
+        every(sc, 9, 20, () => hiss(sc.out, { f: 420, q: 0.8, a: 1.6, dec: 3.2, vol: 0.035 }));
+        every(sc, 26, 52, () => bell(sc.out, hz(pick([55, 59, 62])), 0.006, 3));
+      },
+      ebb(sc) { return this.drawn(sc); },
       ash(sc) {         // Ashford: wind through hollow trunks (low, moaning), ash ticking down, far off something very big breathing
         wind(sc, { type: "bandpass", cut: 260, q: 2.2, vol: 0.05, sweep: 120, rate: 0.03 });
         drone(sc, [31, 38, 43], { type: "triangle", cut: 220, vol: 0.022, wob: 0.03 });
@@ -4479,7 +4503,8 @@ p.fs-pick::before { content: "› "; }
     ["Half the East", "hinge", 76, 82], ["The Unmapped", "unmapped", 83, 89],
     ["Rimehold", "rime", 90, 98], ["The Welling", "welling", 99, 103], ["The Root Summons", "summons", 104, 110],
     ["The Lost Hand", "hand", 111, 117], ["The Heart Beneath the Roots", "heart", 118, 124], ["Seven Cities, Seven Crimes", "cases", 125, 132],
-    ["The Sowers' Table", "table", 133, 139], ["Ashford", "ash", 140, 146], ["The Green Bough Adventurers", "grove", 147, 153], ["The Waymeet", "waymeet", 154, 160]
+    ["The Sowers' Table", "table", 133, 139], ["Ashford", "ash", 140, 146], ["The Green Bough Adventurers", "grove", 147, 153], ["The Waymeet", "waymeet", 154, 160],
+    ["The Drawn Sea", "drawn", 161, 167]
   ].map(([name, slug, from, to]) => ({ name, slug, from, to }));
   // After the Deep Melt the same seven parts are Dunvaar.
   Object.defineProperty(CHAPTERS.find(c => c.slug === "summons"), "name", { get: () => (typeof S !== "undefined" && S && S.rm && S.rm.ending === "melt" ? "Dunvaar" : "The Root Summons") });
@@ -4710,6 +4735,7 @@ p.fs-pick::before { content: "› "; }
     h += afSection(rs);
     h += gbGroveSection(rs);
     h += wmSection(rs);
+    h += ebSection(rs);
     h += rfSection(rs);
     h += rrSection(rs);
     h += tcSection(rs);
@@ -4890,6 +4916,16 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "222", name: "The Drawn Sea", date: "28 Dec 2026", items: [
+      "<b>A new land, and a new chapter, Parts CLXII to CLXVIII.</b> Under the Hall of Doors there was always a seventh hum, lower than the six, like a sea-shell held to your ear. How you find its door depends on what you did with the Wanderstone. It goes down for a day, and comes out halfway up a cliff of dead coral, over the Ebbmarch: a continent that was seabed until the sea was drawn off forty years ago, with ships lying on their sides to the edge of the sky, and the sea itself standing up on the eastern horizon like a wall, held back.",
+      "<b>The Dayholder.</b> Oriane Quellan owns the Long Weir that holds the sea back, and every household in the Ebbmarch pays her for every day it holds. A brand-new villain, from the new land, who never once raises a hand. You break her with her own ledger, or you don't.",
+      "<b>Water is the meter.</b> The air on the seabed pulls the water out of your mouth. Every leg of the way costs cups; buy them at the well-boat in Keelrow, trade them, run out and it hurts.",
+      "<b>Somebody sells strangers.</b> Five people of Keelrow help you to the Weir, and one of them sells word of you to the Dayholder, dealt fresh each run. Every one of them has three habits. Quellan's ledger, and a few people who'll talk, give the informer's away one at a time. Name the right one or the Tidewardens keep finding you. Name the wrong one and Keelrow remembers.",
+      "<b>The pickers.</b> Twelve scavenging adventurers work the wrecks, every one with a lead on a piece of choice loot: the Admiral's Anchor (a Heartfire maul), the Bosun's Pike, Coralhook, the Saltglass Fang, Wreckbiter, a purser's strongbox, a surgeon's chest, a Murl water-jar, a tallyman's lens, a diver's lead, a pilot's sounding-line and Ma Kessock's wreck-chart. Pay their share, trade them water, follow them in secret, race them to it, or come back later. They remember how you dealt: cheat one and they'll be waiting at the Dry Anchor, and Ma Kessock only deals with somebody three pickers call fair.",
+      "<b>Four new puzzles.</b> The counting floor of the Tally House, where three tallymen swing their lanterns between two lines every step; the salt pans, where you turn the gates so the brine runs the shape of the Murl's hidden chart; the Wreck Road against the tide-clock; and the Weir's three cisterns, where every pour lets a little more of the sea in.",
+      "<b>The Murl.</b> Sea-folk stranded on land when the sea went, breathing through wet cloths, wearing water-jars over their faces. The Strand farm the dry seabed and would drown if the sea came back. The Murl want nothing else.",
+      "<b>Three endings.</b> Open the sluices and let the sea come home slowly (how many of the Strand get out depends on what you did on the way), take the Weir and hold it yourself, or give the Dayholder to Keelrow. The roads back remember which.",
+      "<b>On the roads back.</b> The Ebbmarch joins them: Keelrow and the reef chapel, the reefhound and the silt-ray in the bestiary, a battle field among the wrecks, a hidden thing, and the pickers still out there, one at the Dry Anchor each visit."] },
     { ver: "221", name: "A Second Look", date: "27 Dec 2026", items: [
       "<b>A polish pass over the newest roads</b>, from Adrian's ask: Ashford, the Green Bough Adventurers, the Waymeet and the quiet labyrinth, feints, named creatures and the Turning House, played through again by the test bot and the fight lab.",
       "<b>The Wanderstone gets a fair start.</b> The two Weeping Rooms could leave you at a sliver of your HP right before the Wanderstone. Now a room takes at most about a third of you, and a dry shelf of root before the chamber lets you catch your breath (back up to 60% if you're below it).",
@@ -6094,6 +6130,10 @@ p.fs-pick::before { content: "› "; }
       road: [[664, 150], [662, 112], [660, 80], [690, 56], [700, 46]],
       art: [["strew", 700, 44, 1]],
       labels: [["the Kneeling Stone", 700, 26, 8, "s"], ["the Fold", 724, 70, 7, "s"], ["the last hedge", 640, 92, 7, "s"]] },
+    drawn: { at: [742, 84], parts: { 161: [714, 54], 162: [736, 98], 163: [734, 92], 164: [738, 80], 165: [744, 66], 166: [748, 50], 167: [748, 50] }, clear: [[740, 76, 34]],
+      road: [[700, 46], [718, 60], [736, 98], [744, 66], [748, 50]],
+      art: [["ebb", 744, 74, 1]],
+      labels: [["Keelrow", 722, 112, 7, "s"], ["the Long Weir", 744, 34, 7, "s"]] },
     hand: { at: [700, 236], parts: { 111: [318, 308], 112: [664, 290], 117: [664, 290] }, clear: [[694, 246, 84], [606, 298, 34]],
       road: [[330, 300], [432, 290], [560, 302], [612, 300], [664, 290]],
       art: [["selvaine", 650, 230, 1], ["jungle", 712, 268, .9], ["jungle", 690, 160, .8], ["palisade", 700, 236, .8]],
@@ -6260,6 +6300,9 @@ p.fs-pick::before { content: "› "; }
       '<circle cx="-14" cy="-6" r="8" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.6"/><circle cx="14" cy="-6" r="8" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.6"/><circle cx="0" cy="-12" r="11" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.8"/>' +
       '<circle cx="0" cy="-12" r="2.4" fill="' + GLASS + '"/><path d="M-30 16h60" stroke="' + INK + '" stroke-width="1"/>',
     // the Strewing: boulders on flat moss, one big one tipped forward with a stair under it
+    // the Ebbmarch: a ship on its side on the seabed, and the wall of the sea behind it
+    ebb: () => '<path d="M-30 14h60" stroke="' + INK + '" stroke-width="1"/><path d="M-30 -14q30 -6 60 0v-6q-30 -6 -60 0z" fill="' + GLASS + '" stroke="' + INK + '" stroke-width="1"/>' +
+      '<path d="M-14 12q2 -10 18 -12l8 6q-6 8 -26 6z" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.6"/><path d="M2 0l10 -16" stroke="' + INK + '" stroke-width="1.4"/>',
     strew: () => '<path d="M-30 14h60" stroke="' + INK + '" stroke-width="1"/>' +
       '<path d="M-14 12q-4 -22 12 -24q16 2 14 24z" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.8"/><path d="M-4 12v-6h6v6" fill="none" stroke="' + INK + '" stroke-width="1.4"/>' +
       '<ellipse cx="-24" cy="10" rx="5" ry="4" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.2"/><ellipse cx="22" cy="9" rx="6" ry="5" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.2"/><circle cx="-2" cy="2" r="2" fill="' + GLASS + '"/>',
@@ -7153,6 +7196,19 @@ p.fs-pick::before { content: "› "; }
     { id: "wmspray", name: "In the Dark", desc: "Cross a Weeping Room without the spray once finding you.", test: () => false },
     { id: "wmdrag", name: "By the Collar", desc: "Let your animal drag you out of the acid when you're nearly done for.", test: () => false },
     { id: "wmwhole", name: "The Waymeet", desc: "Cairns true, the Teeth clean, every hall right first time, all six called by name, the stone sent to the sky, and the liar named.", test: () => false },
+    { id: "ebinformer", name: "Word of Strangers", desc: "Name the Dayholder's informer among the five helpers.", test: () => false },
+    { id: "ebwrong", name: "The Wrong Tally", desc: "Name the wrong helper.", test: () => false },
+    { id: "ebpans", name: "Written in Salt", desc: "Run the brine through the salt pans in the shape of the Murl's chart.", test: () => false },
+    { id: "ebcist", name: "Full Measure", desc: "Open the Weir's inner door in the fewest pours it can be done in.", test: () => false },
+    { id: "ebduel", name: "The Ledger Stands Corrected", desc: "Win the debt-duel with the Dayholder.", test: () => false },
+    { id: "ebopen", name: "Tidebringer", desc: "Open the sluices and let the sea come home.", test: () => false },
+    { id: "ebtake", name: "Dayholder", desc: "Take the Long Weir and hold it yourself.", test: () => false },
+    { id: "ebgive", name: "Weirbreaker", desc: "Give Oriane Quellan to Keelrow.", test: () => false },
+    { id: "ebsaved", name: "Nobody Left Behind", desc: "Open the sluices with every town in the Ebbmarch warned in time.", test: () => false },
+    { id: "ebfair", name: "Square with the Pickers", desc: "Deal fair with six of the Ebbmarch's pickers.", test: () => false },
+    { id: "ebpickers", name: "Every Lead Followed", desc: "Deal with all twelve pickers, one way or another (it takes more than one road).", test: () => false },
+    { id: "ebloot", name: "What the Sea Left", desc: "Find eight pieces of the pickers' choice loot.", test: () => false },
+    { id: "ebwhole", name: "The Drawn Sea", desc: "The informer named, six pickers square, the chart in the salt, the cisterns in the fewest pours, the duel won outright, and everybody out ahead of the sea.", test: () => false },
     { id: "dcrider", name: "Rider in the Glass Waste", desc: "Ride down the Saint's courier on the salt flats.", test: () => false },
     { id: "dcdust", name: "Dust Rider", desc: "Win the chase across the Glass Waste without losing a single water skin.", test: () => false },
     { id: "dcmirage", name: "Only Heat", desc: "Pick the real rider out of the Mirage.", test: () => false },
@@ -7370,6 +7426,8 @@ p.fs-pick::before { content: "› "; }
       ids: ["nmdfirst", "nmdgrudge", "nmdfour", "nmdfive", "nmdmercy"] },
     { id: "turning", name: "The Turning House", ver: "85", desc: "Change your calling, or walk it again, for 500 gold, and find the one you left waiting.",
       ids: ["cl_turn", "cl_again", "cl_back"] },
+    { id: "drawn", name: "The Drawn Sea", ver: "86", desc: "The seventh door, the Ebbmarch, the Dayholder's ledger, the pickers and their leads, and the Long Weir.",
+      ids: ["ebinformer", "ebwrong", "ebpans", "ebcist", "ebduel", "ebopen", "ebtake", "ebgive", "ebsaved", "ebfair", "ebpickers", "ebloot", "ebwhole"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -7860,6 +7918,18 @@ p.fs-pick::before { content: "› "; }
     wmgullet: ["The Gullets", "The connectors between the halls run with something that eats. Every step burns, and the longer you're in, the worse each step: it stops the moment you're out. The carvings at the forks say SAFE PASSAGE; one or two of them are the liar's. Remember the way you came: you'll be coming back."],
     wmfloor: ["The way back up", "The floor of the second Gullet only holds where you walked on the way down. Retrace your own steps; anywhere else and you go through."],
     wmstone: ["The Wanderstone", "Every other round it shows you what's coming: it settles, it rocks back to roll, or every sound goes out. Answer it and it misses, and you get a free blow. If you know the names of the held, call them out."],
+    ebwater: ["Fresh water", "On the seabed every leg of the way costs cups of water. Buy them at Keelrow's well-boat, or trade for them. When you run out, every cup you're short hurts."],
+    ebtides: ["Keelrow's tides", "Each place in Keelrow takes a tide or two. The helpers go out to the Weir when the tides are spent: spend them on what you need most."],
+    ebpick: ["The pickers", "Twelve scavenging adventurers, each with a lead on one piece of choice loot. Pay their share or trade, and they call you fair. Follow them in secret or race them, and the loot can be yours for nothing, but they'll remember. Any you leave come back to the Dry Anchor in Keelrow."],
+    ebinformer: ["The informer", "One of the five helpers sells word of you to the Dayholder, dealt each run. Each helper has three habits; learn the informer's (from Quellan's ledger, and from people who'll talk) and only one helper fits all three."],
+    ebfloor: ["The counting floor", "Each tallyman's lantern flips between two lines every step. Dim squares are where the light goes next. Step where it won't be, or Wait. Get the ledger from the desk and get back out."],
+    ebpans: ["The salt pans", "Each pan's gate sends the brine one way. The marked pans make one path with no shortcuts: turn every marked pan's gate to point at the next marked pan, and the last one out where the chart's arrow points."],
+    ebroad: ["The Wreck Road", "Three legs to the Weir. The wrecks are slow but shaded, the reef and the flats are quick but cost two cups and have beasts. Run out of turns on the tide-clock and the flats flood."],
+    ebaccuse: ["Naming the informer", "Name the helper who fits every habit you know. Name the right one and the Tidewardens stop finding you. Name the wrong one and they keep coming, and Keelrow remembers."],
+    ebcist: ["The cisterns", "A pour runs until the first cistern is empty or the second is full. Work out the measures on paper if it helps: the small cistern is the one you can measure with."],
+    ebclemmow: ["Captain Clemmow", "Every third round she crosses her gaffs and hooks you toward the edge. Hit her hard between."],
+    ebduel: ["The debt-duel", "The Dayholder makes three claims. What you found on the way (the survey, her ledger, her letter) answers a claim outright. Without it, you argue, at a hard roll. Win two and she yields."],
+    ebend: ["The Long Weir", "The wall has months. Open the sluices and the sea comes home slowly, and how many of the Strand get out depends on the warnings, the chart, the Murl and the duel. Or hold it, or hand her over."],
     rcdig: ["The Long Dig", "Thirty-four real minutes of digging. The clock only runs while the dig is on screen, and stops whenever something needs you, so you can't miss anything by looking away; you can also climb out whenever you like and the tunnel keeps. Shore the roof when it trickles (three stretches left unshored and the tunnel falls in behind you), hand the spade to your company when your arms go, and keep the candle at the mouth dead behind you, or you'll come up in the wrong room."],
     rcraid: ["Compounds", "New compounds go up on the roads back as the days pass, and they're on your map. Pick a job first: it decides what you're looking for inside. You can come back to a compound as often as you like; what you learned scouting it stays learned."],
     rcscout: ["Scouting a compound", "Every look costs a watch. A failed look near the walls can get you noticed, and at three marks they move what they're guarding and double the watch (it wears off after a few days). On the raid table, a side and a watch that the clues haven't ruled out is a guess; the right side and the slack watch make going over a lot easier, and on the slack watch the patrols only move every other breath."],
@@ -8184,6 +8254,11 @@ p.fs-pick::before { content: "› "; }
     if (!atk && hasGear("gbbriar") && /^(Survival|Nature)/.test(label)) { mod += 1; label += " (+1 the briarling in your pack)"; }
     if (!atk && hasGear("wmlamp") && /^(Investigation|Perception)/.test(label)) { mod += 1; label += " (+1 the Fold's horn lamp)"; }
     if (!atk && hasGear("wmear") && /^(Insight|Wisdom)/.test(label)) { mod += 1; label += " (+1 the Ear-stone)"; }
+    if (!atk && hasGear("ebjar") && /^Constitution/.test(label)) { mod += 1; label += " (+1 the Murl water-jar)"; }
+    if (!atk && hasGear("ebglass") && /^Insight/.test(label)) { mod += 1; label += " (+1 the tallyman's lens)"; }
+    if (!atk && hasGear("eblead") && /^Athletics/.test(label)) { mod += 1; label += " (+1 the diver's lead)"; }
+    if (!atk && hasGear("ebline") && /^Perception/.test(label)) { mod += 1; label += " (+1 the sounding-line)"; }
+    if (!atk && hasGear("ebchart") && /^(Survival|Investigation)/.test(label)) { mod += 1; label += " (+1 the Admiral's wreck-chart)"; }
     if (!atk && hasGear("afwreath") && /^(Intimidation|Wisdom)/.test(label)) { mod += 1; label += " (+1 the Thorn Ring)"; }
     if (!atk && hasGear("obhood") && /^(Stealth|Survival)/.test(label)) { mod += 2; label += " (+2 the Copperleaf Hood)"; }
     if (!atk && hasGear("kingsknot") && /^Stealth/.test(label)) { mod += 1; label += " (+1 the King's Knot)"; }
@@ -11110,6 +11185,10 @@ p.fs-pick::before { content: "› "; }
       where: "At the foot of the stair under the Kneeling Stone, a Cascade pours up out of the worn dish of the bottom step, and every carving on the wall flickers at once, as if it had just been cut.",
       find: "In the dish of the step, where a million feet have worn the stone away, there's a pebble that nobody's feet have touched: round, grey, perfectly smooth, and when you close your hand on it you can feel all six labyrinths humming in your palm.",
       on: () => { S.maxHp += 8; S.hp += 8; } },
+    ebb: { key: "firstsalt", icon: "stone", name: "The First Salt", fx: "A crystal from the first pan of salt the sea left when it went, forty years ago, still wet inside: +8 max HP.", hint: "the foot of the Long Weir",
+      where: "At the foot of the Long Weir, where the water springs up through the salt, a Cascade pours up out of the seabed, and for a moment the whole wall of the sea behind it goes still.",
+      find: "In the spring, where the sea comes through the wall, there's a crystal of salt as big as your fist, clear as glass, and inside it a drop of water moving, like a bubble in a level.",
+      on: () => { S.maxHp += 8; S.hp += 8; } },
     wetwood: { key: "firsttap", icon: "ember", name: "The First Tap", fx: "A bead of the oldest red gum in the Wetwood, with a seed inside it that's still alive: +8 max HP.", hint: "the oldest weeping-bole above Amberlow",
       where: "Above Amberlow, where the oldest weeping-bole in the Wetwood stands with a thousand healed cuts in its bark, a Cascade pours up out of the first cut anybody ever made in it, and the gum in the cup under it starts to glow.",
       find: "It's a bead of red gum the size of a thumb-joint, gone hard and clear as glass, and inside it there's a seed, and the seed puts out one pale root while you're watching. It's warm.",
@@ -11119,7 +11198,7 @@ p.fs-pick::before { content: "› "; }
       find: "It's a circlet of green ice, thin as a wedding ring for a giant, that doesn't melt in your hand. The last king of Dunvaar wore it when the water came. He didn't take it off.",
       on: () => { S.maxHp += 6; S.hp += 6; } }
   };
-  const roamRegions = () => Object.keys(TIER).filter(r => TIER[r] <= chapterAt(S.roamEnd ?? S.part) && (r !== "dunvaar" || !!(S.dv && S.dv.done)) && (r !== "wetwood" || !!(S.lh && S.lh.done)) && (r !== "vell" || !!(S.dc && S.dc.done)) && (r !== "table" || !!(S.tb && S.tb.done)) && (r !== "ash" || !!(S.af && S.af.done)) && (r !== "grove" || !!(S.gb && S.gb.done)) && (r !== "strew" || !!(S.wm && S.wm.done)));
+  const roamRegions = () => Object.keys(TIER).filter(r => TIER[r] <= chapterAt(S.roamEnd ?? S.part) && (r !== "dunvaar" || !!(S.dv && S.dv.done)) && (r !== "wetwood" || !!(S.lh && S.lh.done)) && (r !== "vell" || !!(S.dc && S.dc.done)) && (r !== "table" || !!(S.tb && S.tb.done)) && (r !== "ash" || !!(S.af && S.af.done)) && (r !== "grove" || !!(S.gb && S.gb.done)) && (r !== "strew" || !!(S.wm && S.wm.done)) && (r !== "ebb" || !!(S.eb && S.eb.done)));
   const relicsLeft = () => roamRegions().filter(r => RELICS[r] && !relic(RELICS[r].key));
   async function roamFall() {
     foeEnd(true);
@@ -14210,7 +14289,7 @@ p.fs-pick::before { content: "› "; }
     elite: ["The Grey Ledge", "The Notch", "The Old Kill"]
   };
   // The top of each region's board: who holds it.
-  const WB_TOP = { roots: "The Heartwood Gate", desert: "The Red Mesa", fen: "The Reed Throne", mere: "The Drowned Barbican", lastwell: "The Gallows Rise", glass: "The Cullet Heaps", corrach: "The Pale Cirque", noon: "The Gnomon Steps", undermoon: "The Last Mooring", rahdaria: "The Seventh Terrace", bathyrra: "The Sounding Rock", reach: "The Wreckers' Light", hinge: "Ostle Weir", rime: "The Last Cairn", dunvaar: "The Green Throne", wetwood: "The Falls at Cutwater", vell: "The Seven-Arch Bridge", table: "The Door of the Seed-Hall", ash: "The Ring of Stones", grove: "The Turning-Stones", strew: "The Kneeling Stone" };
+  const WB_TOP = { roots: "The Heartwood Gate", desert: "The Red Mesa", fen: "The Reed Throne", mere: "The Drowned Barbican", lastwell: "The Gallows Rise", glass: "The Cullet Heaps", corrach: "The Pale Cirque", noon: "The Gnomon Steps", undermoon: "The Last Mooring", rahdaria: "The Seventh Terrace", bathyrra: "The Sounding Rock", reach: "The Wreckers' Light", hinge: "Ostle Weir", rime: "The Last Cairn", dunvaar: "The Green Throne", wetwood: "The Falls at Cutwater", vell: "The Seven-Arch Bridge", table: "The Door of the Seed-Hall", ash: "The Ring of Stones", grove: "The Turning-Stones", strew: "The Kneeling Stone", ebb: "The Long Weir" };
   const WB_WONDERS = [
     { k: "choir", name: "The Glass Choir", text: "Round the bend the path stops at the foot of a frozen waterfall a hundred feet high. The wind comes down the gorge and through the ice, and the whole fall sings: long, low chords, changing as the light changes. Nobody has ever heard it sing the same thing twice." },
     { k: "stags", name: "The Pale Crossing", text: "On the ridge above you, against the last of the sun, a herd of stags is crossing: pale as bone, dozens of them, and every antler is grown thick with the glowing fungus of the deep roots. They don't hurry and they don't look at you. It takes them the best part of an hour to go by." },
@@ -15039,7 +15118,7 @@ p.fs-pick::before { content: "› "; }
   const CAL_WEEK = ["Seedday", "Spadeday", "Hearthday", "Lampday", "Tollday", "Market Day"];
   const CAL_MD = 12, CAL_YEAR = 144;
   // Days on the road from one kingdom to the next, by the chapter you arrive at (index in CHAPTERS).
-  const CAL_TRAVEL = [0, 6, 8, 5, 7, 6, 9, 7, 6, 8, 5, 7, 4, 3, 8, 9, 6, 8, 9, 7, 6, 5, 2, 4];
+  const CAL_TRAVEL = [0, 6, 8, 5, 7, 6, 9, 7, 6, 8, 5, 7, 4, 3, 8, 9, 6, 8, 9, 7, 6, 5, 2, 4, 5];
   // One festival a season, two days long, in every town on the roads back. m = month index, d = first day.
   const CAL_FAIRS = [
     { id: "rootwake", name: "the Root-Waking", m: 0, d: 1, fx: "every traveller gets a gift at the door",
@@ -15411,6 +15490,12 @@ p.fs-pick::before { content: "› "; }
         get intro() { return S.wm && S.wm.end === "raised" ? "The Fold, pitched in a ring round the new stone on the moss: black felt tents, tallow smoke, the shag-oxen steaming, and children with their ears on the boulder." : "The Fold, forty black felt tents in a ring among the boulders, the shag-oxen in the middle, and everything smelling of tallow and wet wool."; } },
       { name: "The Kneeling Stone", kind: "sanctuary", has: ["sanctum"],
         get intro() { return S.wm && S.wm.end === "sealed" ? "You sleep at the foot of the stair under the Kneeling Stone, where it's cold and still, with the hum coming up the steps, five voices, and something breathing under them." : "You sleep at the foot of the stair under the Kneeling Stone, with the hum of every labyrinth in the world coming up the steps, and dream of doors."; } }
+    ],
+    ebb: [
+      { name: "Keelrow", kind: "town", has: ["inn", "market", "bar"],
+        get intro() { return S.eb && S.eb.end === "open" ? "Keelrow, twelve hulls standing in the shallows of a sea that's coming home, with the Murl living in them and boats tied to the gangways." : "Keelrow, twelve ships lying in a ring on the seabed, roofed with sailcloth, salt over everything, the Dry Anchor's lamp lit in its stern-castle."; } },
+      { name: "The Reef Chapel", kind: "sanctuary", has: ["sanctum"],
+        get intro() { return "You sleep in the reef chapel in the coral cliff, among the figureheads and the drowned bell, with the sound of the standing sea coming in on the wind."; } }
     ],
     wetwood: [
       { name: "Brindle Landing", kind: "town", has: ["inn", "market", "bar"],
@@ -16154,6 +16239,7 @@ p.fs-pick::before { content: "› "; }
     await afTown(T);
     await gbTown(T);
     await wmTown(T);
+    await ebTown(T);
     if (T.reg === "rahdaria" && S.hn && S.hn.done) {
       if (echoDue("hnEast")) { await echoMark("hnEast"); await say({ whole: "In the market they're selling Ostle bread again, and somebody's painted a tower falling over on the inn sign. Children play Hingebreaker in the street, and argue about who has to be Corvane.", scarred: "The bread's dearer since the east was scarred. A woman at a stall tells you her sister lived at Hobble Cross. She doesn't say anything else, and she gives you the loaf for nothing.", half: "There's a queue for bread that goes round two terraces. The Bathyr camp on the salt flats has soldiers round it now, and nobody will say whose." }[S.hn.east]); }
       if (echoDue("hnYsolt")) { await echoMark("hnYsolt"); await say("Ysolt has a little shop on the third terrace now, with maps in the window, and her eyes are grey and short-sighted behind thick spectacles. Everything she draws is exactly what's there. She gives you one for nothing."); S.coins += 10; renderSheet(); await mech("Ysolt's map of the roads round Rahdaria sells for 10 gold to a carter, the same afternoon.", "loot"); }
@@ -16600,6 +16686,11 @@ p.fs-pick::before { content: "› "; }
         "Captain Pellow shows you his ledger. Under ENGAGEMENTS it says: cat, well; ring, mule; Grove. Under OUTCOMES it says: cat, fine; ring, eventually.",
         "Merrit Coyle tells you she once shot an apple off Big Daw's head. You ask if he minded. She says he was asleep. He says he's still not sure he was."
       ],
+      drawn: [
+        "Mylor Maddock tells you he only picks the dead. You ask what he does if they're not dead. He says he waits.",
+        "Jenifer Garrock tells you water is the only thing in Keelrow that's never once gone out of fashion.",
+        "Ossa tells you the Murl have a hundred words for wet. You ask how many for dry. Ossa says one, and it isn't polite."
+      ],
       waymeet: [
         "Oska Fenn tells you the stones have been listening for ten thousand years. You ask what they've heard. She says mostly herders complaining about the stones.",
         "Ambry Coll tells you oil on the Strewing is worth its weight in gold. You ask why he doesn't just sell gold. He says nobody's ever asked to see by it.",
@@ -16742,6 +16833,9 @@ p.fs-pick::before { content: "› "; }
       grove: ["In the Last Stump at Furrowgate there's a sign: NO TIMBER MERCHANTS. You ask what happens to timber merchants. The landlord says nothing does, which is the point.",
         "A man in Green Bough tells you the Bough-Holder's letters are always right. You ask how he knows. He says they say so.",
         "In the corn-market at Furrowgate they weigh everything twice, once for Ashford and once for Green Bough. It comes out heavier for Ashford. Nobody has ever asked why."],
+      ebb: ["In Keelrow they toast with thimbles of water. A man at the Dry Anchor tells you he's been drunk on it twice.",
+        "A sign on a hull says ROOMS. Under it, smaller: NO SEA VIEW. Under that, smaller still: YET.",
+        "A picker tells you she found a ship's cat alive in a wreck after forty years. You ask how. She says it wouldn't tell her."],
       strew: ["At the Fold they count wealth in tallow, oxen and stories. A man tells you he's very rich in the third.",
         "A herder tells you there's a boulder on the Strewing that's moved three yards in her lifetime. You ask which way. She says toward the tea.",
         "In the Ear's tent nobody speaks above a whisper, in case the stones are listening. The stones, you notice, aren't whispering."],
@@ -18287,7 +18381,7 @@ p.fs-pick::before { content: "› "; }
   // Backdrops behind the mat (2026-11-21). The mat takes the region's ground colour from FD_PAL, and a painting
   // once one is listed here: a region key, or a fight type (duel, company, nightmare), which wins over the region.
   // Paintings: art/mat_<key>.webp, 1600 x 500 (phones crop the middle 900 x 500). See art/mat-backdrops.md.
-  const MAT_ART = { roots: "art/mat_roots.webp", desert: "art/mat_desert.webp", fen: "art/mat_fen.webp", mere: "art/mat_mere.webp", lastwell: "art/mat_lastwell.webp", glass: "art/mat_glass.webp", corrach: "art/mat_corrach.webp", noon: "art/mat_noon.webp", undermoon: "art/mat_undermoon.webp", rahdaria: "art/mat_rahdaria.webp", bathyrra: "art/mat_bathyrra.webp", reach: "art/mat_reach.webp", rime: "art/mat_rime.webp", wetwood: "art/mat_wetwood.webp", vell: "art/mat_vell.webp", table: "art/mat_wetwood.webp", ash: "art/mat_ash.webp", grove: "art/mat_wetwood.webp", strew: "art/mat_rime.webp", dunvaar: "art/mat_dunvaar.webp",
+  const MAT_ART = { roots: "art/mat_roots.webp", desert: "art/mat_desert.webp", fen: "art/mat_fen.webp", mere: "art/mat_mere.webp", lastwell: "art/mat_lastwell.webp", glass: "art/mat_glass.webp", corrach: "art/mat_corrach.webp", noon: "art/mat_noon.webp", undermoon: "art/mat_undermoon.webp", rahdaria: "art/mat_rahdaria.webp", bathyrra: "art/mat_bathyrra.webp", reach: "art/mat_reach.webp", rime: "art/mat_rime.webp", wetwood: "art/mat_wetwood.webp", vell: "art/mat_vell.webp", table: "art/mat_wetwood.webp", ash: "art/mat_ash.webp", grove: "art/mat_wetwood.webp", strew: "art/mat_rime.webp", ebb: "art/mat_reach.webp", dunvaar: "art/mat_dunvaar.webp",
     duel: "art/mat_duel.webp", company: "art/mat_company.webp", nightmare: "art/mat_nightmare.webp", nmcompany: "art/mat_nmcompany.webp" };
   function fmBackdrop(mat) {
     const F = FOE.armF || {}, reg = FOE.reg || F.reg || (typeof regAt === "function" ? regAt(chapterAt(S.part)) : "") || "roots";
@@ -18415,7 +18509,7 @@ p.fs-pick::before { content: "› "; }
     ...Object.fromEntries(["af-growl", "af-lights", "af-bolt", "af-lit", "boss-ash"].map(k => [k, ["fx/" + k + ".mp4", 0]])) };
   // Which boss entrance each chapter (CHAPTERS slug) gets. New region clips go here.
   const BOSS_FX = { labyrinth: "boss-roots", heart: "boss-roots", hushfen: "boss-fen", carrowmere: "boss-carrowmere", sounding: "boss-sea", tithe: "boss-sea", rahdaria: "boss-siege", rime: "boss-frost",
-    assize: "boss-glass", corrach: "boss-deep", undermoon: "boss-deep", hand: "boss-jungle", table: "boss-jungle", ash: "boss-ash", grove: "boss-jungle", waymeet: "boss-frost",
+    assize: "boss-glass", corrach: "boss-deep", undermoon: "boss-deep", hand: "boss-jungle", table: "boss-jungle", ash: "boss-ash", grove: "boss-jungle", waymeet: "boss-frost", drawn: "boss-sea",
     desert: "boss-desert", lastwell: "boss-lastwell", noon: "boss-noon", hinge: "boss-hinge", unmapped: "boss-unmapped", welling: "boss-welling", summons: "boss-summons", cases: "boss-cases" };
   const wuOn = () => { try { const v = localStorage.getItem(WU_KEY); if (v) return v === "1"; } catch (e) {} try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
   // Adrian (2026-11-29): shorter flashes. Every clip plays at FX_RATE, holds shrink to match, and none stays up
@@ -20366,6 +20460,7 @@ p.fs-pick::before { content: "› "; }
     ash: { k: ["fog", "wind", "fog", "rain"], quake: 0 },
     grove: { k: ["rain", "wind", "fog", "rain"], quake: 0 },
     strew: { k: ["wind", "fog", "snow", "wind"], quake: 0 },
+    ebb: { k: ["wind", "fog", "wind", "rain"], quake: 0 },
     vell: { k: ["rain", "fog", "wind", "rain"], quake: 0 },
     wetwood: { k: ["rain", "fog", "rain", "storm"], quake: 0 },
     dunvaar: { k: ["fog", "snow", "fog", "wind"], quake: 8 },
@@ -21317,6 +21412,7 @@ p.fs-pick::before { content: "› "; }
     table: [["a dead row-tree leaning over the aisle", "large"], ["a stone with rowscript on it", "small"]],
     ash: [["a hollow trunk, black inside", "large"], ["a charred stump", "small"]],
     grove: [["a grove-oak as wide as a cottage", "large"], ["a mound of bramble", "small"]],
+    ebb: [["a ship lying on its side, its hull caked white", "large"], ["an anchor half sunk in the salt", "small"]],
     strew: [["a boulder as big as a barn, frosted on its north side", "large"], ["a herders' cairn", "small"]],
     vell: [["a hayrick on the verge", "large"], ["a toll-keeper's board on a post", "small"]],
     wetwood: [["a strangler-fig leaning over the track", "large"], ["a gum-tapper's cup-rack on a post", "small"]],
@@ -21361,6 +21457,7 @@ p.fs-pick::before { content: "› "; }
   // fx: still = loses its next turn · blind = −2 to hit for the fight · soft = −1 AC for the fight ·
   // bleed = 1d4 a round for 3 rounds · shade = double against shades.
   const REGION_MINES = {
+    ebb: { name: "Salt-pot", fill: "a clay pot of quicklime and brine, sealed with tar, that boils when it breaks", cost: 16, dice: [3, 6], type: "acid", fx: "blind", fxTxt: "the brine-steam is in its eyes: −2 to hit for the fight" },
     strew: { name: "Tallow-bomb", fill: "an ox-bladder of rendered fat and lamp-oil with a moss wick in the neck", cost: 16, dice: [3, 6], type: "fire", fx: "blind", fxTxt: "it's burning and blinded in the greasy smoke: −2 to hit for the fight" },
     grove: { name: "Mast-bomb", fill: "a hollow gourd of dried beech-mast and thorn, with a fuse in the bung", cost: 14, dice: [3, 6], type: "piercing", fx: "bleed", fxTxt: "the thorns are in it: 1d4 a round for 3 rounds" },
     table: { name: "Pollen-pot", fill: "a gourd of yellow pollen from the mother stock, with a fuse in the wax", cost: 14, dice: [3, 6], type: "poison", fx: "blind", fxTxt: "it's sneezing and blinded in the yellow cloud: −2 to hit for the fight" },
@@ -25815,6 +25912,11 @@ p.fs-pick::before { content: "› "; }
     gbbriar: { name: "A briarling in your pack", icon: "paw", desc: "One of the Bramble Sow's young, the size of a cat, in a coat of soft green thorns. It rides with its head out and roots wherever you stop. +1 to Survival and Nature checks." },
     wmlamp: { name: "The Fold's horn lamp", icon: "lantern", desc: "A herder's lamp of thin horn with a tallow wick that burns low and long, the kind they take down holes after lost calves. +1 to Investigation and Perception checks." },
     wmear: { name: "The Ear-stone", icon: "stone", desc: "A smooth grey pebble with a ring of lichen round it, off a live wanderstone. Hold it to your ear on a still night and you can hear every labyrinth in the world. +1 to Insight and Wisdom checks." },
+    ebjar: { name: "The Murl water-jar", icon: "flask", desc: "A water-jar of grey Murl clay, fired before the sea went, that keeps water cold in the sun. +1 to Constitution checks." },
+    ebglass: { name: "The tallyman's lens", icon: "ring", desc: "A lens of smoky glass in a brass ring from the Dayholder's own desk: over a page, a forged figure swims and a true one stays still. +1 to Insight checks." },
+    eblead: { name: "The diver's lead", icon: "stone", desc: "A pearl-diver's weighted belt, grey plates sewn into sharkskin. It takes you down, and it teaches your legs to push back up. +1 to Athletics checks." },
+    ebline: { name: "The pilot's sounding-line", icon: "lantern", desc: "A lead and a knotted cord that marked the fathoms of a sea that isn't there. Drop it and listen. +1 to Perception checks." },
+    ebchart: { name: "The Admiral's wreck-chart", icon: "map", desc: "Every wreck in the Ebbmarch, drawn by the Admiral's pilot and kept back forty years by Ma Kessock. +1 to Survival and Investigation checks." },
     motherseed: { name: "The mother seed", icon: "ember", desc: "The seed from the cup of roots in the Seed-Hall of Tessary, dark and wrinkled and the size of a fist. It's warm, and it beats, once in a while, like a heart. +10 max HP. The rows of Selvaine are dying without it." },
     joinedtally: { name: "The Joined Tally", icon: "tally", desc: "The seven halves of the Saint of Debts' tally sticks, fitted together into her house mark and bound with wire. Whoever sees it knows what you are. +1 to Investigation and Insight checks." },
     collectorkeys: { name: "The Collector's Keys", icon: "key", desc: "Lowry's ring of keys, to every strongbox, debtor's door and counting-house chest on the Vell. They're heavy, and he kept them very well oiled. +1 to any check on a lock, and to Intimidation." },
@@ -26057,6 +26159,7 @@ p.fs-pick::before { content: "› "; }
     table:     { g: "#3e5a34", gd: "#2c4224", gl: "#5a7a48", cov: "#2a3a1e", tall: "#18261a", tallL: "#4a6a3a", rug: "#3a4c2c", hi: "#8aa060", cliff: "#2e2822", sink: "#3a4a4e", sinkD: "#22302e", acc: "#d8c86a" },
     ash:       { g: "#3a3634", gd: "#262322", gl: "#54504a", cov: "#1c1a1a", tall: "#121010", tallL: "#3a3430", rug: "#2e2a28", hi: "#6a645c", cliff: "#221e1c", sink: "#2a3436", sinkD: "#161e20", acc: "#7fd8c0" },
     grove:     { g: "#3e5a32", gd: "#2c4224", gl: "#5a7a46", cov: "#22361c", tall: "#16240f", tallL: "#3e5a2c", rug: "#4a4a2c", hi: "#7a8a5a", cliff: "#2a3420", sink: "#3a4a36", sinkD: "#24301f", acc: "#c8e070" },
+    ebb:       { g: "#b8b0a0", gd: "#9a9282", gl: "#d4ccbc", cov: "#7a6a58", tall: "#5a4a3a", tallL: "#a08a70", rug: "#a49c8c", hi: "#e8e4d8", cliff: "#6a6256", sink: "#6a8a9a", sinkD: "#4a6a7a", acc: "#5a8aa8" },
     strew:     { g: "#6a7468", gd: "#525a50", gl: "#8a9488", cov: "#8a8e88", tall: "#4a4e4a", tallL: "#a0a49e", rug: "#5e665a", hi: "#c8ccc4", cliff: "#3a3e3a", sink: "#4a5a5e", sinkD: "#2e3a3e", acc: "#e0e8f0" },
     vell:      { g: "#6a7a48", gd: "#4e5c34", gl: "#8a9a62", cov: "#a08a52", tall: "#3a4a28", tallL: "#6a7a48", rug: "#5a6a3c", hi: "#a8b878", cliff: "#3a3424", sink: "#3e5a5e", sinkD: "#22383c", acc: "#d8b56a" },
     salt:      { g: "#e6e2d8", gd: "#cfc9ba", gl: "#f4f2ec", cov: "#b9b2a0", tall: "#8a8272", tallL: "#c8c0ae", rug: "#d8d2c2", hi: "#fbfaf6", cliff: "#7a7262", sink: "#b8ad8e", sinkD: "#8a7f62", acc: "#c9a24a" },
@@ -26095,6 +26198,8 @@ p.fs-pick::before { content: "› "; }
       grid: ["#.c.#.#", "..#...c", "c.r.c..", "...~..#", "#.c..r.", "c..r..#"], you: [3, 5], foe: [3, 0] },
     grove: { name: "The Pannage", style: "fen", pal: "grove", blurb: "A clearing in the old beech-wood below the Ancient Grove: grey trunks for cover, mounds of bramble, a bog in a hollow, and beech-mast a foot deep underfoot.",
       grid: ["c.#..c.", "..c.#..", "#..r..c", "..~~..#", "c..#.r.", ".c...c."], you: [3, 5], foe: [3, 0] },
+    ebb: { name: "The Ebbmarch", style: "fen", pal: "ebb", blurb: "The dry seabed among the wrecks: hulls lying on their sides to put your back to, salt crust that cracks underfoot, brine pools, and the wall of the sea on the skyline.",
+      grid: ["..#..~.", "c....#.", "..~...c", "#..c...", "...~#..", "c..#..."], you: [3, 5], foe: [3, 0] },
     strew: { name: "The Strewing", style: "fen", pal: "strew", blurb: "Flat moss on the Strewing, and boulders as big as barns flung across it: rock to put your back to, pools of standing water, and nothing else for a mile.",
       grid: ["..#..c.", "c....#.", "..~...c", "#..c...", "...~#..", "c.....#"], you: [3, 5], foe: [3, 0] },
     vell: { name: "The Toll Meadow", style: "fen", pal: "vell", blurb: "A water-meadow on the Vell, cut for hay: hayricks for cover, a broken fence, the river along one side, and the toll-road running through the middle.",
@@ -26209,6 +26314,7 @@ p.fs-pick::before { content: "› "; }
     table: { name: "A row-pruner", emb: "shears", home: "c", enter: "A row-pruner comes stalking along the aisle onto the field, folding and unfolding, hooks up. It doesn't care which of you is which. You're both out of line.", lash: "The row-pruner brings its hooks together", why: "It cuts like a gardener with somewhere to be." },
     ash: { name: "A soot-stag", emb: "stag", pic: "wd_sootstag", home: "c", enter: "A soot-stag comes out of the black trunks onto the field, grey as the ash and nearly invisible in it, and stands there, shaking. Something has frightened it worse than you could.", lash: "The soot-stag lowers its burned antlers and runs", why: "It isn't fighting you. It's running from something, and you're in the way." },
     grove: { name: "A briarling", emb: "boar", home: "c", enter: "A briarling comes out of a bramble mound onto the field, a piglet in a coat of green thorns, and looks at the two of you, and decides you're both standing on its supper.", lash: "The briarling puts its head down and runs at the nearest ankle", why: "It's rooting, and you're in the way." },
+    ebb: { name: "A reefhound", emb: "canine", home: "c", enter: "A reefhound comes out from under a wreck onto the field, long and grey and low, with a mouth like a saw, and stands with its head down, deciding which of you is slower.", lash: "The reefhound darts in and bites whatever is nearest.", leave: "The reefhound slinks back under its wreck." },
     strew: { name: "A shagback bull", emb: "ox", home: "c", enter: "A shagback bull comes round a boulder onto the field, a beast as big as a cart with its coat to the ground and its horns meeting over its forehead like a helmet, and stops, and looks at the pair of you, steaming.", lash: "The shagback drops its helmet of horn and comes", why: "It's like being hit by a hut." },
     vell: { name: "A toll-bull", emb: "ox", home: "r", enter: "A bull comes through the hedge onto the field with a brass toll-token hung round its neck on a ribbon, which means it belongs to the bridge, which means nobody can touch it. It knows. It's very calm about it.", lash: "The toll-bull drops its head and charges", why: "It's like being run over by the law." },
     wetwood: { name: "Moss-monitor", emb: "lizard", home: "~", enter: "A Moss-monitor comes up out of the gum-pools onto the field: a lizard as long as a boat, green with moss along its back where nothing has disturbed it for a hundred years. It tastes the air, and decides you're both disturbing it.", lash: "The Moss-monitor whips round with its tail", why: "It's like being hit by a wet log with opinions." },
@@ -26302,7 +26408,7 @@ p.fs-pick::before { content: "› "; }
       grid: ["#.c.#..", "..~~~.#", "#.r...c", ".c..#..", "#..r..#", "..c...."], you: [1, 5], foe: [5, 0],
       deco: [[6, 5, "bcity"]] }
   });
-  const BEAST_EMB = { shagback: "ox", cairnadder: "eel", briarling: "boar", loamwyrm: "eel", sootstag: "stag", hollowlings: "mites", marginwolf: "canine", vellumworm: "eel", ashwraith: "shade", chainwight: "hood", floodgulper: "lizard", saltwraith: "gull", boneeater: "canine", vassal: "horn", ticks: "tick", hound: "canine", skimmer: "lizard", picker: "hood", hulk: "mound", amalgam: "mound", wader: "wader", crab: "crab", lamprey: "eel", crows: "crow", reeve: "horn",
+  const BEAST_EMB = { reefhound: "canine", siltray: "eel", shagback: "ox", cairnadder: "eel", briarling: "boar", loamwyrm: "eel", sootstag: "stag", hollowlings: "mites", marginwolf: "canine", vellumworm: "eel", ashwraith: "shade", chainwight: "hood", floodgulper: "lizard", saltwraith: "gull", boneeater: "canine", vassal: "horn", ticks: "tick", hound: "canine", skimmer: "lizard", picker: "hood", hulk: "mound", amalgam: "mound", wader: "wader", crab: "crab", lamprey: "eel", crows: "crow", reeve: "horn",
     cutter: "shards", mastiff: "flamehound", lurker: "rockeye", mites: "mites", shearer: "shears", cutshade: "shade", kiteeel: "kite", plumbmaw: "maw", brinehound: "canine",
     rotwreath: "wreath", wallgar: "gar", quietings: "hush", brackray: "ray", wreckgulls: "gull", hoarback: "ox", rimeshrikes: "hawk", thawlings: "mites", icepike: "gar", needlewings: "hawk", stiltcat: "canine", chaffwasps: "mites", tollheron: "heron", rowpruner: "shears", rainmoths: "mites", mudsire: "gar" };
   // Beasts that fly or swim over the ground: every square costs them 1, and sinking ground doesn't hold them.
@@ -29167,10 +29273,10 @@ p.fs-pick::before { content: "› "; }
   // ---------- the bestiary: creatures of the realm ----------
   // Between some parts there's a chance of meeting one of the realm's creatures on the road. Each has
   // a trick (its quirk) that changes how the fight goes, wired into hkFight through before/turn hooks.
-  const REGIONS = { roots: "The Labyrinth", desert: "The Burning Sands", fen: "The Hushfen", mere: "Carrowmere", lastwell: "Lastwell", glass: "Sulmara", corrach: "Mount Corrach", noon: "Ammaret", undermoon: "The Undermoon", rahdaria: "Rahdaria", bathyrra: "Bathyrra", reach: "The Stillwater Reach", rime: "The Rimewaste", dunvaar: "Dunvaar", wetwood: "The Wetwood", vell: "The Vell Country", table: "The Sowers' Table", ash: "Ashford", grove: "The Ancient Grove", strew: "The Strewing" };
-  const TIER = { roots: 0, desert: 1, fen: 2, mere: 3, lastwell: 4, glass: 5, corrach: 6, noon: 7, undermoon: 8, rahdaria: 9, bathyrra: 10, reach: 11, rime: 14, dunvaar: 16, wetwood: 17, vell: 19, table: 20, ash: 21, grove: 22, strew: 23 };
+  const REGIONS = { roots: "The Labyrinth", desert: "The Burning Sands", fen: "The Hushfen", mere: "Carrowmere", lastwell: "Lastwell", glass: "Sulmara", corrach: "Mount Corrach", noon: "Ammaret", undermoon: "The Undermoon", rahdaria: "Rahdaria", bathyrra: "Bathyrra", reach: "The Stillwater Reach", rime: "The Rimewaste", dunvaar: "Dunvaar", wetwood: "The Wetwood", vell: "The Vell Country", table: "The Sowers' Table", ash: "Ashford", grove: "The Ancient Grove", strew: "The Strewing", ebb: "The Ebbmarch" };
+  const TIER = { roots: 0, desert: 1, fen: 2, mere: 3, lastwell: 4, glass: 5, corrach: 6, noon: 7, undermoon: 8, rahdaria: 9, bathyrra: 10, reach: 11, rime: 14, dunvaar: 16, wetwood: 17, vell: 19, table: 20, ash: 21, grove: 22, strew: 23, ebb: 24 };
   // Part index → the region whose creatures walk the road before that part.
-  const WILD_SLOTS = { 4: "roots", 6: "desert", 9: "desert", 11: "fen", 14: "fen", 17: "mere", 20: "mere", 23: "lastwell", 24: "lastwell", 29: "glass", 30: "glass", 35: "corrach", 36: "corrach", 39: "corrach", 42: "noon", 43: "noon", 44: "noon", 49: "undermoon", 50: "undermoon", 51: "undermoon", 56: "rahdaria", 57: "rahdaria", 59: "rahdaria", 62: "bathyrra", 63: "bathyrra", 66: "bathyrra", 70: "reach", 71: "reach", 73: "reach", 77: "rahdaria", 78: "rahdaria", 80: "rahdaria", 84: "rahdaria", 85: "rahdaria", 87: "rahdaria", 91: "rime", 93: "rime", 101: "reach", 103: "rahdaria", get 105() { return S.rm && S.rm.ending === "melt" ? "dunvaar" : "glass"; }, get 107() { return S.rm && S.rm.ending === "melt" ? "dunvaar" : "rime"; }, 112: "wetwood", 115: "wetwood", 126: "vell", 128: "vell", 130: "vell", 134: "wetwood", 136: "table", 137: "table", 141: "ash", 142: "ash", 144: "ash", 148: "grove", 150: "grove", 155: "strew", 120: "roots", 122: "roots" };
+  const WILD_SLOTS = { 4: "roots", 6: "desert", 9: "desert", 11: "fen", 14: "fen", 17: "mere", 20: "mere", 23: "lastwell", 24: "lastwell", 29: "glass", 30: "glass", 35: "corrach", 36: "corrach", 39: "corrach", 42: "noon", 43: "noon", 44: "noon", 49: "undermoon", 50: "undermoon", 51: "undermoon", 56: "rahdaria", 57: "rahdaria", 59: "rahdaria", 62: "bathyrra", 63: "bathyrra", 66: "bathyrra", 70: "reach", 71: "reach", 73: "reach", 77: "rahdaria", 78: "rahdaria", 80: "rahdaria", 84: "rahdaria", 85: "rahdaria", 87: "rahdaria", 91: "rime", 93: "rime", 101: "reach", 103: "rahdaria", get 105() { return S.rm && S.rm.ending === "melt" ? "dunvaar" : "glass"; }, get 107() { return S.rm && S.rm.ending === "melt" ? "dunvaar" : "rime"; }, 112: "wetwood", 115: "wetwood", 126: "vell", 128: "vell", 130: "vell", 134: "wetwood", 136: "table", 137: "table", 141: "ash", 142: "ash", 144: "ash", 148: "grove", 150: "grove", 155: "strew", 162: "ebb", 165: "ebb", 120: "roots", 122: "roots" };
   const WILD_CHANCE = 50;
   const BEASTS = [
     { id: "ticks", name: "Burrow-ticks", region: "roots", quirk: "latch", heads: 3, unit: "tick|ticks", ac: 11, atk: 3, n: 1, s: 4, type: "piercing", notice: 12,
@@ -29396,6 +29502,18 @@ p.fs-pick::before { content: "› "; }
       lore: "A pale snake as long as a man, the colour of lichen, that lives in the cracks of the boulders on the Strewing and waits for anything warm to sit down with its back to the stone. The Fold's children are taught to knock on a boulder before they lean on it. The adders have learned to wait for the second knock.",
       intro: "The lichen on the rock beside you moves.",
       who: "the cairn-adder", hitWhy: "It comes out of the rock like a whip and its fangs go in.", miss: "It strikes at where you were and snaps back into the stone.", hitLine: "It writhes back into its crack, bleeding pale." },
+    { id: "reefhound", name: "Reefhound", region: "ebb", quirk: "latch", hp: 40, ac: 14, atk: 7, n: 1, s: 8, type: "piercing", notice: 13, bleed: 25,
+      ability: ["Hangs on", "A bite that lands stays in, and tears again at the top of the next round."],
+      tactic: "Kill it fast, or keep a bandage ready. It goes for whatever is slowest.",
+      lore: "A long grey hunting fish that learned to walk when the sea went: forty years of drowning in the air made the reefhounds hard and low and very hungry. They den under wrecks in the old reefs and hunt in pairs across the salt. Keelrow's children are taught never to sit with their back to a hull.",
+      intro: "A long grey body comes out of the coral, low, fast, all teeth.",
+      who: "the reefhound", hitWhy: "Its saw of a mouth closes on you and doesn't open.", miss: "It snaps on air and skids on the salt.", hitLine: "It lets go, and circles, bleeding grey." },
+    { id: "siltray", name: "Silt-ray", region: "ebb", quirk: "burrow", hp: 44, ac: 13, atk: 7, n: 1, s: 10, type: "piercing", notice: 16,
+      ability: ["From the silt", "Its first sting each fight comes up from under the crust: advantage and double dice."],
+      tactic: "Walk the flats with a stick in front of you. Once it's up and out of the silt it's slow on dry ground.",
+      lore: "A ray as wide as a cart, flat and grey, that lies under the salt crust in the last wet silt of the old sea floor and waits for weight. The tail carries a barb as long as a forearm. The Murl say the rays are waiting for the sea to come back, like them, and that they're less patient.",
+      intro: "The salt crust bulges under your feet.",
+      who: "the silt-ray", hitWhy: "The tail comes over like a whip and the barb goes in.", miss: "The barb buries itself in the salt where you were.", hitLine: "It heaves and flaps on the dry crust, gasping." },
     { id: "sootstag", name: "Soot-stag", region: "ash", quirk: "lunge", hp: 36, ac: 13, atk: 7, n: 1, s: 10, type: "piercing", notice: 13,
       ability: ["Lunge", "It stands off, shaking, and then comes all at once, antlers down."],
       tactic: "Brace when it lowers its head. It isn't brave: it's terrified, and it'll run through you to get away from whatever it heard.",
@@ -29515,6 +29633,17 @@ p.fs-pick::before { content: "› "; }
   // has a small inline placeholder (the found daggers, sheaths, spear and glaive) swaps to the file.
   // tools/add-paintings.py turns Adrian's numbered files into these.
   const ART_PENDING = [
+    // The Drawn Sea (28 Dec 2026): the project's art/drawn-sea-paintings.md, numbered eb1–eb10
+    ["eb1", "sc_eb_march", "A painting of the Ebbmarch from a cliff of dead coral: a vast grey cracked seabed to the horizon, hundreds of ships lying on their sides under white salt, a town of beached hulls, and on the horizon the sea standing up like a grey-green wall."],
+    ["eb2", "sc_eb_keelrow", "A painting of Keelrow: twelve beached ships in a ring on the dry seabed, hulls cut open and roofed with sailcloth, gangways between them, a swept market in the middle with a tally post and a painted number."],
+    ["eb3", "sc_eb_quellan", "A painting of Oriane Quellan, the Dayholder: a composed woman of fifty in a dress the colour of wet slate, a sharkskin ledger on her lap and a pencil behind her ear, looking out of a tall carriage door."],
+    ["eb4", "sc_eb_murl", "A painting of the Murl: tall slow grey-skinned people with gill-slits along their necks, wet cloths over their faces and clay water-jars on straps, sitting in steam inside a dark ship's hull."],
+    ["eb5", "sc_eb_tally", "A painting of the Tally House at night: a merchantman standing upright in a stone cradle on the seabed, light in every port-hole, tallymen in grey at the gangway."],
+    ["eb6", "sc_eb_pans", "A painting of the salt pans: square after square of white salt crust divided by low mud walls with little gates, a brine lake beyond, grey Murl workers with rakes, a tall old Murl in front."],
+    ["eb7", "sc_eb_road", "A painting of the Wreck Road: a line of travellers walking between huge wrecks lying on their sides on a white salt plain, the wall of the sea towering on the horizon ahead."],
+    ["eb8", "sc_eb_weir", "A painting of the Long Weir: a colossal black stone wall across the seabed with nine great sluices and towers on top, the sea standing higher than it on the far side, leaks spraying from its foot."],
+    ["eb9", "b_reefhound", "A painting of a Reefhound: a long low grey hunting fish that walks on stubby fins across dry salt, a mouth like a saw, coming out from under a wrecked hull."],
+    ["eb10", "b_siltray", "A painting of a Silt-ray: a flat grey ray as wide as a cart bursting up out of a cracked salt crust, a long barbed tail raised like a whip."],
     ["1", "sc_holt", "A painting of Inspector Amara Holt: a tired, sharp-eyed woman in her forties in a long brown riding coat, a satchel of case papers on her shoulder, arms folded."],
     ["2", "sc_nanferrier", "A painting of Nan Ferrier: a very old, very straight-backed woman at an inn's corner table, a thick list of three hundred names open in front of her."],
     ["3", "sc_ashwind", "A painting of Ashwind: a lean grey desert mare, dust in her mane, a bright clever eye, a plain saddle and a water skin."],
@@ -29924,7 +30053,7 @@ p.fs-pick::before { content: "› "; }
   // what it fears, keeping its own trick and taking on the other's. Packs and head-count fights skip
   // fears that heal (they'd raise the dead). Duneskimmers and gibbet crows don't flee as Nightmares:
   // they're more afraid of what they're turning into than of you.
-  const FEARS = { shagback: "mastiff", cairnadder: "crows", briarling: "mastiff", loamwyrm: "crows", sootstag: "mastiff", hollowlings: "crows", marginwolf: "mastiff", vellumworm: "crows", ashwraith: "brimwater", chainwight: "cutter", floodgulper: "brackray", saltwraith: "wreckgulls", boneeater: "mastiff", vassal: "hulk", ticks: "plumbmaw", hound: "mastiff", skimmer: "rotwreath", picker: "brinehound", hulk: "cutter", amalgam: "mastiff", wader: "lamprey", crab: "picker", lamprey: "mastiff", crows: "cutshade", reeve: "hound",
+  const FEARS = { reefhound: "mastiff", siltray: "crows", shagback: "mastiff", cairnadder: "crows", briarling: "mastiff", loamwyrm: "crows", sootstag: "mastiff", hollowlings: "crows", marginwolf: "mastiff", vellumworm: "crows", ashwraith: "brimwater", chainwight: "cutter", floodgulper: "brackray", saltwraith: "wreckgulls", boneeater: "mastiff", vassal: "hulk", ticks: "plumbmaw", hound: "mastiff", skimmer: "rotwreath", picker: "brinehound", hulk: "cutter", amalgam: "mastiff", wader: "lamprey", crab: "picker", lamprey: "mastiff", crows: "cutshade", reeve: "hound",
     cutter: "hulk", mastiff: "wader", lurker: "crab", mites: "lamprey", shearer: "mastiff", cutshade: "cutter", kiteeel: "rotwreath", plumbmaw: "hound", brinehound: "picker", rotwreath: "crab",
     wallgar: "kiteeel", quietings: "cutshade", brackray: "wallgar", wreckgulls: "mastiff", hoarback: "mastiff", rimeshrikes: "wreckgulls", thawlings: "wreckgulls", icepike: "lamprey", brimwater: "mastiff", needlewings: "crows", stiltcat: "hound", chaffwasps: "needlewings", tollheron: "stiltcat", rowpruner: "stiltcat", rainmoths: "crows", mudsire: "lamprey" };
   const FEAR_HEALS = ["regrow", "drain", "choke"], NM_NOFLEE = ["skirmish", "scatter"];
@@ -39620,7 +39749,7 @@ p.fs-pick::before { content: "› "; }
     heavy: "You curry it all over with a fistful of straw till it steams, and it puts its great head down on your shoulder and breathes."
   };
   const KTH_FIND = ["a thorn deep in a pad", "a tick fat as a grape behind one ear", "a splinter of glass in its side", "a hook, of all things, caught in its lip", "an old arrowhead under the skin, healed over", "a stone wedged where it hurt to walk"];
-  const KTH_COVER = { roots: "the root walls", desert: "the dune shadows", fen: "the reed beds", mere: "the drowned hedges", lastwell: "the gibbet stumps", glass: "the glass-pits", corrach: "the scree", noon: "the shutters' shade", undermoon: "the hanging roots", rahdaria: "the terraces", bathyrra: "the kelp", reach: "the wrecks", rime: "the snow-banks", dunvaar: "the ice-falls", wetwood: "the bole-roots", vell: "the hedgerows", table: "the rows", ash: "the hollow trunks", grove: "the bramble mounds", strew: "the boulders" };
+  const KTH_COVER = { roots: "the root walls", desert: "the dune shadows", fen: "the reed beds", mere: "the drowned hedges", lastwell: "the gibbet stumps", glass: "the glass-pits", corrach: "the scree", noon: "the shutters' shade", undermoon: "the hanging roots", rahdaria: "the terraces", bathyrra: "the kelp", reach: "the wrecks", rime: "the snow-banks", dunvaar: "the ice-falls", wetwood: "the bole-roots", vell: "the hedgerows", table: "the rows", ash: "the hollow trunks", grove: "the bramble mounds", strew: "the boulders", ebb: "the wrecks" };
   const kthSp = () => (S.cl.spoor = S.cl.spoor || { n: 0, tamed: 0, ch: {}, hen: {} });
   const kthClamp = (n) => Math.max(1, Math.min(5, n));
   function kthG(k) {
@@ -40148,7 +40277,7 @@ p.fs-pick::before { content: "› "; }
     shingle: { nm: "Shingle", tx: "Guard stops three quarters of a blow, not half." },
     tide: { nm: "Tideline", tx: "Shallow water over sand." }
   };
-  const RR_GROUND = { roots: "sand", desert: "sand", glass: "sand", noon: "sand", lastwell: "sand", vell: "sand", table: "sand", ash: "clay", grove: "clay", strew: "shingle",
+  const RR_GROUND = { roots: "sand", desert: "sand", glass: "sand", noon: "sand", lastwell: "sand", vell: "sand", table: "sand", ash: "clay", grove: "clay", strew: "shingle", ebb: "sand",
     fen: "clay", wetwood: "clay", corrach: "shingle", rime: "shingle", dunvaar: "shingle", undermoon: "shingle",
     mere: "tide", reach: "tide", bathyrra: "tide", rahdaria: "tide" };
   const RR_GRIP = new Set(["scrape", "latch", "drain", "brute", "accrete", "undertow", "choke", "plunge", "hatch", "burr", "shear", "ambush", "regrow"]);
@@ -41228,7 +41357,7 @@ p.fs-pick::before { content: "› "; }
   // The stone in your hand: a found weapon on the "stone" base.
   ARM_BASES.stone = { name: "Singing Stone", icon: "stone", die: [1, 6, 1], hit: 1 };
   const VC_KINDS = { roots: "Root-Hum", desert: "Sandbell", fen: "Mirecall", mere: "Drownbell", lastwell: "Wellstone", glass: "Glasswhistle", corrach: "Shell-Song", noon: "Noonchime",
-    undermoon: "Moonshard", rahdaria: "Terrace-Stone", bathyrra: "Sounding-Stone", reach: "Tidebell", rime: "Rimechime", dunvaar: "Basalt-Bell", wetwood: "Heartstone", vell: "Flintsong", table: "Seed-Stone", ash: "Cinderbell", grove: "Mast-Stone", strew: "Ear-Stone" };
+    undermoon: "Moonshard", rahdaria: "Terrace-Stone", bathyrra: "Sounding-Stone", reach: "Tidebell", rime: "Rimechime", dunvaar: "Basalt-Bell", wetwood: "Heartstone", vell: "Flintsong", table: "Seed-Stone", ash: "Cinderbell", grove: "Mast-Stone", strew: "Ear-Stone", ebb: "Salt-Stone" };
   const VC_TIER_ORDER = ["ashen", "tempered", "rootbound", "gloaming", "heartfire"];
   const vcOn = () => clIs("voice");
   const vcStone = () => { const L = lootOf(wpnKey()); return L && L.b === "stone" ? L : null; };
@@ -54542,7 +54671,7 @@ p.fs-pick::before { content: "› "; }
       alt: "A painting of a mountain slope bristling with huge clear crystal spikes under a grey sky, a small lamp glowing in a hole among them." }
   };
   const MN_REG = { roots: ["rootspar", "lantern"], desert: ["ember", "node"], fen: ["rootspar"], mere: ["node"], lastwell: ["lantern", "node"], glass: ["node", "ember"], corrach: ["rimeglass", "cutting"],
-    noon: ["ember"], undermoon: ["lantern", "cutting"], rahdaria: ["node"], bathyrra: ["node", "lantern"], reach: ["node"], rime: ["rimeglass"], dunvaar: ["rimeglass", "cutting"], wetwood: ["rootspar"], vell: ["node", "cutting"], table: ["rootspar", "node"], ash: ["ember", "lantern"], grove: ["rootspar"], strew: ["rimeglass", "node"] };
+    noon: ["ember"], undermoon: ["lantern", "cutting"], rahdaria: ["node"], bathyrra: ["node", "lantern"], reach: ["node"], rime: ["rimeglass"], dunvaar: ["rimeglass", "cutting"], wetwood: ["rootspar"], vell: ["node", "cutting"], table: ["rootspar", "node"], ash: ["ember", "lantern"], grove: ["rootspar"], strew: ["rimeglass", "node"], ebb: ["node", "lantern"] };
   const MN_GRAIN = {
     along: { label: "Strike along the grain", tag: "down the length of the crystals",
       cues: ["The faces run in long straight lines, end to end, like split kindling.", "Frost has got into this part in long threads that run the whole length of it.", "When you run your thumb up it, it's smooth; across it, it catches."] },
@@ -69867,7 +69996,7 @@ p.fs-pick::before { content: "› "; }
     const G = wm();
     light("sun");
     tacReg = "strew";
-    if (G.done) { await say("You stand on the moss under the Kneeling Stone with the Fold's smoke on the skyline, and the Strewing going on north."); await endCard(); return; }
+    if (G.done) { await say("You stand on the moss under the Kneeling Stone with the Fold's smoke on the skyline, and the Strewing going on north, and under your feet, lower than the six, a hum like a sea-shell."); await go("Down to the Hall of Doors, after the seventh hum"); return; }
     const freed = G.end === "sealed" ? G.held.length : WM_HELD.length;
     // the way back up the second Gullet: the floor only holds where you walked
     if (G.floor && !G.floorDone) {
@@ -69949,7 +70078,7 @@ p.fs-pick::before { content: "› "; }
     S.title = title;
     G.done = true; xpGain(240); save();
     await mech("<b>The Strewing</b> is on the roads back now: the Fold, the Kneeling Stone and the Waymeet under it, its beasts, a field, a hidden thing. Your title is <b>" + title + "</b>.", "loot");
-    await endCard();
+    await go("Down to the Hall of Doors, after the seventh hum");
   }
   async function partWay1() { heading("CLV", "The Last Hedge"); return wmNorth(); }
   async function partWay2() { heading("CLVI", "The Fold"); return wmFold(); }
@@ -69995,6 +70124,943 @@ p.fs-pick::before { content: "› "; }
       (G.end ? li((G.held || []).length >= 6, "The held: " + (G.end === "sealed" ? (G.held || []).length + " of 6 brought up" : "all 6 brought up" + ((G.nameless || []).length ? ", " + G.nameless.length + " without their names" : ""))) : "") +
       (G.accused ? li(G.accused === G.liar, "The lies: " + (G.accused === "none" ? "you named nobody" : G.accused === G.liar ? "you named " + WM_SUS[G.liar].name : "you named " + WM_SUS[G.accused].name + ", wrongly")) : "") +
       "</ul></section>";
+  }
+
+  // ---------- The Drawn Sea (2026-12-28, the new land past the Waymeet) ----------
+  // Adrian picked the first option for every part of the pitch (https://claude.ai/artifact/6Tub7NQBM85Fvr1ZQyidrv):
+  // the land is the Ebbmarch, a continent that was seabed until the sea was drawn off forty years ago; the
+  // villain is a brand-new threat from that land, Oriane Quellan the Dayholder, who sells every town "dry days"
+  // from the Long Weir that holds the sea back; and the way in is the seventh door under the Hall of Doors.
+  // His follow-up: "add at least 10 scavenging adventurers with options to locate choice loot" = the pickers.
+  // The truth (Part CLXVII): the Weir is failing, Quellan knows, and she is selling days she can't deliver so
+  // she can leave on the last dry road with the money. Peoples: the Murl (sea-folk stranded on land, wet cloths
+  // over their gill-slits, water-jars on their faces) and the Strand (humans farming the dry seabed).
+  // Systems: fresh water in cups (G.water; every leg costs some, none left hurts), Keelrow's tides as time,
+  // a dealt informer among five helpers (three facts from Quellan's ledger name them), the Tally House stealth
+  // grid, the salt-pan routing puzzle, the Wreck Road against the tide, the Weir's cisterns, and a debt-duel.
+  // Twelve pickers (scavenging adventurers), each with a lead on one piece of choice loot: pay their share,
+  // trade, follow them in secret, race them to it, or leave it for later. The roads back remember how you dealt.
+  // State in S.eb. Parts CLXII–CLXVIII (indices 161–167), slug "drawn", region "ebb" (TIER 24).
+  const eb = () => (S.eb = S.eb || { on: false, done: false, day: null, water: 0, seventh: null, informer: null, clues: [], alarm: 0, ledger: false, survey: false,
+    accused: null, pans: null, chart: false, road: null, weir: null, truth: false, clemmow: null, duel: null, end: null, saved: 0, murl: 0, warned: false,
+    pickers: {}, loot: [], seen: {}, owed: 0 });
+  const EB_UP = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // ---------- water ----------
+  const ebWaterTxt = () => { const n = eb().water; return n > 0 ? n + " cup" + (n === 1 ? "" : "s") + " of fresh water" : "no fresh water at all"; };
+  async function ebDrink(n, why) {
+    const G = eb();
+    const had = G.water;
+    G.water = Math.max(0, G.water - n); save();
+    const short = n - had;
+    await mech((why ? why + " " : "") + "<b>Water: " + G.water + ".</b>", G.water ? "" : "hurt");
+    if (short > 0) await hurt(short, 6, "necrotic", "Your tongue is a strap of leather and your eyes have stopped making tears. Salt sweat cracks on your lips.");
+  }
+  async function ebFill(n, why) { const G = eb(); G.water += n; save(); await mech((why ? why + " " : "") + "<b>Water: " + G.water + ".</b>", "loot"); }
+
+  // ---------- the five helpers, and the one who isn't ----------
+  // Five people of Keelrow offer to help you reach the Weir. One of them sells Quellan word of strangers,
+  // dealt each run. Every helper has three habits (how they take payment, which tide they go out on, the mark
+  // they cut on a tally-stick); all five are different, and no one habit names anybody. Quellan's ledger,
+  // and a few people in Keelrow, give up the informer's habits one at a time.
+  const EB_HELP = {
+    jen: { name: "Jenifer Garrock", who: "skipper of the well-boat", pay: "salt", tide: "flood", mark: "knot" },
+    ker: { name: "Kerra Orley", who: "the net-mender", pay: "salt", tide: "ebb", mark: "notch" },
+    col: { name: "Colan Swale", who: "a salt-raker", pay: "water", tide: "flood", mark: "knot" },
+    end: { name: "Endean Rowe", who: "a seabed pilot", pay: "water", tide: "ebb", mark: "notch" },
+    kit: { name: "Kitty Cardew", who: "the wreck-carpenter", pay: "salt", tide: "ebb", mark: "knot" }
+  };
+  const EB_HABIT = {
+    pay: { salt: "takes payment in salt, never coin", water: "takes payment in water, by the cup" },
+    tide: { flood: "only goes out on the flood tide", ebb: "only goes out on the ebb" },
+    mark: { knot: "marks a tally-stick with a little knot-cut", notch: "marks a tally-stick with a square notch" }
+  };
+  const ebHelpTxt = (k) => { const H = EB_HELP[k]; return H.name + ", " + H.who + ": " + EB_HABIT.pay[H.pay] + "; " + EB_HABIT.tide[H.tide] + "; " + EB_HABIT.mark[H.mark] + "."; };
+  async function ebClue(kind, why) {
+    const G = eb();
+    if (!G.informer || G.clues.includes(kind)) return;
+    G.clues.push(kind); save();
+    const H = EB_HELP[G.informer];
+    const val = H[kind];
+    await mech((why ? why + " " : "") + "<b>Quellan's informer " + EB_HABIT[kind][val] + ".</b> (" + G.clues.length + " of 3 habits known)", "loot");
+  }
+  const ebSuspects = () => { const G = eb(); return Object.keys(EB_HELP).filter(k => G.clues.every(c => EB_HELP[k][c] === EB_HELP[G.informer][c])); };
+
+  // ---------- the pickers: twelve scavenging adventurers and their leads ----------
+  // Each knows where one piece of choice loot lies. Deal with them how you like:
+  //   pay their share (gold), trade (water in the chapter, an errand on the roads back), follow them in secret
+  //   (Stealth: the loot for nothing, and they know it was you), race them to it (Athletics or Survival), or not now.
+  // S.eb.pickers[k] = "fair" | "cheated" | "beaten" | "lost" | "wary" | "later". Ma Kessock only deals with
+  // somebody three pickers call fair. Anyone not yet dealt with turns up at the Dry Anchor in Keelrow later.
+  const EB_PICKERS = [
+    { k: "mylor", name: "Mylor Maddock", who: "a root-climber who robs the Waymeet's dead", at: "root", loot: "saltfang", price: 40,
+      meet: "Halfway down the seventh root there's a man coming up it: lean as a rope, barefoot, a sack on his back that clinks, and a lamp of the Fold's horn that he certainly didn't buy. He freezes in your light like a hare. \"Mylor Maddock,\" he says, \"of Keelrow, the other end of this. I pick the dead. Up your end there's delvers' kit nobody's coming back for.\"",
+      lead: "He knows a drowned bell-tower at the root's mouth with a sea-glass knife still in its bell-ringer's hand, fused there by forty years of salt.",
+      find: "The bell-tower stands up out of the seabed with its bell still in it, crusted white. The ringer sat down under it when the sea went and never got up. The knife in what's left of the hand is clear as ice and as sharp as the day the sea made it.",
+      check: ["Athletics", "haul the bell aside"] },
+    { k: "austell", name: "Austell Cubert", who: "a wreck-diver with lungs like a smith's bellows", at: "anchor", loot: "anchormaul", price: 140,
+      meet: "Austell Cubert is the biggest man in the Dry Anchor and the quietest, with a chest like a cask. There are still pools in the deep wrecks, he says, black water forty years old, and he's the only one who'll go down into them.",
+      lead: "In the Admiral's hulk, under the last black pool, the old flagship's anchor-maul, the one the marines kept for boarding.",
+      find: "The pool in the Admiral's hulk is as black as ink and as cold as a grave. You go down into it on a rope, and at the bottom, in the silt, your hands find iron: the anchor-maul, its head a fluke of the flagship's own anchor.",
+      check: ["Constitution", "hold your breath in the black pool"] },
+    { k: "sib", name: "Sib Hollach", who: "a beachcomber who reads the gulls", at: "anchor", loot: "purse", price: 30,
+      meet: "Sib Hollach is a small brown woman with a gull on her shoulder that she says isn't hers. She reads where things lie by how the gulls fly over them, and she isn't often wrong.",
+      lead: "Where the gulls circle and won't land, east of Keelrow: a purser's strongbox, gone down with its ship and never come up.",
+      find: "The gulls circle and circle over a hump in the seabed, and won't land on it. Under the crust there's a hatch, and under the hatch a purser's strongbox, still locked, still heavy.",
+      check: ["Sleight of Hand", "pick the purser's lock"] },
+    { k: "nessa", name: "Nessa Lugg", who: "a picker who works with her boy Pye", at: "anchor", loot: "surgeon", price: 50,
+      meet: "Nessa Lugg has a face like a clenched fist and a boy of ten called Pye who goes where she can't: into the gaps between hull-plates, down the throats of wrecks.",
+      lead: "Pye's found a ship's surgeon's chest in a wreck too narrow for anybody but Pye, and they can't lift it out between them.",
+      find: "Pye takes you to the wreck and points at a gap you'd have walked past. You go in on your side, with Pye's feet in your face. At the end, wedged under a fallen bunk, the surgeon's chest, sealed in wax, everything in it still good.",
+      check: ["Athletics", "drag the chest out through the gap"] },
+    { k: "merrick", name: "Merrick Tolvane", who: "a picker who smiles too much", at: "anchor", loot: "wreckbiter", price: 35, liar: true,
+      meet: "Merrick Tolvane has a smile that arrives before he does and stays after he's gone. Everybody in the Dry Anchor drinks with him and nobody turns their back on him.",
+      lead: "A wrecker's hatchet in the bow of the Cormorant, he says, and no one else knows it's there. Half of what Merrick says is true. Which half is the question.",
+      find: "The Cormorant's bow is where he said it was. The hatchet isn't: it's in the stern, under a trap of old fish-hooks somebody laid for whoever came looking. It is there, though: a wrecker's hatchet, the blade notched for every hull it opened.",
+      check: ["Perception", "spot the hooks before your hands do"] },
+    { k: "cask", name: "Cask", who: "a Murl picker", at: "pans", loot: "ebjar", price: 30, murl: true,
+      meet: "The Murl at the pans call him Cask, because of the size of the water-jar he wears over his face. He says very little through it. What he says comes out wet.",
+      lead: "An old Murl water-jar, the good kind, fired before the sea went, lying in the salt where the last tide-house fell.",
+      find: "Where the tide-house fell there's only salt now, white and hard. Cask points. You dig with your hands until they bleed, and there it is: a water-jar of grey Murl clay, unbroken, that keeps water cold in the sun.",
+      check: ["Survival", "find it before the salt crusts over the hole again"] },
+    { k: "wrenna", name: "Wrenna Sculley", who: "a tallyman who turned picker", at: "tally", loot: "ebglass", price: 45,
+      meet: "In the dark of the counting floor someone else is moving: a woman in a tallyman's grey with the badge cut off it, going through the drawers with a lens screwed into one eye. Wrenna Sculley, she whispers. She used to count for Quellan. Now she picks her.",
+      lead: "In the Dayholder's own desk there's a tallyman's lens that sees through a forged figure. Wrenna knows the drawer. She doesn't know the trick of it.",
+      find: "The drawer opens on the third try. Inside, on a velvet cloth, a lens of smoky glass in a brass ring: hold it over a page and a forged figure swims, and a true one stays still.",
+      check: ["Sleight of Hand", "open the trick drawer without the bell going"] },
+    { k: "ferrow", name: "Old Ferrow", who: "a giant who carries wreck-timber", at: "pans", loot: "eblead", price: 35,
+      meet: "Old Ferrow is carrying a ship's mast across the salt pans on one shoulder, alone, the way you'd carry a broom. He puts it down to talk to you, and the ground shakes.",
+      lead: "There's a diver's lead in the bottom of a well at the old salt-works: the weighted belt the pearl-divers used, before the sea went.",
+      find: "The old well at the salt-works goes down fifty feet into dark, and it's dry now. At the bottom, on a pile of bones that might be a diver's and might be a dog's, the lead belt, plates of grey metal sewn into sharkskin.",
+      check: ["Athletics", "climb back up the well with it"] },
+    { k: "tewdar", name: "Zillah and Keren Tewdar", who: "sisters who pick the Wreck Road together", at: "road", loot: "pike", price: 60,
+      meet: "The Tewdar sisters work the Wreck Road with one rope between them, Zillah high on the wrecks and Keren low under them, and they finish each other's sentences when they bother to start them.",
+      lead: "In the forecastle of the Mercy, a boarding pike the bosun never let go of. It's hooked to the deck by its own barb.",
+      find: "The Mercy lies on her side across the road like a dead whale. In the forecastle, the bosun's bones are still at the pike, and the pike is hooked into the deck so hard it's grown into it.",
+      check: ["Athletics", "wrench the pike out of the deck"] },
+    { k: "petroc", name: "Brother Petroc", who: "a wreck-priest who blesses what he steals", at: "road", loot: "ebline", price: 30,
+      meet: "Brother Petroc wears a robe made of old sails and blesses everything he takes off a wreck before he takes it, so that it's not stealing. He blesses you too, without asking.",
+      lead: "A pilot's sounding-line, the lead and the knotted cord, in the chart-room of a ship that sank on the day the sea went.",
+      find: "The chart-room is dry and dark. The pilot's sounding-line hangs on its hook by the window, the knots in the cord still marking fathoms of a sea that isn't there.",
+      check: ["Perception", "find the chart-room in the dark hull"] },
+    { k: "demmick", name: "Demmick Tonkin", who: "a boy picker with a dog that finds iron", at: "weir", loot: "coralhook", price: 50,
+      meet: "Under the Long Weir there's a boy of twelve with a dog that keeps putting its nose to the ground and barking at nothing. Demmick Tonkin. The dog finds iron, he says. It's found something big.",
+      lead: "In the coral reef that grew on the Weir's foot, before the sea went, something long and hooked, iron gone to coral.",
+      find: "The reef at the Weir's foot is dead now, white and sharp as broken plates. The dog digs. Under the coral there's a glaive, its blade grown over with red coral like a second edge.",
+      check: ["Athletics", "break it out of the coral"] },
+    { k: "kessock", name: "Ma Kessock", who: "the oldest picker in the Ebbmarch", at: "late", loot: "ebchart", price: 120, picky: true,
+      meet: "Ma Kessock sits in the darkest corner of the Dry Anchor with a pipe that has gone out and a face like a walnut. She has picked the Ebbmarch since the sea went. She doesn't deal with just anybody.",
+      lead: "She's kept one lead back for forty years: a chart of every wreck in the Ebbmarch, drawn by the Admiral's pilot, hidden in the one wreck nobody ever finds.",
+      find: "Ma Kessock walks you out to it herself, slowly, on two sticks: a little fishing smack lying upside down in a hollow, so ordinary nobody looks twice. Under the thwart, in an oilskin, the chart.",
+      check: ["Investigation", "find the hiding place under the thwart"] }
+  ];
+  const ebPk = (k) => EB_PICKERS.find(P => P.k === k);
+  const ebFair = () => Object.values(eb().pickers).filter(v => v === "fair").length;
+  const ebDealt = (k) => { const v = eb().pickers[k]; return !!v && v !== "later" && v !== "wary"; };
+  const ebPrice = (P) => P.price + Math.floor(lv() * (P.price >= 100 ? 3 : 1.5));
+  // The choice loot. arm = a found weapon; gear = a keepsake in S.gear; gold / maxHp = a cache.
+  const EB_LOOT = {
+    saltfang: { arm: { b: "dagger", t: "rootbound", n: "the Saltglass Fang", icon: "dagger", die: [1, 4, 3], hit: 2, tr: ["keen"], ac: [] },
+      lore: "A knife of clear sea-glass the sea made out of sand and lightning, and a bell-ringer held for forty years." },
+    anchormaul: { arm: { b: "maul", t: "heartfire", n: "the Admiral's Anchor", noun: "maul", icon: "maul", die: [2, 6, 4], hit: 0, tr: ["crush", "stagger"], ac: [] },
+      lore: "A fluke off the flagship's own anchor on an oak haft, the marines' boarding maul. It held the fleet to the seabed the night the sea went out, and the ships lay down on their sides round it." },
+    wreckbiter: { arm: { b: "hatchet", t: "tempered", n: "Wreckbiter", icon: "axe", die: [1, 6, 2], hit: 1, tr: ["first"], ac: [] },
+      lore: "A wrecker's hatchet, its blade notched once for every hull it opened. There are a great many notches." },
+    pike: { arm: { b: "spear", t: "gloaming", n: "the Bosun's Pike", icon: "spear", die: [1, 10, 3], hit: 1, tr: ["hook", "undertow"], ac: [] },
+      lore: "A boarding pike with a barb like a gaff. The Mercy's bosun held it at the forecastle ladder while the sea went out from under him." },
+    coralhook: { arm: { b: "glaive", t: "gloaming", n: "Coralhook", icon: "spear", die: [1, 12, 3], hit: 0, tr: ["hook", "blight"], ac: [] },
+      lore: "A glaive that lay at the foot of the Weir long enough for a reef to grow on it. The coral is a second edge, and what it cuts goes bad." },
+    purse: { gold: () => 90 + 4 * lv(), line: "The purser's strongbox" },
+    surgeon: { maxHp: 6, line: "The surgeon's chest: needles, gut, spirits, and a jar of salve that's still good. You use what you need and pack the rest." },
+    ebjar: { gear: true }, ebglass: { gear: true }, eblead: { gear: true }, ebline: { gear: true }, ebchart: { gear: true }
+  };
+  const ebArmHas = (id) => armLoot().some(x => x.eb === id) || (chestOwned() && chest().items.some(x => x.eb === id));
+  async function ebLoot(id) {
+    const G = eb(), Lt = EB_LOOT[id];
+    if (!Lt || G.loot.includes(id)) return;
+    G.loot.push(id); save();
+    if (Lt.arm) {
+      if (ebArmHas(id)) return;
+      S.lootN = (S.lootN || 0) + 1;
+      const L = Object.assign({ id: S.lootN, uid: newUid() }, Lt.arm, { tr: Lt.arm.tr.slice(), ac: Lt.arm.ac.slice(), pic: ARM_BASES[Lt.arm.b].pic, eb: id, keep: true, lore: Lt.lore });
+      const sold = gainLoot(L);
+      picCard("L" + L.id);
+      await mech("<span>" + wTier("L" + L.id) + "Gain <b>" + armName("L" + L.id) + "</b>. " + wDef("L" + L.id).fx + (sold.length ? " (You sell off " + sold.join(", ") + " to make room.)" : "") + "</span>", "loot find q-" + L.t);
+      const c = await choose([{ key: "y", label: "Take it in hand now", tag: "swap any time from the Bag" }, { key: "n", label: "Keep what you're holding", plain: true }]);
+      if (c === "y") { wield("L" + L.id); await mech("<span>Main hand: " + armName("L" + L.id) + ".</span>"); }
+    } else if (Lt.gear) {
+      S.gear = S.gear || [];
+      if (!hasGear(id)) { S.gear.push(id); renderSheet(); }
+      await mech("<b>" + GEAR[id].name + ".</b> " + GEAR[id].desc, "loot");
+      if (id === "ebjar" && G.on && !G.done) await ebFill(3, "It holds three cups more than anything you were carrying.");
+    } else if (Lt.gold) {
+      const g = Lt.gold(); S.coins += g; renderSheet();
+      await mech(Lt.line + ": <b>" + g + " gold</b>, in old coin with drowned kings on it.", "loot");
+    } else if (Lt.maxHp) {
+      S.maxHp += Lt.maxHp; S.hp = Math.min(S.maxHp, S.hp + Lt.maxHp + 10); renderSheet();
+      await mech(Lt.line + " <b>+" + Lt.maxHp + " max HP</b>, and some of what you'd lost back.", "loot");
+    }
+    if (G.loot.length >= 8) grant("ebloot");
+    save();
+  }
+  // Fetching the loot from where the lead says it is: a check, and a cost if it goes wrong.
+  async function ebFetch(P, free) {
+    await say(P.find);
+    const st = { Athletics: "str", Constitution: "con" }[P.check[0]];
+    const r = await check({ label: P.check[0] + " check (" + P.check[1] + ")", mod: 3 + Math.floor(lv() / 8), dc: 14 + (P.k === "austell" || P.k === "kessock" ? 2 : 0), cta: "Try it" });
+    if (!r.ok) {
+      if (P.liar || P.check[0] === "Perception") await hurt(2, 6, "piercing", "It was a trap, or near enough: old hooks, sharp edges, rotten planking that gives under you.");
+      else if (P.check[0] === "Constitution") await hurt(2, 6, "cold", "The black water gets into your chest, and you come up choking.");
+      else await hurt(1, 8, "bludgeoning", "It costs you skin and a bruise the size of a plate, but you get it.");
+    }
+    await ebLoot(P.loot);
+  }
+  // Meet a picker and deal with them. where: "chapter" (water can be traded) or "roads" (an errand instead).
+  async function ebPicker(k, where) {
+    const G = eb(), P = ebPk(k);
+    if (!P || ebDealt(k)) return;
+    const prev = G.pickers[k];
+    G.seen.pk = (G.seen.pk || 0) + 1;
+    if (G.seen.pk === 1) tip("ebpick");
+    await say(prev ? P.name + " is still about, " + P.who + ", and still has the lead." + (prev === "wary" ? " After last time, the price has gone up." : "") : P.meet);
+    if (P.picky && ebFair() < 3) {
+      await say("\"Three,\" she says, without looking at you. \"Three pickers who'll say you dealt fair. Then come back.\" You have " + ebFair() + ".");
+      G.pickers[k] = "later"; save(); return;
+    }
+    await say(P.lead);
+    const price = ebPrice(P) * (prev === "wary" ? 2 : 1);
+    const inChap = where === "chapter";
+    const opts = [
+      { key: "pay", label: "Pay their share and go together", tag: price + " gold · they lead you straight to it · fair dealing", show: S.coins >= price },
+      { key: "trade", label: inChap ? "Trade them fresh water for the lead" : "Do them a turn for the lead", tag: inChap ? "4 cups of water · fair dealing" : "an errand first (a check) · fair dealing", show: inChap ? G.water >= 4 : true },
+      { key: "follow", label: "Let them go, and follow them in secret", tag: "Stealth · the loot for nothing · they'll know it was you", plain: true },
+      { key: "race", label: "Race them to it", tag: "Athletics or Survival · win and it's yours, lose and it's theirs", plain: true },
+      { key: "later", label: "Not now", tag: "they'll be at the Dry Anchor in Keelrow", plain: true }
+    ];
+    const c = await choose(opts);
+    if (c === "later") { if (!prev) G.pickers[k] = "later"; save(); return; }
+    if (c === "pay") {
+      S.coins -= price; renderSheet();
+      G.pickers[k] = "fair"; save();
+      await say(P.name + " counts it twice and puts it away somewhere you didn't see, and takes you there.");
+      await ebFetch(P, true);
+    } else if (c === "trade") {
+      if (inChap) { await ebDrink(4, "You pour four cups into " + P.name.split(" ")[0] + "'s flask, and watch them drink one straight off."); G.pickers[k] = "fair"; save(); await ebFetch(P, true); }
+      else {
+        const r = await check({ label: "Wisdom check (the errand: " + ["dig out a buried hatch", "stand watch over a wreck all night", "carry a message across the flats", "talk a tallyman out of a seizure"][d(4) - 1] + ")", mod: 3 + Math.floor(lv() / 8), dc: 14, cta: "Do it" });
+        if (r.ok) { G.pickers[k] = "fair"; save(); await say("It takes most of a day, but it's done, and " + P.name + " keeps their word."); await ebFetch(P, true); }
+        else { G.pickers[k] = "wary"; save(); await say("It goes badly. " + P.name + " doesn't say anything. They don't have to."); }
+      }
+    } else if (c === "follow") {
+      const r = await check({ label: "Stealth check (following " + P.name + ")", mod: 3 + Math.floor(lv() / 8) + (clIs("hush") ? 3 : 0), dc: 15, cta: "Follow" });
+      if (r.ok) {
+        G.pickers[k] = "cheated"; save();
+        await say("You keep a wreck between you all the way. When " + P.name.split(" ")[0] + " stops, and looks round, and goes in, you wait, and go in after, and get there first by the other way.");
+        await ebFetch(P, false);
+        await say(P.name + " comes round the corner as you come out with it, and stops, and looks at you, and says nothing at all. That kind of nothing gets remembered in Keelrow.");
+      } else { G.pickers[k] = "wary"; save(); await say(P.name + " turns round in the middle of the flats and waits for you to catch up, and says, \"Well?\" and you've nothing to say. The lead goes back in their pocket."); }
+    } else if (c === "race") {
+      const sk = P.at === "road" || P.at === "pans" ? "Survival" : "Athletics";
+      const r = await check({ label: sk + " check (racing " + P.name + ")", mod: 3 + Math.floor(lv() / 8), dc: 15, cta: "Run" });
+      if (r.ok) { G.pickers[k] = "beaten"; save(); await say("You get there first, by a length, and " + P.name + " comes in behind you breathing hard, and laughs, or nearly."); await ebFetch(P, false); }
+      else { G.pickers[k] = "lost"; save(); await say(P.name + " gets there first and has it in a sack before you're through the door. \"Next time,\" they say. There won't be one for this."); }
+    }
+    if (Object.keys(EB_LOOT).length && EB_PICKERS.every(Q => ebDealt(Q.k) || G.pickers[Q.k] === "lost")) grant("ebpickers");
+    if (ebFair() >= 6) grant("ebfair");
+    save();
+  }
+
+  // ---------- Part CLXII: The Seventh Door ----------
+  async function ebDoor() {
+    const G = eb(), W = S.wm || {};
+    G.on = true; G.day = calDay();
+    if (!G.informer) { const k = Object.keys(EB_HELP); G.informer = k[d(k.length) - 1]; }
+    G.water = G.water || 4;
+    save();
+    light("dark");
+    tacReg = "ebb";
+    await say("Oska Fenn said it first, if anybody did. On the night after, with her ear on her flat stone in the Ear's tent, she said: there's something under the six. Not a labyrinth. Lower. A hum like a sea-shell held to your ear. \"It's been there all my life,\" she said. \"I thought it was my own blood.\"");
+    if (W.end === "raised") {
+      G.seventh = "turned";
+      await say("When the Waymeet turned to let the Wanderstone climb out, every door in the Hall of Doors wheeled round on the root it sits on, and when it stopped there were seven. The seventh is lower than the others, half under the floor, and it isn't a root. It's a pipe of grey stone, ribbed like a shell, and the air coming up out of it smells of salt.");
+    } else if (W.end === "slain") {
+      G.seventh = "open";
+      await say("When the Wanderstone broke, the Fold said they could hear all six and nothing else. Oska Fenn says that's what's wrong: there should be something else. You go back down to the Hall of Doors with her words in your ear, and you find it: under the stair, where the Wanderstone had been lying against the wall for a summer, a hole in the floor, cold, open, breathing out salt.");
+    } else {
+      G.seventh = "cut";
+      await say("The quiet door is shut on what you shut in, and the carving over it says LEAVE IT. You do. But the salt hum is coming from behind it, from below it, and the only other way down there is through the second Gullet.");
+      tip("wmgullet");
+      const r = await check({ label: "Constitution check (cutting round through the Gullet)", mod: 3 + Math.floor(lv() / 8) + (clIs("tide") ? 3 : 0), dc: 15, cta: "Go through it" });
+      if (r.ok) await say("You go through the acid at a run, with your eyes shut and your sleeves over your face, and come out on the far side smoking at the boots, and whole.");
+      else await hurt(2, 8, "acid", "The Gullet takes its toll out of you, as it always does: skin, and the soles of your boots, and some of your breath.");
+      await say("Past the Gullet's dead end, where the acid has eaten down through the floor, there's a hole, and the air coming up it is salt and cold.");
+    }
+    await say("You go down. The seventh root isn't carved: nobody's been this way, or nobody who carved. It goes down for most of a day, ribbed like the inside of a shell, wet with salt that crunches under your boots, and the hum gets louder, until it isn't a hum any more. It's the sound of surf, very far off.");
+    // the first picker
+    await ebPicker("mylor", "chapter");
+    if (!ebDealt("mylor") && eb().pickers.mylor !== "later") await say("Mylor Maddock goes on up the root toward the Waymeet, sack and all, whistling, and doesn't look back.");
+    await say("Toward the end the root opens into a cave, and the cave into daylight, and you come out on a ledge halfway up a cliff that isn't rock. It's coral: dead coral, white and grey, a reef as high as a castle wall, and below it, as far as you can see, there's nothing but seabed.");
+    scenePic("eb_march", "", "The Ebbmarch");
+    await say("It's grey, and flat, and cracked into plates like a dry riverbed, and it goes on to the edge of the sky. There are ships lying on it. Hundreds of them, on their sides, their masts pointing every way, some whole and some broken open like eggs, and white salt over everything, like frost. There's a town down there built out of a dozen beached hulls. And on the eastern horizon, where the sky should be, there's a wall.");
+    await say("It's grey-green, and it moves. It's the sea. It's standing up on the edge of the world like a cliff of water, a mile high, maybe more, and it isn't coming any closer, because something is holding it back. When the wind is right you can hear it.", "voice");
+    tip("ebwater");
+    await say("You have " + ebWaterTxt() + " in your flasks from the Strewing, and the air down here is so dry it pulls the water out of your mouth.");
+    xpGain(90); save();
+    await go("Down the reef to the town of hulls");
+  }
+
+  // ---------- Part CLXIII: Keelrow ----------
+  const EB_PLACES = [
+    { k: "well", label: "The well-boat", t: 1, tag: "Jenifer Garrock sells fresh water by the cup" },
+    { k: "anchor", label: "The Dry Anchor", t: 1, tag: "the pickers' tavern · scavengers with leads to sell" },
+    { k: "murl", label: "The Murl wreck", t: 1, tag: "the sea-folk who lost their sea · Ossa, who speaks for them" },
+    { k: "post", label: "The tally post", t: 1, tag: "where Quellan's tallymen collect the dry days" },
+    { k: "fire", label: "The helpers' fire", t: 1, tag: "five people who'll take you to the Weir, for a price" },
+    { k: "chapel", label: "The reef chapel", t: 2, tag: "where Keelrow buries what the sea gave back · a long walk" }
+  ];
+  async function ebKeelrow() {
+    const G = eb();
+    light("sun");
+    tacReg = "ebb";
+    await say("Keelrow is twelve ships lying in a ring on the seabed, their hulls cut open and roofed with sailcloth and joined by gangways, with a market in the middle where the sand has been swept. Everything is grey with salt. Everybody's lips are cracked. Children sell water in thimbles.");
+    scenePic("eb_keelrow", "", "Keelrow");
+    await say("On a post in the middle of the market there's a board with a number painted on it, and somebody changes it every morning. Today it says 1,511. It's the number of days the sea has stayed out since the Dayholder took the Weir. Under it, in smaller letters: EVERY DAY DRY IS A DAY BOUGHT.");
+    await say("The Dayholder is Oriane Quellan. Everybody says her name the same way, low, the way you'd say the name of a storm. She owns the Long Weir, the great wall far to the east that holds the sea back, and every household in the Ebbmarch pays her for every day it holds. The payment is called a dry day. Miss one and her tallymen come and take something.");
+    tip("ebtides");
+    let tides = 4;
+    const seen = new Set();
+    for (let guard = 0; guard < 12 && tides > 0; guard++) {
+      await mech("<b>" + tides + " tide" + (tides === 1 ? "" : "s") + "</b> before the helpers go out to the Weir. " + EB_UP(ebWaterTxt()) + ". You know " + G.clues.length + " of the informer's 3 habits.", "");
+      const opts = EB_PLACES.filter(p => !seen.has(p.k)).map(p => ({ key: p.k, label: p.label, tag: p.t + " tide" + (p.t > 1 ? "s" : "") + " · " + p.tag, show: p.t <= tides }));
+      opts.push({ key: "done", label: "Go with the helpers", tag: "stop asking", plain: true });
+      const c = await choose(opts);
+      if (c === "done") break;
+      const P = EB_PLACES.find(p => p.k === c); seen.add(c); tides -= P.t;
+      await ebPlace(c);
+    }
+    if (!seen.has("fire")) await ebPlace("fire");
+    await say("At dusk a carriage comes into the market on wheels as tall as a man, drawn by four grey mules, and stops by the tally post. The door opens and a woman looks out. She's fifty, perhaps, in a dress the colour of wet slate, with a ledger on her lap and a pencil behind her ear, and she looks at the number on the board, and then at you.");
+    scenePic("eb_quellan", "", "Oriane Quellan, the Dayholder", "portrait");
+    await say("\"You came up the old root,\" she says. \"Nobody's come up the old root in forty years. Welcome to the Ebbmarch. You'll want water, I expect. Everybody does.\" She writes something in the ledger. \"Your first day's on me.\" The door closes and the carriage goes on.", "voice");
+    G.met = true;
+    xpGain(90); save();
+    await go("To the Tally House, after dark");
+  }
+  async function ebPlace(k) {
+    const G = eb();
+    if (k === "well") {
+      await say("The well-boat is a barge on blocks over the only sweet well in Keelrow, with a pump on deck and a queue down the gangway. Jenifer Garrock runs it, a hard square woman who never stops pumping.");
+      const pr = 6 + Math.floor(lv() / 5);
+      const o = await choose([
+        { key: "six", label: "Buy six cups", tag: 6 * pr + " gold", show: S.coins >= 6 * pr },
+        { key: "three", label: "Buy three cups", tag: 3 * pr + " gold", show: S.coins >= 3 * pr },
+        { key: "no", label: "Just ask about the Weir", plain: true }
+      ]);
+      if (o === "six") { S.coins -= 6 * pr; renderSheet(); await ebFill(6, "Jenifer pumps your flasks full without looking at them."); }
+      if (o === "three") { S.coins -= 3 * pr; renderSheet(); await ebFill(3, "Jenifer pumps your flasks half full."); }
+      await say("The price goes up every month, she says, because every month Quellan's tallymen take more of it. They don't take coin from the well-boat. They take water, by the cup, and sell it on in the next town.");
+      if (G.informer !== "jen") await ebClue(EB_HELP[G.informer].pay === "water" ? "pay" : "tide", "Jenifer says, not quietly, that somebody in Keelrow takes Quellan's money and it isn't her. \"And it's somebody who " + (EB_HELP[G.informer].pay === "water" ? "likes to be paid in water" : "only goes out on the " + EB_HELP[G.informer].tide) + ", because I've watched who comes back with full flasks they never bought.\"");
+      else await say("She doesn't look at you when you ask who in Keelrow takes Quellan's money. She keeps pumping.");
+    } else if (k === "anchor") {
+      await say("The Dry Anchor is the stern-castle of a warship, roofed over, with a bar made of its own rudder. The pickers drink here: the scavengers who go out on the seabed and come back with what the sea left. Every one of them has a lead, and every lead is for sale.");
+      tip("ebpick");
+      const here = EB_PICKERS.filter(P => P.at === "anchor" && !ebDealt(P.k));
+      let goes = 2;
+      for (let guard = 0; guard < 6 && goes > 0 && here.some(P => !ebDealt(P.k) && G.pickers[P.k] !== "later"); guard++) {
+        const left = here.filter(P => !ebDealt(P.k) && G.pickers[P.k] !== "later");
+        const opts = left.map(P => ({ key: P.k, label: P.name, tag: P.who }));
+        opts.push({ key: "none", label: "That's enough pickers for one tide", plain: true });
+        const c = await choose(opts);
+        if (c === "none") break;
+        goes--;
+        await ebPicker(c, "chapter");
+      }
+      await say("The landlord, a Murl with a jar of beer where his water-jar should be, says the pickers who aren't at the bar tonight will be back. They always come back to the Dry Anchor. It's the only place with a roof that doesn't leak salt.");
+    } else if (k === "murl") {
+      await say("The Murl wreck is the biggest hull in Keelrow, and the dampest. Inside, the air is thick with steam from pans of water kept simmering on low fires, and the Murl sit in it with their wet cloths over their faces, breathing slowly.");
+      scenePic("eb_murl", "", "The Murl");
+      await say("They're people, tall and grey-skinned and slow, with slits along their necks that open and close as they breathe, and they lived in the shallows of the old sea before it went. They can breathe the air, just. They can't bear it dry. Every Murl wears a water-jar on a strap over the face, and drips it on the cloth, and lives on what they can buy.");
+      await say("Ossa speaks for them: very old, very tall, with a voice like water going down a drain. \"Forty years,\" Ossa says. \"Forty years we have breathed through cloth. The Strand love the dry. They farm it. They build on it. When the sea comes back they will drown, and we will go home, and nobody in this town wants to say that out loud.\"", "voice");
+      G.murl = (G.murl || 0) + 1;
+      await mech("<b>The Murl</b> will remember you came to them. (Murl trust " + G.murl + ")", "loot");
+      if (G.informer !== "col" || d(2) === 1) await ebClue("mark", "Ossa says Quellan's informer leaves a tally-stick in the Murl wreck's door every time they've sold somebody, so the Murl know who's been sold.");
+    } else if (k === "post") {
+      await say("You watch the tallymen at the post: men and women in grey, with tally-sticks on their belts, going door to door with a mule-cart, taking what's owed. A woman with no salt can't pay, so they take her table. A boy can't pay, so they take his boots.");
+      const r = await check({ label: "Insight check (reading the tallymen)", mod: 3 + Math.floor(lv() / 8), dc: 13, cta: "Watch" });
+      if (r.ok) {
+        await say("One of them, an older man with tired eyes, lets a family off with half, and writes it down as whole. When you buy him a drink later he says the tallymen are all afraid. The Dayholder has been counting differently this year. Faster. As if she's in a hurry.");
+        G.warned = true;
+        await ebClue("tide", "He says the Dayholder's informer meets the tallymen out on the flats, always at the same turn of the tide.");
+      } else await say("They don't like being watched. One of them writes your face down in his ledger.");
+    } else if (k === "fire") {
+      await say("Five people sit round a fire made of wreck-timber at the edge of the market, and every one of them says they'll take you to the Weir. They've all done it. They all know the way. They all want paying, in their own way.");
+      await mech("<b>The helpers.</b> " + Object.keys(EB_HELP).map(ebHelpTxt).join(" "), "loot");
+      await say("You'll go with all five, they say: the Wreck Road's no place for fewer. Then the oldest of them, Endean Rowe, says the thing nobody else will: \"One of us sells strangers to the Dayholder. Has for years. Always somebody. We just never know who.\"");
+      tip("ebinformer");
+    } else if (k === "chapel") {
+      await say("The reef chapel is a cave in the coral cliff where Keelrow puts what the sea gives back: drowned sailors' bones, figureheads, a ship's bell. There's a priest, who is very old and very deaf, and a box for offerings with a lock that isn't.");
+      const c = await choose([
+        { key: "pray", label: "Leave an offering and ask for the sea's blessing", tag: "10 gold · the priest blesses your water", show: S.coins >= 10 },
+        { key: "box", label: "Help yourself from the offering box", tag: "a few gold · Keelrow will hear of it", plain: true },
+        { key: "no", label: "Just look", plain: true }
+      ]);
+      if (c === "pray") { S.coins -= 10; renderSheet(); await ebFill(2, "The priest pours a little of the chapel's own water into your flask, from a jar that was filled in the last rain, eleven years ago."); }
+      if (c === "box") { S.coins += 8; G.chapelRobbed = true; renderSheet(); await mech("You take 8 gold out of the offering box. Behind you, a Murl child in the doorway watches you do it.", "hurt"); }
+      await say("On the wall, carved by somebody who knew what they were doing, there's a picture of the Long Weir as it was built: a wall of stone with nine sluices, and a woman with a ledger standing on top of it. Under it, scratched by somebody who didn't: SHE KNOWS.");
+    }
+  }
+
+  // ---------- Part CLXIV: The Tally House ----------
+  // A stealth grid: the counting floor has tallymen with lanterns, each sweeping a row or a column, flipping
+  // between two lines every step. Reach the Dayholder's desk (D) and then the door. A lit square after your
+  // step is a sighting (alarm). You can wait a step.
+  function ebFloorDeal() {
+    const N = 6;
+    for (let t = 0; t < 200; t++) {
+      const lamps = [];
+      for (let i = 0; i < 3; i++) { const row = d(2) === 1; const a = d(N) - 1; let b = d(N) - 1; if (b === a) b = (a + 2) % N; lamps.push({ row, a, b }); }
+      const start = [0, N - 1], desk = [N - 1, 0];
+      const lit = (x, y, ph) => lamps.some(L => { const line = ph ? L.b : L.a; return L.row ? y === line : x === line; });
+      // a start, a desk and an exit (the start) that aren't lit in both phases
+      const both = (x, y) => lit(x, y, 0) && lit(x, y, 1);
+      if (both(...start) || both(...desk)) continue;
+      let ok = true; for (let y = 0; y < N && ok; y++) for (let x = 0; x < N; x++) if (both(x, y) && (x + y) % 4 === 0) { ok = false; break; }
+      if (!ok) continue;
+      return { N, lamps, start, desk, lit };
+    }
+    return null;
+  }
+  function ebFloor(...a) { return pzSkip(ebFloorRaw(...a)); }
+  function ebFloorRaw(M) {
+    return new Promise(resolve => {
+      const P = puzzleBox("The counting floor", "Tap a square next to you to move, or Wait. Three tallymen swing their lanterns between two lines each, every step (the dim squares are where the light goes next). Get to the Dayholder's desk (D), then back out the way you came in (⌂). Ending a step in the light means somebody sees you.");
+      const grid = el("div", "lh-grid eb-floor"); grid.style.setProperty("--w", M.N);
+      const cells = [];
+      for (let y = 0; y < M.N; y++) for (let x = 0; x < M.N; x++) { const b = pbtn(""); b.className = "lh-cell"; b.onclick = () => tap(x, y); grid.appendChild(b); cells.push({ b, x, y }); }
+      P.body.appendChild(grid);
+      let at = M.start.slice(), ph = 0, steps = 0, seen = 0, got = false, over = false;
+      const wait = pbtn("Wait a step"); const quit = pbtn("Smash the window and grab what you can");
+      P.ctrl.append(wait, quit);
+      wait.onclick = () => step(at[0], at[1]);
+      quit.onclick = () => { if (over) return; over = true; P.end(); resolve({ ok: false, seen: seen + 2, got: false }); };
+      function tap(x, y) { if (Math.abs(x - at[0]) + Math.abs(y - at[1]) !== 1) return; step(x, y); }
+      function step(x, y) {
+        if (over) return;
+        at = [x, y]; steps++; ph = 1 - ph;
+        if (M.lit(x, y, ph)) { seen++; P.status.textContent = "A lantern swings across you. Somebody shouts."; }
+        if (!got && x === M.desk[0] && y === M.desk[1]) got = true;
+        if (got && x === M.start[0] && y === M.start[1]) { over = true; draw(); P.end(); P.status.textContent = "Out, with the ledger under your coat. (" + steps + " steps, seen " + seen + ")"; setTimeout(() => resolve({ ok: true, seen, got }), 500); return; }
+        if (steps >= 40) { over = true; P.end(); P.status.textContent = "The night's gone. The clerks are coming in."; setTimeout(() => resolve({ ok: false, seen: seen + 1, got }), 500); return; }
+        draw();
+      }
+      function draw() {
+        cells.forEach(({ b, x, y }) => {
+          const you = at[0] === x && at[1] === y, now = M.lit(x, y, ph), next = M.lit(x, y, 1 - ph), desk = x === M.desk[0] && y === M.desk[1], door = x === M.start[0] && y === M.start[1];
+          b.textContent = you ? "◆" : desk && !got ? "D" : door ? "⌂" : "";
+          b.className = "lh-cell eb-f" + (now ? " lit" : next ? " soon" : "") + (you ? " you" : "") + (Math.abs(x - at[0]) + Math.abs(y - at[1]) === 1 ? " near" : "");
+          b.setAttribute("aria-label", (you ? "you" : desk ? "the desk" : door ? "the door" : "floor") + (now ? ", in the light" : next ? ", lit next step" : ""));
+        });
+        if (!over) P.status.textContent = "Steps " + steps + " · seen " + seen + (got ? " · you have the ledger: back to the door" : "");
+      }
+      draw();
+    });
+  }
+  async function ebTally() {
+    const G = eb();
+    light("dark");
+    tacReg = "ebb";
+    await say("The Tally House is a merchantman lying upright in a cradle of stone on the edge of Keelrow, the only ship in the Ebbmarch that's never been let fall on its side. Quellan keeps her accounts there. There are lights in every port-hole all night, because the tallymen count all night.");
+    scenePic("eb_tally", "", "The Tally House");
+    const c = await choose([
+      { key: "rope", label: "Up the anchor-chain and in through the hawse-hole", tag: "Athletics · the quiet way" },
+      { key: "bribe", label: "Pay a clerk to leave the cargo door open", tag: "40 gold · no climb, but a clerk knows", show: S.coins >= 40, plain: true },
+      { key: "door", label: "Walk in the front with a tally-stick, like a tallyman", tag: "Deception · bold", plain: true }
+    ]);
+    if (c === "bribe") { S.coins -= 40; renderSheet(); G.alarm += 1; await say("The clerk takes your money and leaves the door on the latch, and you're in. He'll tell somebody, sooner or later. Clerks do."); }
+    else {
+      const r = await check({ label: (c === "rope" ? "Athletics" : "Deception") + " check (getting into the Tally House)", mod: 3 + Math.floor(lv() / 8), dc: 14, cta: "Go" });
+      if (r.ok) await say(c === "rope" ? "The chain is crusted with salt and the links are big enough to stand in. You go up it like a ladder and in at the hawse-hole, and nobody looks out." : "You walk in past two tallymen with a stick on your belt and a bored face, and one of them nods to you.");
+      else { G.alarm += 1; await say(c === "rope" ? "Halfway up, a link of salt crust breaks off under your boot and goes down and shatters on the stone, loud as a plate." : "The second tallyman watches you go past, and frowns, and goes to tell somebody."); }
+    }
+    await ebPicker("wrenna", "chapter");
+    tip("ebfloor");
+    const M = ebFloorDeal();
+    const r = M ? await ebFloor(M) : { ok: true, seen: 0, got: true };
+    G.alarm += Math.min(3, r.seen);
+    G.ledger = !!r.got || r.ok;
+    if (G.ledger) {
+      await say("The ledger is bigger than a family Bible and bound in sharkskin, and it's all in Quellan's own hand: every household in the Ebbmarch, every dry day paid and owed. And in the back, in a different column, the people she pays.");
+      const lens = hasGear("ebglass");
+      await say("One line comes up again and again, every few weeks for years: a payment for \"word of strangers\". No name. But the line says how it was paid, and on what tide, and there's a mark beside it, cut into the page with a knife." + (lens ? " The tallyman's lens holds still over every word: it's all true." : ""));
+      await ebClue("pay", "The payments are");
+      await ebClue("tide", "They're made");
+      if (G.alarm <= 2 || lens) await ebClue("mark", "And the mark cut beside them:");
+      else await say("The page with the marks on it is the one you tore, getting out.");
+      await say("There's another page, folded in at the back, that isn't a ledger at all. It's a survey of the Long Weir, in an engineer's hand, with numbers you don't understand and a date at the bottom, three months ago, and a single word underlined twice: MONTHS.");
+      G.survey = true;
+      await mech("You take <b>the Weir survey</b>.", "loot");
+    } else await say("You get out with nothing but your skin, and Quellan's clerks will be counting the ledger's pages in the morning to see if any are gone.");
+    if (G.alarm >= 3) {
+      await say("The alarm goes up all over the Tally House, a bell and then whistles, and the Tidewardens come out of their bunks: Quellan's own guard, in grey oilskins, with gaffs.");
+      const F = { name: "Tidewardens", hp: 30, ac: 14, atk: 6, n: 1, s: 8, type: "piercing", bloom: 0, hesk: false, who: "the Tidewardens", whoShort: "the wardens", reg: "ebb", armour: 1,
+        hitWhy: "A gaff comes out of the dark and hooks into you.", miss: "The gaff rings off the hull beside your head.", hitLine: "One of them goes down in the salt and doesn't get up." };
+      await hkFight(F);
+    }
+    xpGain(100); save();
+    await go("Out to the salt pans with the helpers");
+  }
+
+  // ---------- Part CLXV: The Salt Pans ----------
+  // Brine runs from the sluice at the top through the pans, each pan's gate pointing it on. Turn the gates so
+  // the brine runs through exactly the marked pans (the shape of the old chart) and off the edge where the
+  // chart's arrow is. The marked pans make one path with no shortcuts, so there's only one way.
+  const EB_DIR = { n: [0, -1, "↑"], e: [1, 0, "→"], s: [0, 1, "↓"], w: [-1, 0, "←"] };
+  function ebPanDeal() {
+    const W = 5, H = 5;
+    for (let t = 0; t < 600; t++) {
+      const start = [d(W) - 1, 0];
+      const path = [start]; const used = new Set([start.join(",")]);
+      let cur = start;
+      for (let s = 0; s < 14; s++) {
+        const opts = Object.keys(EB_DIR).filter(k => {
+          const nx = cur[0] + EB_DIR[k][0], ny = cur[1] + EB_DIR[k][1];
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H || used.has(nx + "," + ny)) return false;
+          // no touching an earlier pan except the one we came from (so there's only one route)
+          return Object.keys(EB_DIR).every(z => { const ax = nx + EB_DIR[z][0], ay = ny + EB_DIR[z][1]; const kk = ax + "," + ay; return kk === cur.join(",") || !used.has(kk); });
+        });
+        if (!opts.length) break;
+        const k = opts[d(opts.length) - 1];
+        cur = [cur[0] + EB_DIR[k][0], cur[1] + EB_DIR[k][1]]; path.push(cur); used.add(cur.join(","));
+      }
+      if (path.length < 8) continue;
+      // it must leave by an edge
+      const last = path[path.length - 1];
+      const out = Object.keys(EB_DIR).filter(k => { const nx = last[0] + EB_DIR[k][0], ny = last[1] + EB_DIR[k][1]; return nx < 0 || ny < 0 || nx >= W || ny >= H; });
+      if (!out.length) continue;
+      const exit = out[d(out.length) - 1];
+      // scramble every gate
+      const gate = {}; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) gate[x + "," + y] = Object.keys(EB_DIR)[d(4) - 1];
+      return { W, H, start, path: path.map(p => p.join(",")), exit, gate };
+    }
+    return null;
+  }
+  function ebPans(...a) { return pzSkip(ebPansRaw(...a)); }
+  function ebPansRaw(M) {
+    return new Promise(resolve => {
+      const P = puzzleBox("The salt pans", "The brine comes in at the sluice (top, ▼) and runs the way each pan's gate points. Tap a pan to turn its gate. Make the brine run through exactly the marked pans (◇) and out where the chart's arrow points, then let it in. The tide gives you three tries.");
+      const grid = el("div", "lh-grid eb-pans"); grid.style.setProperty("--w", M.W);
+      const cells = [];
+      for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) { const b = pbtn(""); b.className = "lh-cell"; b.onclick = () => turn(x, y); grid.appendChild(b); cells.push({ b, x, y }); }
+      P.body.appendChild(grid);
+      let tries = 3, over = false, wet = new Set();
+      const go = pbtn("Open the sluice", "primary"), quit = pbtn("Give it up and dig the chart out by hand");
+      P.ctrl.append(go, quit);
+      const ORD = ["n", "e", "s", "w"];
+      function turn(x, y) { if (over) return; const k = x + "," + y; M.gate[k] = ORD[(ORD.indexOf(M.gate[k]) + 1) % 4]; wet = new Set(); draw(); }
+      function flow() {
+        const seen = []; let cur = M.start.slice(), out = null;
+        for (let g = 0; g < 40; g++) {
+          const k = cur.join(","); if (seen.includes(k)) return { seen, out: null, loop: true };
+          seen.push(k);
+          const dir = M.gate[k]; const nx = cur[0] + EB_DIR[dir][0], ny = cur[1] + EB_DIR[dir][1];
+          if (nx < 0 || ny < 0 || nx >= M.W || ny >= M.H) { out = dir; break; }
+          cur = [nx, ny];
+        }
+        return { seen, out };
+      }
+      go.onclick = () => {
+        if (over) return;
+        const f = flow(); wet = new Set(f.seen);
+        const ok = f.out === M.exit && f.seen.length === M.path.length && f.seen.every(k => M.path.includes(k));
+        tries--;
+        if (ok) { over = true; draw(); P.end(); P.status.textContent = "The brine runs the chart's shape and off the edge, and where it stands the salt comes up white in lines: a road."; setTimeout(() => resolve({ ok: true, tries }), 600); return; }
+        draw();
+        P.status.textContent = (f.loop ? "The brine goes round in a circle and floods the pans." : f.seen.length !== M.path.length || !f.seen.every(k => M.path.includes(k)) ? "The brine runs where it shouldn't, and the crust comes up in a smear." : "Right pans, wrong way out.") + " " + (tries ? tries + " tr" + (tries === 1 ? "y" : "ies") + " left before the tide turns." : "The tide's turned.");
+        if (!tries) { over = true; P.end(); setTimeout(() => resolve({ ok: false }), 600); }
+      };
+      quit.onclick = () => { if (over) return; over = true; P.end(); resolve({ ok: false }); };
+      function draw() {
+        cells.forEach(({ b, x, y }) => {
+          const k = x + "," + y, mark = M.path.includes(k), src = x === M.start[0] && y === M.start[1];
+          const last = M.path[M.path.length - 1] === k;
+          b.textContent = EB_DIR[M.gate[k]][2];
+          b.className = "lh-cell eb-p" + (mark ? " mark" : "") + (wet.has(k) ? " wet" : "") + (src ? " src" : "") + (last ? " exit-" + M.exit : "");
+          b.setAttribute("aria-label", (src ? "the sluice pan, " : "") + (mark ? "a marked pan" : "a pan") + ", gate points " + { n: "north", e: "east", s: "south", w: "west" }[M.gate[k]] + (last ? ", and the chart's arrow points out " + { n: "north", e: "east", s: "south", w: "west" }[M.exit] : ""));
+        });
+        if (!over) P.status.textContent = tries + " tr" + (tries === 1 ? "y" : "ies") + " before the tide turns · the chart's arrow points out " + { n: "north", e: "east", s: "south", w: "west" }[M.exit] + " from the last marked pan";
+      }
+      draw();
+    });
+  }
+  async function ebPansPart() {
+    const G = eb();
+    light("sun");
+    tacReg = "ebb";
+    await ebDrink(1, "The morning walk out of Keelrow takes a cup out of you before the sun's well up.");
+    await say("The salt pans run for miles east of Keelrow, square after square of white crust divided by little walls of mud, with gates between them, and a sluice at the top that lets in brine from the last pool in the Ebbmarch, a lake of it so salt a stone floats. The Murl work them. It's the only work the Strand will give them.");
+    scenePic("eb_pans", "", "The salt pans");
+    await say("Ossa is at the pans, and walks with you." + (G.murl ? " \"You came to the wreck,\" Ossa says. \"So I will show you something.\"" : " Ossa looks at you a long time before speaking."));
+    await say("The Murl have an old chart of the way to the Weir, Ossa says: the shortest way, across the flats, between the deep cracks. But it isn't drawn on anything. It's in the pans. If you run the brine through the right ones, in the right order, the crust comes up in the shape of the road, the way the old pan-wardens did it so the tallymen couldn't steal the chart.");
+    tip("ebpans");
+    const M = ebPanDeal();
+    const r = M ? await ebPans(M) : { ok: true };
+    G.pans = r.ok ? "true" : "dug";
+    if (r.ok) { G.chart = true; G.murl += 1; grant("ebpans"); await say("Ossa reads the white lines on the pans like a page and draws the road in the mud with one long grey finger, and makes you draw it back. \"That way,\" Ossa says. \"Between the cracks. Half a day shorter. Two cups less.\""); }
+    else await say("The crust comes up in a smear. Ossa says nothing, and walks out into the pans, and digs the old chart up by hand from under a wall, where it's been rotting in a jar for forty years. Half of it's gone. It'll do.");
+    // the pickers at the pans
+    const pk = ["cask", "ferrow"].filter(k => !ebDealt(k));
+    for (const k of pk) await ebPicker(k, "chapter");
+    // the informer
+    if (G.clues.length) {
+      await say("That night, at the helpers' fire, you look round at the five of them, and think about what you know. Quellan's informer " + G.clues.map(c => EB_HABIT[c][EB_HELP[G.informer][c]]).join(", and ") + ".");
+      const sus = ebSuspects();
+      await mech("That fits <b>" + sus.length + "</b> of the five: " + sus.map(k => EB_HELP[k].name).join(", ") + ".", "");
+    }
+    xpGain(100); save();
+    await go("Onto the Wreck Road");
+  }
+
+  // ---------- Part CLXVI: The Wreck Road ----------
+  const EB_LEGS = [
+    { k: "wreck", label: "Through the wrecks", tag: "shade and cover · slow · the pickers work here", cups: 1, time: 2 },
+    { k: "reef", label: "Along the old reef", tag: "high and dry · sharp · beasts nest in it", cups: 2, time: 1 },
+    { k: "flats", label: "Straight across the flats", tag: "fast · no shade at all · two cups", cups: 2, time: 1 }
+  ];
+  async function ebRoad() {
+    const G = eb();
+    light("sun");
+    tacReg = "ebb";
+    await say("The Wreck Road is what Keelrow calls the way east to the Weir: three days across the seabed, from wreck to wreck, with the wall of the sea getting taller in front of you every hour. It isn't a road. It's a direction.");
+    scenePic("eb_road", "", "The Wreck Road");
+    tip("ebroad");
+    let time = G.chart ? 4 : 6;
+    G.road = { legs: [], wardens: false };
+    for (let leg = 0; leg < 3; leg++) {
+      await mech("<b>Leg " + (leg + 1) + " of 3.</b> " + EB_UP(ebWaterTxt()) + ". The tide-clock on the Weir says <b>" + time + "</b> turns until the sluices are opened and the flats flood for a day.", "");
+      const c = await choose(EB_LEGS.map(L => ({ key: L.k, label: L.label, tag: L.cups + " cup" + (L.cups > 1 ? "s" : "") + " · " + L.tag })));
+      const L = EB_LEGS.find(x => x.k === c);
+      G.road.legs.push(c);
+      time -= L.time;
+      await ebDrink(L.cups, { wreck: "You go from shadow to shadow through the hulls.", reef: "The reef cuts your boots and the sun cuts the rest of you.", flats: "There's no shade on the flats at all, and the salt throws the sun back up at you." }[c]);
+      if (c === "wreck") {
+        if (leg === 0 && !ebDealt("tewdar")) await ebPicker("tewdar", "chapter");
+        else if (!ebDealt("petroc")) await ebPicker("petroc", "chapter");
+        else await gold(2, 6, "In a captain's cabin nobody's picked, a little purse in a drawer.");
+      } else if (c === "reef") {
+        await say("Something moves in the coral: a long grey body, low, fast, with a mouth full of teeth like a saw.");
+        await ebBeast("reefhound");
+      } else {
+        await say("Halfway across the flats the ground under you shifts, and the salt crust bulges, and something flat and wide as a cart comes up out of the silt with a tail like a whip.");
+        await ebBeast("siltray");
+      }
+      if (leg === 1) await ebWardens();
+    }
+    if (time < 0) {
+      await say("You're still on the flats when the Weir's horn goes, far off, and the sluices open for the day's flood. The water comes across the seabed ankle-deep, then knee-deep, warm as blood and salt as tears, and you spend the night on the roof of a wreck with the sea all round you, drinking nothing.");
+      await hurt(2, 6, "bludgeoning", "The flood takes your feet twice before you find the wreck.");
+      await ebDrink(1, "");
+    }
+    // pickers you passed on the road
+    for (const k of ["tewdar", "petroc"]) if (!ebDealt(k) && !G.pickers[k]) await ebPicker(k, "chapter");
+    xpGain(110); save();
+    await go("Up to the Long Weir");
+  }
+  async function ebBeast(id) {
+    const B = beastById(id);
+    if (!B) return;
+    S.met = S.met || []; if (!S.met.includes(id)) S.met.push(id);
+    beastLog(B, false);
+    add(el("div", "", beastCard(B)));
+    const q = QUIRKS[B.quirk] || {};
+    const F = { name: B.name, ac: B.ac, atk: B.atk, n: B.n, s: B.s, type: B.type, bloom: 0, bleed: B.bleed || 0, hesk: false, who: B.who, whoShort: B.who,
+      hitWhy: B.hitWhy, miss: B.miss, hitLine: B.hitLine, bid: B.id, road: true, stolen: 0, hatch: 2, reg: "ebb", hp: B.hp };
+    if (q.before) F.before = async (st) => q.before(F, st);
+    if (q.turn) F.turn = (st) => q.turn(F, st);
+    await hkFight(F);
+    beastLog(B, true);
+  }
+  // The informer's work: the Tidewardens find you on the road. Then you can name somebody.
+  async function ebWardens() {
+    const G = eb();
+    const named = G.accused && G.accused === G.informer;
+    if (named) { await say("Nobody comes. The road behind you stays empty all day. With the informer gone back to Keelrow, there's nobody to tell the Tidewardens where you are."); return; }
+    await say("In the afternoon you see them: a line of grey oilskins on the skyline behind you, coming on fast, on sand-skids pulled by mules. Tidewardens. They know exactly where you are.");
+    G.road.wardens = true;
+    const F = { name: "Tidewardens on skids", hp: 34, ac: 14, atk: 6, n: 1, s: 8, type: "piercing", bloom: 0, hesk: false, who: "the Tidewardens", whoShort: "the wardens", reg: "ebb", armour: 1,
+      hitWhy: "A gaff comes in low off a skid and hooks your leg.", miss: "A skid goes by in a spray of salt and the gaff misses.", hitLine: "A mule bolts, and its warden goes off the back of the skid." };
+    await hkFight(F);
+    if (G.accused) return;
+    await say("When it's over, the five helpers stand round in the salt, not looking at each other. Somebody told them. Somebody always does.");
+    tip("ebaccuse");
+    if (G.clues.length) await mech("You know the informer " + G.clues.map(c => EB_HABIT[c][EB_HELP[G.informer][c]]).join(", ") + ".", "");
+    const c = await choose(Object.keys(EB_HELP).map(k => ({ key: k, label: "Name " + EB_HELP[k].name, tag: EB_HELP[k].who + " · " + EB_HABIT.pay[EB_HELP[k].pay] + " · " + EB_HABIT.tide[EB_HELP[k].tide] + " · " + EB_HABIT.mark[EB_HELP[k].mark] }))
+      .concat([{ key: "none", label: "Name nobody, and watch", tag: "they'll keep telling", plain: true }]));
+    G.accused = c; save();
+    if (c === "none") { await say("You say nothing, and pick up your pack, and walk on, and all five of them walk with you."); return; }
+    if (c === G.informer) {
+      grant("ebinformer");
+      await say(EB_HELP[c].name + " looks at you for a long moment, and then down, and then reaches inside their coat and puts a bundle of tally-sticks on the salt, every one cut with " + (EB_HELP[c].mark === "knot" ? "a little knot" : "a square notch") + ". \"She pays in " + EB_HELP[c].pay + ",\" they say. \"Nobody else does. Not any more.\" The others send them back to Keelrow, alone, on foot, with one cup.");
+    } else {
+      grant("ebwrong");
+      await say(EB_HELP[c].name + " goes white, then red, and swears it isn't so, and the others half believe it and half don't, and in the end " + EB_HELP[c].name.split(" ")[0] + " turns round and walks back toward Keelrow alone rather than be looked at like that. The real one walks on with you. You don't know that. Not yet.");
+    }
+  }
+
+  // ---------- Part CLXVII: The Long Weir ----------
+  // The cisterns: three tanks in the Weir's heart, and the inner door opens when the middle one holds the
+  // marked measure. Pour one into another until the one is empty or the other full. Dealt from sets that can
+  // be solved; the move count you get is the fewest it can be done in, and four more.
+  const EB_CIST = [[8, 5, 3, 4], [10, 7, 3, 5], [12, 7, 5, 6], [9, 7, 4, 6], [10, 6, 4, 2], [11, 7, 4, 9]];
+  function ebCistMin(cap, goal, idx) {
+    const startS = [cap[0], 0, 0];
+    const key = (s) => s.join(","), seen = new Set([key(startS)]); let q = [[startS, 0]];
+    while (q.length) {
+      const nq = [];
+      for (const [s, n] of q) {
+        if (s[idx] === goal) return n;
+        for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+          if (a === b || !s[a] || s[b] === cap[b]) continue;
+          const t = s.slice(), m = Math.min(s[a], cap[b] - s[b]); t[a] -= m; t[b] += m;
+          if (!seen.has(key(t))) { seen.add(key(t)); nq.push([t, n + 1]); }
+        }
+      }
+      q = nq;
+    }
+    return -1;
+  }
+  function ebCisterns(...a) { return pzSkip(ebCisternsRaw(...a)); }
+  function ebCisternsRaw() {
+    return new Promise(resolve => {
+      let pick = null, cap = null, goal = 0, idx = 0, min = -1;
+      for (let t = 0; t < 30 && min < 0; t++) { pick = EB_CIST[d(EB_CIST.length) - 1]; cap = pick.slice(0, 3); goal = pick[3]; idx = d(2); if (goal > cap[idx]) idx = idx === 1 ? 0 : 1; min = ebCistMin(cap, goal, idx); }
+      const names = ["The great cistern", "The middle cistern", "The little cistern"];
+      const P = puzzleBox("The Weir's cisterns", "Three cisterns in the heart of the Weir, joined by pipes. Tap one, then another, to pour the first into the second until the first is empty or the second is full. The inner door opens when " + names[idx].toLowerCase() + " holds exactly " + goal + " measures. Every pour lets a little more of the sea in through the old seals: you have " + (min + 4) + " pours.");
+      let s = [cap[0], 0, 0], pours = 0, from = null, over = false;
+      const row = el("div", "eb-cist");
+      const btns = s.map((_, i) => { const b = pbtn(""); b.className = "eb-tank"; b.onclick = () => tap(i); row.appendChild(b); return b; });
+      P.body.appendChild(row);
+      const reset = pbtn("Drain them and start again (costs 2 pours)"), quit = pbtn("Force the inner door with a bar");
+      P.ctrl.append(reset, quit);
+      reset.onclick = () => { if (over) return; s = [cap[0], 0, 0]; pours += 2; from = null; draw(); check(); };
+      quit.onclick = () => { if (over) return; over = true; P.end(); resolve({ ok: false, pours }); };
+      function tap(i) {
+        if (over) return;
+        if (from === null) { if (!s[i]) return; from = i; draw(); return; }
+        if (from === i) { from = null; draw(); return; }
+        const m = Math.min(s[from], cap[i] - s[i]);
+        if (m > 0) { s[from] -= m; s[i] += m; pours++; }
+        from = null; draw(); check();
+      }
+      function check() {
+        if (s[idx] === goal) { over = true; P.end(); P.status.textContent = "With " + goal + " measures in " + names[idx].toLowerCase() + ", something in the wall goes clunk, and the inner door swings open. (" + pours + " pours)"; setTimeout(() => resolve({ ok: true, pours, best: pours <= min }), 600); return; }
+        if (pours >= min + 4) { over = true; P.end(); P.status.textContent = "The seals groan, and sea-water comes spitting in round the pipes. No more pours."; setTimeout(() => resolve({ ok: false, pours }), 600); }
+      }
+      function draw() {
+        btns.forEach((b, i) => {
+          b.innerHTML = "<b>" + s[i] + "</b> / " + cap[i] + '<span class="eb-water" style="height:' + Math.round(100 * s[i] / cap[i]) + '%"></span><small>' + names[i] + (i === idx ? " · needs " + goal : "") + "</small>";
+          b.classList.toggle("on", from === i); b.classList.toggle("goal", i === idx);
+          b.setAttribute("aria-label", names[i] + ": " + s[i] + " of " + cap[i] + " measures" + (from === i ? ", pouring from" : ""));
+        });
+        if (!over) P.status.textContent = "Pours " + pours + " of " + (min + 4) + (from !== null ? " · pour " + names[from].toLowerCase() + " into which?" : "");
+      }
+      draw();
+    });
+  }
+  async function ebWeir() {
+    const G = eb();
+    light("dusk");
+    tacReg = "ebb";
+    await ebDrink(G.chart ? 0 : 1, G.chart ? "Ossa's road saves you a day of thirst." : "The last day of the road is the driest.");
+    await say("The Long Weir runs north and south across the whole of the Ebbmarch, as far as you can see both ways: a wall of black stone a hundred feet high, with nine great sluices in it, and towers on top where the Tidewardens watch. On the other side of it there's the sea, standing up higher than the wall, held. Close to, you can see the water in it moving, and fish going by, and the shadows of bigger things.");
+    scenePic("eb_weir", "", "The Long Weir");
+    await say("And the wall is wet. All along its foot, where the stone meets the seabed, there are dark streaks, and little springs bubbling up out of the salt, and in one place a jet of water as thick as your arm, spraying. The Weir is leaking. Nobody in Keelrow has ever come close enough to see it.");
+    if (!ebDealt("demmick")) await ebPicker("demmick", "chapter");
+    await say("The way in is a culvert at the foot of the third sluice, where the Weir's builders left a door for whoever would mend it. Nobody's mended it in a long time.");
+    tip("ebcist");
+    const r = await ebCisterns();
+    G.weir = r.ok ? (r.best ? "best" : "ok") : "forced";
+    if (r.ok) { if (r.best) grant("ebcist"); }
+    else { await say("You put a bar to the inner door and heave, and it gives, and so does a seal somewhere above you, and the sea comes in in a sheet. You get through. The Weir is a little worse for it."); await hurt(2, 6, "bludgeoning", "The water throws you against the door frame on the way through."); }
+    await say("In the heart of the Weir there's a room full of gears as big as mill-wheels, all stopped, all furred with rust, and an engineer's desk, and on the desk a copy of the survey" + (G.survey ? " you took from the Tally House, the same numbers, the same word underlined: MONTHS." : ", with a word underlined twice at the bottom: MONTHS."));
+    await say("Then you understand it. The sluices haven't opened in years. The gears that open them are rusted solid. The daily floods that Keelrow calls the Weir opening are leaks, getting bigger. And the Long Weir isn't holding the sea back because Oriane Quellan pays to keep it standing. It's holding because it hasn't fallen yet. It's going to.");
+    G.truth = true;
+    await say("On the desk, under the survey, there's a letter in Quellan's hand, to a shipwright in the far south: passage for one, and forty chests, on the first day of next month, by the last dry road. Paid in advance. In dry days.", "voice");
+    G.wardens = true;
+    xpGain(120); save();
+    await go("Up onto the Weir, to the Dayholder");
+  }
+
+  // ---------- Part CLXVIII: The Last Dry Day ----------
+  const EB_CLAIMS = [
+    { k: "weir", says: "\"The Weir holds because I pay for it to hold. Every day dry is a day bought. Stop paying and see.\"", ev: "survey", evTxt: "Lay the survey on the table", evTag: "it says MONTHS, in an engineer's hand" },
+    { k: "debt", says: "\"Every household in the Ebbmarch signed for their days. It's in the ledger. A debt is a debt.\"", ev: "ledger", evTxt: "Open her own ledger at the back", evTag: "the people she pays to sell their neighbours" },
+    { k: "leave", says: "\"I've given my life to this wall. Where would I go?\"", ev: "letter", evTxt: "Read out her letter to the shipwright", evTag: "passage for one, and forty chests" }
+  ];
+  async function ebLast() {
+    const G = eb();
+    light("dusk");
+    tacReg = "ebb";
+    await say("You come up the Weir's inner stair into the evening on top of the wall, with the seabed on one side, a hundred feet down, and on the other side the sea, so close you could put your hand in it. It's like standing on the rim of a full bowl.");
+    await say("Quellan is waiting, with her carriage and her mules and her ledger, and a line of Tidewardens in front of her, and their captain at their head: Hedra Clemmow, a woman built like a mooring-post, with a gaff in each hand.");
+    if (G.accused && G.accused !== G.informer) await say("Behind the Tidewardens, there's a face you know: " + EB_HELP[G.informer].name + ", who walked the whole of the Wreck Road beside you, and doesn't meet your eye.");
+    const F = { name: "Captain Hedra Clemmow", hp: 62, ac: 15, atk: 7, n: 2, s: 6, type: "piercing", bloom: 0, hesk: false, who: "Captain Clemmow", whoShort: "the captain", reg: "ebb", boss: true, armour: 1,
+      hitWhy: "Both gaffs come in at once, one high, one low, and one of them finds you.", miss: "She hooks the air where you were and nearly takes the rail off the Weir.", hitLine: "She grunts and gives a step, and the wall's edge is right behind her.",
+      setup: async (st) => { st.ebTell = null; F.st0 = st; },
+      before: async (st) => {
+        if (st.round >= 2 && st.round % 3 === 0 && FOE.hp > 0) {
+          st.ebTell = "hook";
+          await hurt(1, 6, "piercing", "Clemmow crosses her gaffs and hooks you, and drags you a step toward the wall's edge before you tear free.");
+        } else st.ebTell = null;
+      } };
+    tip("ebclemmow");
+    await hkFight(F);
+    G.clemmow = "beaten";
+    await say("Clemmow goes down on one knee on the wet stone and puts her gaffs down, one and then the other, and doesn't get up. The Tidewardens look at her, and at you, and at the Dayholder, and wait.");
+    // the debt-duel
+    await say("Quellan hasn't moved. She opens her ledger on the carriage step like a desk. \"So,\" she says. \"You want to talk about what's owed.\"");
+    scenePic("eb_quellan", "", "The Dayholder");
+    tip("ebduel");
+    let won = 0;
+    const has = { survey: G.survey || G.truth, ledger: G.ledger, letter: G.truth };
+    for (const C of EB_CLAIMS) {
+      await say(C.says, "voice");
+      const c = await choose([
+        { key: "ev", label: C.evTxt, tag: C.evTag + " · it can't be argued with", show: !!has[C.ev] },
+        { key: "talk", label: "Argue it", tag: "Persuasion · against a woman who's never lost an argument", plain: true },
+        { key: "scare", label: "Point at the leaking wall", tag: "Intimidation", plain: true }
+      ]);
+      if (c === "ev") { won++; await say({ weir: "She reads the survey's last line and closes her eyes for a moment, the first time you've seen her not looking at something.", debt: "The Tidewardens are close enough to read the back of the ledger. One of them finds his own sister's name in the column of the paid, and says so, out loud.", leave: "When you read out \"forty chests\", Captain Clemmow, on her knees on the wet stone, starts to laugh." }[C.k]); }
+      else {
+        const r = await check({ label: (c === "talk" ? "Persuasion" : "Intimidation") + " check (against the Dayholder)", mod: 3 + Math.floor(lv() / 8) + (hasGear("ebglass") ? 1 : 0), dc: 16, cta: "Say it" });
+        if (r.ok) { won++; await say(c === "talk" ? "You say it plainly, and the Tidewardens hear it, and that's what matters: they've stopped looking at her for orders." : "A spray of sea-water comes over the wall's edge on the wind and soaks the ledger, and everybody sees it, and nobody says anything."); }
+        else await say(c === "talk" ? "She takes your argument apart like a bad sum, line by line, in front of everyone." : "\"The wall's leaked for a hundred years,\" she says. \"Walls do.\" The Tidewardens nod.");
+      }
+    }
+    G.duel = won;
+    if (won >= 2) { grant("ebduel"); await say("\"Well,\" Quellan says at last, and closes the ledger, and puts the pencil behind her ear. \"Then it's yours to decide, isn't it. Everybody's very fond of deciding. Let's see how you like it.\""); }
+    else await say("Quellan closes the ledger. \"The ledger stands,\" she says. But the Tidewardens are looking at the wall now, and at the leaks, and at Clemmow, and not at her, and she knows it. It's yours to decide, whatever she says.");
+    // the ending
+    tip("ebend");
+    await say("The sea is behind you, a hundred feet of it, standing up. The seabed is in front of you, with Keelrow on it somewhere and a hundred other towns, and the Strand farming the dry, and the Murl breathing through cloth. The Weir has months. You could make it days. You could make it years.");
+    const c = await choose([
+      { key: "open", label: "Open the sluices and let the sea come home slowly", tag: "the Murl go home · the Strand have to leave · how many get out depends on you" },
+      { key: "take", label: "Take the Weir and hold it yourself", tag: "cancel every debt · keep the sea out as long as it lasts · become the next Dayholder", plain: true },
+      { key: "give", label: "Give Quellan to Keelrow, and let them decide", tag: "the Strand will judge her · and the wall goes on leaking", plain: true }
+    ]);
+    G.end = c;
+    // how many of the Strand get out (when the sea comes home)
+    const prep = (G.warned ? 1 : 0) + (G.chart ? 1 : 0) + (G.murl >= 2 ? 1 : 0) + (won >= 2 ? 1 : 0);
+    G.saved = Math.min(3, prep);
+    if (c === "open") {
+      grant("ebopen");
+      await say("There's a wheel on the top of the third sluice that isn't rusted, because Quellan had it oiled: the only one. You put your back to it with Clemmow, who gets up off her knees to help you without being asked, and between you it turns, and turns, and somewhere far down in the wall a gate grinds open a hand's breadth, and the sea starts coming home.");
+      await say("Not a flood. A river, coming out from under the Weir in a long brown tongue across the seabed, slow enough to walk away from, fast enough that it won't stop. In a month it will be at Keelrow. In a year the Ebbmarch will be sea again.");
+      await say(["Nobody in the Strand believes you, not in time. Keelrow drowns with half its people still arguing on the gangways.", "Keelrow believes you, mostly. The Strand load their carts and go west, and most of them get out ahead of the water, and some don't.", "Keelrow believes you. Jenifer Garrock's well-boat goes from town to town with the news, and Ossa's Murl carry the old and the sick, and nearly everybody gets out ahead of the water.", "Every town in the Ebbmarch hears it in time. The Strand walk west in a column three days long, with the Murl walking the other way to meet the sea, and nobody who wants to live is left behind."][G.saved]);
+      if (G.saved >= 3) grant("ebsaved");
+      await say("Ossa takes the water-jar off its face for the first time in forty years, on the Weir's edge, and leans out over the sea, and breathes.", "voice");
+    } else if (c === "take") {
+      grant("ebtake");
+      await say("You take the ledger out of Quellan's hands, and the pencil from behind her ear, and you read out to the Tidewardens the only line that matters: every debt in it, cancelled. Then you tell them the truth about the wall, and ask who'll help you mend it.");
+      await say("Clemmow gets up off her knees. So do the Tidewardens, one by one. It won't hold for ever. Nothing does. But with the gears freed and the leaks packed and the whole Ebbmarch working on it instead of paying for it, it might hold for years. Your years.");
+      await say("The Murl watch you from the foot of the Weir. Ossa doesn't say anything. Ossa doesn't have to. You're the Dayholder now.", "voice");
+    } else {
+      grant("ebgive");
+      await say("You hand Quellan down off the Weir to the people of Keelrow, who have walked out along the Wreck Road behind you to see, a crowd of them, with Jenifer Garrock and Ossa in front. Nobody touches her. They take her ledger, and her carriage, and her forty chests, and walk her back toward Keelrow in the middle of them.");
+      await say("What they'll do with her is up to them. What they'll do about the wall, nobody's decided. They're arguing about it already, on the walk back, Strand and Murl and Tidewardens, all together, and the wall leaks quietly behind them.");
+      if (d(2) === 1) { G.ledgerGone = true; await say("Somewhere on the walk back, the ledger goes missing. Nobody saw who took it."); }
+    }
+    // the reward
+    const gold = 160 + 15 * lv();
+    S.coins += gold; renderSheet();
+    await mech(({ open: "Ossa gives you the Murl's thanks, which is a pearl the size of a thumb, and Keelrow's, which is", take: "The first thing the new Dayholder does is pay the people who helped. Your share:", give: "Keelrow shares out what was in the forty chests. Your share:" }[c]) + " <b>" + gold + " gold</b>.", "loot");
+    if (G.accused === G.informer && ebFair() >= 6 && G.pans === "true" && G.weir === "best" && won >= 3 && G.saved >= 3 && c === "open") grant("ebwhole");
+    const title = c === "open" ? "Tidebringer" : c === "take" ? "Dayholder" : "Weirbreaker";
+    S.title = title;
+    if (ebFair() >= 3 && !ebDealt("kessock")) { await say("When you come back down to the seabed, there's an old woman on two sticks waiting at the foot of the stair with a pipe that has gone out."); await ebPicker("kessock", "chapter"); }
+    G.done = true; xpGain(240); save();
+    await mech("<b>The Ebbmarch</b> is on the roads back now: Keelrow and the reef chapel, the Wreck Road, its beasts, a field, a hidden thing, and the pickers who are still out there. Your title is <b>" + title + "</b>.", "loot");
+    await endCard();
+  }
+  async function ebAfter() {
+    // a save that stopped at this end card and comes back before the next chapter is written
+    const G = eb();
+    if (G.done) { light("sun"); await say("You stand at the foot of the Long Weir, with the Ebbmarch going on west and the sea standing up behind you."); await endCard(); return; }
+    return ebLast();
+  }
+  async function partDrawn1() { heading("CLXII", "The Seventh Door"); return ebDoor(); }
+  async function partDrawn2() { heading("CLXIII", "Keelrow"); return ebKeelrow(); }
+  async function partDrawn3() { heading("CLXIV", "The Tally House"); return ebTally(); }
+  async function partDrawn4() { heading("CLXV", "The Salt Pans"); return ebPansPart(); }
+  async function partDrawn5() { heading("CLXVI", "The Wreck Road"); return ebRoad(); }
+  async function partDrawn6() { heading("CLXVII", "The Long Weir"); return ebWeir(); }
+  async function partDrawn7() { heading("CLXVIII", "The Last Dry Day"); return ebAfter(); }
+
+  // ---------- traces: Keelrow remembers ----------
+  async function ebTown(T) {
+    const G = S.eb;
+    if (!G || !G.done || T.reg !== "ebb") return;
+    G.seen = G.seen || {};
+    if (T.name === "Keelrow" && !G.seen.keel) {
+      G.seen.keel = true;
+      if (G.end === "open") await say(["Keelrow is empty, the hulls standing in a foot of brown water with fish in it. On the tally post, somebody has painted over the number with one word: HOME. It's in a Murl hand.", "Half of Keelrow has gone west. The other half is on the roofs of the hulls, in a foot of water, still arguing. The Murl ferry them off one by one.", "Keelrow is a ring of hulls standing in the shallows, and the Murl are living in them now, with the water-jars off their faces. They wave you in.", "Keelrow is a ring of hulls standing in the shallows. The Murl live in it now, and the Strand come back on market days in boats, and the two of them haggle over fish as if they'd always done it."][G.saved || 0]);
+      else if (G.end === "take") await say("The board on the tally post says the number of days the Weir has held, as it always did. Under it, the old words have been scraped off, and new ones painted: EVERY DAY DRY IS A DAY MENDED. The tallymen carry trowels now.");
+      else await say("Oriane Quellan sits in the stocks in the middle of the market, a ledger open in front of her, and Keelrow comes past every morning to read her its debts out loud. She corrects their sums.");
+      if (G.accused && G.accused !== G.informer && G.accused !== "none") await say(EB_HELP[G.accused].name + " won't serve you, or speak to you, or stand on the same gangway.");
+      if (G.accused === G.informer) await say(EB_HELP[G.informer].name + " is mending nets on a hull at the edge of the ring, alone. Nobody pays them in anything any more.");
+      if (G.chapelRobbed) await say("A Murl child points at you in the market and says something to her mother. You don't need to know the words.");
+    }
+    if (T.name === "Keelrow") {
+      // the pickers who are still out there come back to the Dry Anchor, one a visit
+      const cheat = EB_PICKERS.find(P => G.pickers[P.k] === "cheated" && !(G.settled || {})[P.k]);
+      if (cheat && d(2) === 1) {
+        G.settled = G.settled || {}; G.settled[cheat.k] = true;
+        await say(cheat.name + " is waiting for you at the Dry Anchor's door, and has been for some time. \"You owe me a share,\" they say. \"Of what you took off my lead.\"");
+        const pr = Math.floor(ebPrice(cheat) / 2);
+        const c = await choose([{ key: "pay", label: "Pay them their share", tag: pr + " gold · it's fair", show: S.coins >= pr }, { key: "no", label: "Tell them to go and pick something else", tag: "they won't go quietly", plain: true }]);
+        if (c === "pay") { S.coins -= pr; renderSheet(); G.pickers[cheat.k] = "fair"; await say("They count it and nod. \"Square,\" they say. In the Ebbmarch, that means something."); }
+        else {
+          const F = { name: cheat.name, hp: 26, ac: 13, atk: 6, n: 1, s: 8, type: "slashing", bloom: 0, hesk: false, who: cheat.name, whoShort: cheat.name.split(" ")[0], reg: "ebb",
+            hitWhy: "A picker's hook comes out of nowhere.", miss: "They're quick, but not that quick.", hitLine: "They step back, bleeding, and think about it." };
+          await hkFight(F);
+          await say(cheat.name + " limps off along the Wreck Road and doesn't look back.");
+        }
+        save();
+        return;
+      }
+      const next = EB_PICKERS.find(P => !ebDealt(P.k) && G.pickers[P.k] !== "lost");
+      if (next && !(G.seen.anchorDay === calDay())) {
+        G.seen.anchorDay = calDay();
+        await say("In the Dry Anchor there's a picker you haven't dealt with yet.");
+        await ebPicker(next.k, "roads");
+      }
+    }
+    if (T.name === "The Reef Chapel" && !G.seen.chapel) {
+      G.seen.chapel = true;
+      await say(G.end === "open" ? "The sea comes up to the chapel's door now, and the old priest sits on the step with his feet in it, laughing like a boy." : "On the chapel wall, under the picture of the Weir, somebody has scratched out SHE KNOWS and cut, underneath: NOW WE ALL DO.");
+    }
+  }
+  function ebSection(rs0) {
+    const G = rs0 && rs0.eb;
+    if (!G || !G.on) return "";
+    const li = (on, t) => "<li" + (on ? ' class="won"' : "") + '><span class="mk"></span><span>' + t + "</span></li>";
+    const pk = G.pickers || {};
+    const fair = Object.values(pk).filter(v => v === "fair").length, dealt = Object.keys(pk).filter(k => pk[k] && pk[k] !== "later" && pk[k] !== "wary").length;
+    return "<section><h3>The Drawn Sea</h3><p class=\"j-sub\">The Ebbmarch, the seabed the sea left forty years ago, and the Dayholder who sells it by the day.</p><ul class=\"marks\">" +
+      li((G.clues || []).length >= 3, "The informer's habits: " + (G.clues || []).length + " of 3") +
+      (G.accused ? li(G.accused === G.informer, "The informer: " + (G.accused === "none" ? "you named nobody" : G.accused === G.informer ? "you named " + EB_HELP[G.informer].name : "you named " + EB_HELP[G.accused].name + ", wrongly")) : "") +
+      li(!!G.ledger, "Quellan's ledger: " + (G.ledger ? "read" : "not yet")) +
+      (G.pans ? li(G.pans === "true", "The salt pans: " + (G.pans === "true" ? "the chart came up in the crust" : "dug out by hand")) : "") +
+      (G.weir ? li(G.weir === "best", "The Weir's cisterns: " + ({ best: "opened in the fewest pours", ok: "opened", forced: "forced with a bar" }[G.weir] || "")) : "") +
+      li(fair >= 6, "The pickers: " + dealt + " of 12 dealt with, " + fair + " fair") +
+      li((G.loot || []).length >= 8, "Choice loot found: " + (G.loot || []).length + " of 12") +
+      (G.end ? li(G.end === "open", "The Weir: " + ({ open: "the sea let home", take: "held, by you", give: "left to Keelrow" }[G.end] || "")) : "") +
+      (G.end === "open" ? li(G.saved >= 3, "The Strand: " + ["few got out", "most got out", "nearly all got out", "everybody got out"][G.saved || 0]) : "") +
+      "</ul></section>";
+  }
+  function ebCoda() {
+    const G = S.eb;
+    if (!G || !G.done) return "";
+    return " In the Ebbmarch, " + ({ open: "the sea is coming home under the Long Weir, and the Murl have taken off their water-jars.", take: "you hold the Long Weir, and every debt in the Ebbmarch is cancelled, for as long as the wall stands.", give: "Keelrow holds the Dayholder, and the Long Weir leaks quietly while they argue about it." }[G.end] || "");
   }
 
   // ---------- traces: the drove road remembers ----------
@@ -70753,7 +71819,7 @@ p.fs-pick::before { content: "› "; }
       rise: "There are two moons in the sky now, and the Moored who went up with the second are riding its face."
     };
     const CORWEN = { moored: " Corwen Lisk is waiting for her trial in Kedge, with somebody's stone in her hair.", up: " Corwen Lisk went up into the dark, to see.", stayed: " Corwen Lisk reads the tides in the Lunary again, with her mother's stone in her hair." };
-    const U = S.um, done = U && U.ending, RD = S.rh && S.rh.done, SDD = S.sd && S.sd.done, PZD = S.pz && S.pz.done, HND = S.hn && S.hn.done, UND = S.unm && S.unm.done, RMD = S.rm && S.rm.done, WLD = S.wl && S.wl.done, RSD = (S.rs && S.rs.done) || (S.dv && S.dv.done), LHD = !!(S.lh && S.lh.done), HTD = !!(S.ht && S.ht.done), DCD = !!(S.dc && S.dc.done), TBD = !!(S.tb && S.tb.done); const AFD = !!(S.af && S.af.done); const GBD = !!(S.gb && S.gb.done); const WMD = !!(S.wm && S.wm.done);
+    const U = S.um, done = U && U.ending, RD = S.rh && S.rh.done, SDD = S.sd && S.sd.done, PZD = S.pz && S.pz.done, HND = S.hn && S.hn.done, UND = S.unm && S.unm.done, RMD = S.rm && S.rm.done, WLD = S.wl && S.wl.done, RSD = (S.rs && S.rs.done) || (S.dv && S.dv.done), LHD = !!(S.lh && S.lh.done), HTD = !!(S.ht && S.ht.done), DCD = !!(S.dc && S.dc.done), TBD = !!(S.tb && S.tb.done); const AFD = !!(S.af && S.af.done); const GBD = !!(S.gb && S.gb.done); const WMD = !!(S.wm && S.wm.done), EBD = !!(S.eb && S.eb.done);
     const TITHE = {
       rise: "On the Stillwater Reach, the Widow's Tally flies your colours, and takes no tithe of anybody.",
       sell: "On the Gibbet Skerries, the Tithe Fleet hangs in the Saltwrit's cages, and the count-bells are quiet.",
@@ -70765,11 +71831,11 @@ p.fs-pick::before { content: "› "; }
       vael: "Under the western sea, the Drowned Light rings with an old man's song, and the axe on your back is quiet."
     };
     const box = el("section", "tbc",
-      '<p class="eyebrow" style="margin:0">Part ' + (WMD ? "CLXII" : GBD ? "CLV" : AFD ? "CXLVIII" : TBD ? "CXLI" : DCD ? "CXXXIV" : HTD ? "CXXVI" : LHD ? "CXIX" : RSD ? "CXII" : WLD ? "CV" : RMD ? "C" : UND ? "XCI" : HND ? "LXXXIV" : PZD ? "LXXVII" : SDD ? "LXX" : RD ? "LXIII" : done ? "LVI" : "XLIX") + "</p>" +
+      '<p class="eyebrow" style="margin:0">Part ' + (EBD ? "CLXIX" : WMD ? "CLXII" : GBD ? "CLV" : AFD ? "CXLVIII" : TBD ? "CXLI" : DCD ? "CXXXIV" : HTD ? "CXXVI" : LHD ? "CXIX" : RSD ? "CXII" : WLD ? "CV" : RMD ? "C" : UND ? "XCI" : HND ? "LXXXIV" : PZD ? "LXXVII" : SDD ? "LXX" : RD ? "LXIII" : done ? "LVI" : "XLIX") + "</p>" +
       '<p class="big">To be continued…</p>' +
-      "<p style='margin:0'>" + (WMD ? ({ raised: "You stand on the moss beside the new stone on the Strewing, with the Fold's tents pitched round it and the midnight sun going round the sky, with ", slain: "You stand on the Strewing among boulders that are only stones now, with ", sealed: "You stand at the top of the stair under the Kneeling Stone, with the quiet door shut far below you, with " }[S.wm.end] || "You stand on the Strewing, with ") : GBD ? ({ pact: "You stand on the Scour above Furrowgate, with new hedges going in on every field-line below you and the Grove dark on the skyline, with ", slain: "You stand on the Scour above Furrowgate, with the Grove quiet on the skyline and Green Bough's thin corn beyond it, with ", grove: "You stand on the Scour above Furrowgate, with a row of young oaks leaning into the wind beside you, with ", thin: "You stand on the Scour above Furrowgate, beside a few staked seedlings in the wind, with ", bare: "You stand on the bare Scour above Furrowgate, in the wind off the ploughland, with " }[S.gb.end] || "You stand on the Scour above Furrowgate, with ") : AFD ? ({ slain: "You stand at the waystone on the drove road, with the Hundred silent behind you, with ", sleep: "You stand at the waystone on the drove road, with a brazier burning in the burn behind you, with ", led: "You stand on the slag above where Smeath was, with " }[S.af.end] || "You stand at the waystone on the drove road, with ") : TBD ? ({ sow: "You stand on the plank walk at Brindle Landing in the rain, with a row of young trees planted round Amberlow's pool behind you, with ", seal: "You stand on the plank walk at Brindle Landing in the rain, with the Table shut behind you, with ", mother: "You stand on the tallest stilts at Brindle Landing, over a grey lake that used to be the Wetwood, with the mother seed beating in your pack, with ", sell: "You stand on the plank walk at Brindle Landing in the rain, with smoke going up from the rows upriver, with " }[S.tb.seeds] || "You stand on the plank walk at Brindle Landing in the rain, with ") : DCD ? (S.dc.saint === "caught" ? "You stand on the guild quay at Vellmarch, with the Counting House dark behind you and its widow in the assize's cells, with " : "You stand on the guild quay at Vellmarch, looking downriver toward the sea and the north, with ") : HTD ? ({ exec: "You stand on the rim of the valley where the Labyrinth of Roots used to be, in daylight, with ", refuse: "You stand on the steps of the Library of Roots, with roots coming up between the stones, with ", crown: "You stand at the top of the stair under the Library, with the paths closing quietly behind you, with " }[S.ht.end] || "You stand at the top of the stair, with ") : LHD ? "You stand on the plank walk at Brindle Landing, with the rains coming in off the Narrow Sea, with " : RSD ? (S.dv && S.dv.done ? "You stand at the top of the deep stair under Rimehold, with the glacier quiet over your head, with " : "You stand in the heart of Rimehold, by the knot, with ") : WLD ? "You stand on the Terraces of Rahdaria, above a harbour full of roofs, with " : RMD ? (S.rm.ending === "bind" ? "You stand at the top of the Frozen Pass, in a world that was never broken, with " : "You stand at the top of the Frozen Pass, with the north cracking open behind you, with ") : UND ? "You stand by a whole milestone at the edge of the white with " : HND ? "You stand on the mill step at Ostle Ford with " : PZD ? "You stand on the white shingle at Stillwater with " : SDD ? "You stand on the deck of a Bathyr boat two miles off Rahdaria with " : RD ? "You stand on the top terrace of Rahdaria with " : done ? (U.ending === "rise" ? "You stand on the dunes under two moons with " : "You stand in the Lunary at Kedge with ") : "You stand at the top of the deep stair with ") + S.hp + " of " + S.maxHp + " HP, " + S.coins + " gold in your purse" + (S.bank && S.bank.open ? " and " + S.bank.bal + " in the Coffer-House" : "") + ((S.skills || []).length ? ", " + S.skills.length + " skill" + (S.skills.length > 1 ? "s" : "") + " learned" : "") + (S.song ? ", Hesk song " + S.song + " of 3" : "") + (S.ending === "return" ? ", Warden of the Labyrinth" : "") + ", carrying:</p>" +
+      "<p style='margin:0'>" + (EBD ? ({ open: "You stand on the Long Weir with the sea coming home under your feet in a long brown tongue across the seabed, with ", take: "You stand on the Long Weir with the Tidewardens packing its leaks below you and the sea held at your back, with ", give: "You stand at the foot of the Long Weir with Keelrow walking the Dayholder home across the salt, with " }[S.eb.end] || "You stand on the Long Weir, with ") : WMD ? ({ raised: "You stand on the moss beside the new stone on the Strewing, with the Fold's tents pitched round it and the midnight sun going round the sky, with ", slain: "You stand on the Strewing among boulders that are only stones now, with ", sealed: "You stand at the top of the stair under the Kneeling Stone, with the quiet door shut far below you, with " }[S.wm.end] || "You stand on the Strewing, with ") : GBD ? ({ pact: "You stand on the Scour above Furrowgate, with new hedges going in on every field-line below you and the Grove dark on the skyline, with ", slain: "You stand on the Scour above Furrowgate, with the Grove quiet on the skyline and Green Bough's thin corn beyond it, with ", grove: "You stand on the Scour above Furrowgate, with a row of young oaks leaning into the wind beside you, with ", thin: "You stand on the Scour above Furrowgate, beside a few staked seedlings in the wind, with ", bare: "You stand on the bare Scour above Furrowgate, in the wind off the ploughland, with " }[S.gb.end] || "You stand on the Scour above Furrowgate, with ") : AFD ? ({ slain: "You stand at the waystone on the drove road, with the Hundred silent behind you, with ", sleep: "You stand at the waystone on the drove road, with a brazier burning in the burn behind you, with ", led: "You stand on the slag above where Smeath was, with " }[S.af.end] || "You stand at the waystone on the drove road, with ") : TBD ? ({ sow: "You stand on the plank walk at Brindle Landing in the rain, with a row of young trees planted round Amberlow's pool behind you, with ", seal: "You stand on the plank walk at Brindle Landing in the rain, with the Table shut behind you, with ", mother: "You stand on the tallest stilts at Brindle Landing, over a grey lake that used to be the Wetwood, with the mother seed beating in your pack, with ", sell: "You stand on the plank walk at Brindle Landing in the rain, with smoke going up from the rows upriver, with " }[S.tb.seeds] || "You stand on the plank walk at Brindle Landing in the rain, with ") : DCD ? (S.dc.saint === "caught" ? "You stand on the guild quay at Vellmarch, with the Counting House dark behind you and its widow in the assize's cells, with " : "You stand on the guild quay at Vellmarch, looking downriver toward the sea and the north, with ") : HTD ? ({ exec: "You stand on the rim of the valley where the Labyrinth of Roots used to be, in daylight, with ", refuse: "You stand on the steps of the Library of Roots, with roots coming up between the stones, with ", crown: "You stand at the top of the stair under the Library, with the paths closing quietly behind you, with " }[S.ht.end] || "You stand at the top of the stair, with ") : LHD ? "You stand on the plank walk at Brindle Landing, with the rains coming in off the Narrow Sea, with " : RSD ? (S.dv && S.dv.done ? "You stand at the top of the deep stair under Rimehold, with the glacier quiet over your head, with " : "You stand in the heart of Rimehold, by the knot, with ") : WLD ? "You stand on the Terraces of Rahdaria, above a harbour full of roofs, with " : RMD ? (S.rm.ending === "bind" ? "You stand at the top of the Frozen Pass, in a world that was never broken, with " : "You stand at the top of the Frozen Pass, with the north cracking open behind you, with ") : UND ? "You stand by a whole milestone at the edge of the white with " : HND ? "You stand on the mill step at Ostle Ford with " : PZD ? "You stand on the white shingle at Stillwater with " : SDD ? "You stand on the deck of a Bathyr boat two miles off Rahdaria with " : RD ? "You stand on the top terrace of Rahdaria with " : done ? (U.ending === "rise" ? "You stand on the dunes under two moons with " : "You stand in the Lunary at Kedge with ") : "You stand at the top of the deep stair with ") + S.hp + " of " + S.maxHp + " HP, " + S.coins + " gold in your purse" + (S.bank && S.bank.open ? " and " + S.bank.bal + " in the Coffer-House" : "") + ((S.skills || []).length ? ", " + S.skills.length + " skill" + (S.skills.length > 1 ? "s" : "") + " learned" : "") + (S.song ? ", Hesk song " + S.song + " of 3" : "") + (S.ending === "return" ? ", Warden of the Labyrinth" : "") + ", carrying:</p>" +
       "<ul>" + carried.map(c => "<li>" + c + "</li>").join("") + "</ul>" +
-      "<p style='margin:0;color:var(--muted)'>" + (CODA[S.ending2] || "") + " " + (S.nk ? (NOON[S.nk.ending] || "") + (JACKAL[S.nk.jackal] || "") : "") + (done ? " " + MOON[U.ending] + (CORWEN[U.corwen] || "") : "") + (RD ? " In Rahdaria the blockade is broken, the Bathyr are camped on the salt flats, and the Hanging Gardens are " + (S.rh.blight ? "green again" : "still grey, and being dug out by hand") + ". The people call you " + rhTier(S.rh.rep)[1] + "." : "") + (S.deaths ? " You have died " + S.deaths + " time" + (S.deaths > 1 ? "s" : "") + " on the road, and been brought back." : "") + (S.tyra && S.tyra.love ? " Tyra Quillon is still at your side." : "") + (HND ? " " + ({ whole: "The east is whole, and nobody in it knows how close it came.", scarred: "The east is scarred: a grey, silent mile here and there along the Hinge's line.", half: "Half the east is a grey, silent plain, and the Hinge's war is coming anyway." }[S.hn.east] || "") + " " + ({ still: "The Gnomon's bell lies broken at the bottom of its stair.", turn: "Gauntry House is grey and silent, and the Hinge with it.", keep: "The Gnomon's bell still hangs, and the rope's end is yours." }[S.hn.ending] || "") + (S.hn.souls === "free" ? " The dead Corvane took have gone where the dead go." : " Corvane's lantern hangs at your belt, warm.") + (UND ? unCoda() + rmCoda() + wlCoda() + rsCoda() + lhCoda() + htCoda() + tbCoda() + afCoda() + wmCoda() : " The realm is visceral now, and the roads are harder. Out on the Reach, on the wall at Stillwater, twenty-nine of the Hushed are still waiting, with their backs turned.") : PZD ? " " + (SOUND[S.sd.ending] || "") + " " + (TITHE[S.pz.ending] || "") + seaCoda() + " Your Plunder: " + PL_TIERS[plTier()][1].toLowerCase() + "." + (S.tricks && S.tricks.length ? " You fight like a pirate now." : "") + " Up the cliff-path, past the gate the Hushkeepers came out of, there's a single grave with a lamp burning by it in daylight, and twenty-nine of the Hushed are standing on the wall in grey, watching you come." : SDD ? " " + (SOUND[S.sd.ending] || "") + " Severine Gall says there are twenty-nine more of the Hushed at Stillwater, the island where the Hushkeepers began, where Ilka Moth is buried. Somebody should go and talk to them before they decide to whisper." : RD ? " Two miles out, under the western sea, the Drowned Light is flickering, and the Speaker for the Deep has asked you to come down and look at it." : done ? " Ilo Brack's cords have found a second pull, faint and far off, coming from under the western sea. The Moored remember two lights falling. The wardens only caught one." : " The Magistrate is home in Sulmara with his ledger, and under the labyrinth where you started, something is pushing the roots of the world up toward the light. Vaelric wants to go home.") + "</p>" +
+      "<p style='margin:0;color:var(--muted)'>" + (CODA[S.ending2] || "") + " " + (S.nk ? (NOON[S.nk.ending] || "") + (JACKAL[S.nk.jackal] || "") : "") + (done ? " " + MOON[U.ending] + (CORWEN[U.corwen] || "") : "") + (RD ? " In Rahdaria the blockade is broken, the Bathyr are camped on the salt flats, and the Hanging Gardens are " + (S.rh.blight ? "green again" : "still grey, and being dug out by hand") + ". The people call you " + rhTier(S.rh.rep)[1] + "." : "") + (S.deaths ? " You have died " + S.deaths + " time" + (S.deaths > 1 ? "s" : "") + " on the road, and been brought back." : "") + (S.tyra && S.tyra.love ? " Tyra Quillon is still at your side." : "") + (HND ? " " + ({ whole: "The east is whole, and nobody in it knows how close it came.", scarred: "The east is scarred: a grey, silent mile here and there along the Hinge's line.", half: "Half the east is a grey, silent plain, and the Hinge's war is coming anyway." }[S.hn.east] || "") + " " + ({ still: "The Gnomon's bell lies broken at the bottom of its stair.", turn: "Gauntry House is grey and silent, and the Hinge with it.", keep: "The Gnomon's bell still hangs, and the rope's end is yours." }[S.hn.ending] || "") + (S.hn.souls === "free" ? " The dead Corvane took have gone where the dead go." : " Corvane's lantern hangs at your belt, warm.") + (UND ? unCoda() + rmCoda() + wlCoda() + rsCoda() + lhCoda() + htCoda() + tbCoda() + afCoda() + wmCoda() + ebCoda() : " The realm is visceral now, and the roads are harder. Out on the Reach, on the wall at Stillwater, twenty-nine of the Hushed are still waiting, with their backs turned.") : PZD ? " " + (SOUND[S.sd.ending] || "") + " " + (TITHE[S.pz.ending] || "") + seaCoda() + " Your Plunder: " + PL_TIERS[plTier()][1].toLowerCase() + "." + (S.tricks && S.tricks.length ? " You fight like a pirate now." : "") + " Up the cliff-path, past the gate the Hushkeepers came out of, there's a single grave with a lamp burning by it in daylight, and twenty-nine of the Hushed are standing on the wall in grey, watching you come." : SDD ? " " + (SOUND[S.sd.ending] || "") + " Severine Gall says there are twenty-nine more of the Hushed at Stillwater, the island where the Hushkeepers began, where Ilka Moth is buried. Somebody should go and talk to them before they decide to whisper." : RD ? " Two miles out, under the western sea, the Drowned Light is flickering, and the Speaker for the Deep has asked you to come down and look at it." : done ? " Ilo Brack's cords have found a second pull, faint and far off, coming from under the western sea. The Moored remember two lights falling. The wardens only caught one." : " The Magistrate is home in Sulmara with his ledger, and under the labyrinth where you started, something is pushing the roots of the world up toward the light. Vaelric wants to go home.") + "</p>" +
       '<p class="tip-line">Enjoying the descent? <a data-tip href="' + TIP_URL + '" target="_blank" rel="noopener">Support the creator</a> and help the next chapter get written.</p>' +
       '<div class="actions"><button class="primary" type="button" id="roamBtn">Take the roads back</button><button type="button" id="againBtn">Walk the pathway again</button><button type="button" id="ngBtn">Go down again: the ' + ngName(ngN() + 1) + '</button><button type="button" id="endJournalBtn">Open your journal</button></div>' +
       "<p style='margin:0;color:var(--muted)'>The roads back: walk every region again for XP and gold at level " + lv() + ". At level " + LV_GATE + ", hidden things and the Cascades wake, and the levels go on to " + LV_MAX + ".</p>");
@@ -70941,6 +72007,16 @@ p.fs-pick::before { content: "› "; }
         M.ending === "bind" ? "In the heart, you signed Ammeroth's contract. The Cascade never happened, and you're the only one who remembers." : M.ending === "melt" ? "In the heart, the ice gave way. Dunvaar rose under the glacier, and Ithra Coldvein woke." : ""
       ];
     },
+    drawn: (s) => {
+      const E = s.eb || {};
+      return [
+        "Under the Hall of Doors you found a seventh door, and went down it into the Ebbmarch: a continent that was seabed until the sea went, with the sea standing on the horizon like a wall.",
+        E.ledger ? "In Keelrow you broke into the Tally House and read the Dayholder's ledger." : "",
+        E.accused && E.accused !== "none" ? (E.accused === E.informer ? "On the Wreck Road you named her informer: " + EB_HELP[E.informer].name + "." : "On the Wreck Road you named " + EB_HELP[E.accused].name + " as her informer, wrongly.") : "",
+        E.truth ? "At the Long Weir you found the truth: the wall has months, and Oriane Quellan was selling days she couldn't deliver." : "",
+        E.end ? ({ open: "You opened the sluices and let the sea come home.", take: "You took the Weir and every debt in the Ebbmarch with it.", give: "You gave the Dayholder to Keelrow." }[E.end] || "") : ""
+      ];
+    },
     waymeet: (s) => {
       const W = s.wm || {};
       return [
@@ -71108,8 +72184,8 @@ p.fs-pick::before { content: "› "; }
     });
   }
 
-  const PARTS = [partPathway, partWebs, partChamber, partNest, partLibrary, partDesert, partSands, partHands, partJob, partEmber, partBounty, partMile, partLair, partVarro, partGlade, partNight, partGnawkin, partCrossing, partCourt, partJack, partKnight, partTreasury, partPuddles, partWell, partSpire, partBelfry, partSmithy, partWringing, partGlassCity, partDayOne, partDayTwo, partTaking, partAssize, partSunMirror, partAshgate, partHkDay1, partHkDay2, partHkDay3, partSecretWay, partThrumhold, partLongDrum, partDeepStair, partAmmaret, partSpan1, partSpan2, partShutters, partJackal, partKeptNoon, partRoadHome, partKedge, partTide1, partTide2, partHeartfall, partTidecaller, partUndermoon, partGardenCity, partRahDays1, partRahDays2, partCouncil, partBlockade, partLastAssault, partRahEnd, partSeaStairs, partBathyrra, partHallOfLead, partInsideAxe, partHushed, partSkyDown, partDrownedLight, partTitheTaken, partBeforeMast, partPrize, partSkimmer, partRaftmark, partBlackTithe, partStillwater, partThread, partOstle, partSleeper, partGauntry, partTowers, partHingeLord, partHalfEast, partEdge, partWrong, partRemember, partLegend, partMargin, partLastLine, partFirstSheet, partNorth, partSaltCaravan, partLongWhite, partPass, partOuterRing, partMiddleRings, partInnerRing, partHeart, partContract, partWaterline, partHarbourEvac, partTideMap, partEye, partHigherGround, partAfter1, partAfter2, partAfter3, partAfter4, partAfter5, partAfter6, partAfter7, partLostHand1, partLostHand2, partLostHand3, partLostHand4, partLostHand5, partLostHand6, partLostHand7, partHeart1, partHeart2, partHeart3, partHeart4, partHeart5, partHeart6, partHeart7, partCases1, partCases2, partCases3, partCases4, partCases5, partCases6, partCases7, partCases8, partTable1, partTable2, partTable3, partTable4, partTable5, partTable6, partTable7, partAsh1, partAsh2, partAsh3, partAsh4, partAsh5, partAsh6, partAsh7, partGrove1, partGrove2, partGrove3, partGrove4, partGrove5, partGrove6, partGrove7, partWay1, partWay2, partWay3, partWay4, partWay5, partWay6, partWay7];
-  const NAMES = ["The Pathway", "The Webs", "The Hollow Chamber", "The Nest", "The Library of Roots", "The Desert", "The Burning Sands", "The Hollow Hands", "The Heist", "The Ember Root", "The Blackjackal's Bounty", "The Soggy Mile", "The Violet Baron's Lair", "Thirteen Years in the Fen", "The Glade", "Sleep or Walk", "The Gnawkin Fire", "The Crossing", "The Counting House", "The Jack of Spades", "The Lantern Knight", "The Drowned Treasury", "The Puddles", "The Well and the Bell", "The Gibbet Spire", "The Belfry", "The Smithy", "The Wringing", "The Glass City", "The First Day", "The Second Day", "The Taking", "The Glass Assize", "The Sun-Mirror", "Ashgate", "The First Day under Corrach", "The Second Day under Corrach", "The Third Day under Corrach", "The Singing Door", "Thrumhold", "The Long Drum", "The Deep Stair", "Ammaret", "The First Span", "The Second Span", "The House of Shutters", "The Blackjackal", "The Kept Noon", "The Road Home", "Kedge", "The First Tide", "The Second Tide", "The Heartfall", "The Tidecaller", "The Undermoon", "The Garden City", "The First Days", "The Last Days", "The Council of Terraces", "The Blockade", "The Last Assault", "The Gardens of Rahdaria", "The Sea-Stairs", "Bathyrra", "The Hall of Lead", "Inside the Axe", "The Hushed", "The Sky Comes Down", "The Drowned Light", "The Tithe Taken", "Before the Mast", "The Prize", "The Skimmer", "Raftmark", "The Black Tithe", "Stillwater", "The Thread That Wrote", "Ostle Ford", "The Sleeper's Map", "The Hinge", "The Five Towers", "The Hinge-Lord", "Half the East", "The Edge of the Paper", "Wrong Country", "What the Dead Remember", "The Legend", "The Margin", "The Last Line", "The First Sheet", "North", "The Salt Caravan", "The Long White", "The Frozen Pass", "The Outer Ring", "The Middle Rings", "The Inner Ring", "The Heart of Rimehold", "The Contract", "The Waterline", "Six Bells", "The Tide Map", "The Eye", "Higher Ground", "The First Call", "The Glass Twice", "The Bell", "The Empty Chair", "The Rings of the Knot", "Hollow Holm", "The Last Call", "The Empty Hand", "Four Days Before the Rains", "The Palisade", "The Trapwright's Yard", "The Gum Works", "Cutwater", "What the Land Remembers", "The Heart Still Beats", "The Weeping Paths", "Root Echoes", "The Blind King", "The Thorn Prince", "The Orchard of False Ends", "The Heart Beneath the Roots", "The Cursed Village", "The Forged Charter", "The Monk in the Well", "Salt Without a Seal", "The Knocking in Copperdeep", "Fire at the Wool Fair", "Wolfsbane at the Guild Feast", "The Saint's Counting House", "The Bead in the Gum", "Up the Brown River", "The Weeping Face", "The Rows", "Tessary", "What the Rows Are For", "Down Before the Rains", "The Name Scratched Off", "The Hollow Hundred", "What the Fire Remembers", "Smeath", "The Wickways", "The Hollower", "What Grows Under the Ash", "The Arborist's Call", "Green Bough", "The Pannage", "The Rings of the Grove", "The Seedbed", "The Bramble Sow", "What Takes Root", "The Last Hedge", "The Fold", "The Kneeling Stone", "The Turning Hall", "The Hall of Doors", "The Quiet Way", "What the Stones Say"];
+  const PARTS = [partPathway, partWebs, partChamber, partNest, partLibrary, partDesert, partSands, partHands, partJob, partEmber, partBounty, partMile, partLair, partVarro, partGlade, partNight, partGnawkin, partCrossing, partCourt, partJack, partKnight, partTreasury, partPuddles, partWell, partSpire, partBelfry, partSmithy, partWringing, partGlassCity, partDayOne, partDayTwo, partTaking, partAssize, partSunMirror, partAshgate, partHkDay1, partHkDay2, partHkDay3, partSecretWay, partThrumhold, partLongDrum, partDeepStair, partAmmaret, partSpan1, partSpan2, partShutters, partJackal, partKeptNoon, partRoadHome, partKedge, partTide1, partTide2, partHeartfall, partTidecaller, partUndermoon, partGardenCity, partRahDays1, partRahDays2, partCouncil, partBlockade, partLastAssault, partRahEnd, partSeaStairs, partBathyrra, partHallOfLead, partInsideAxe, partHushed, partSkyDown, partDrownedLight, partTitheTaken, partBeforeMast, partPrize, partSkimmer, partRaftmark, partBlackTithe, partStillwater, partThread, partOstle, partSleeper, partGauntry, partTowers, partHingeLord, partHalfEast, partEdge, partWrong, partRemember, partLegend, partMargin, partLastLine, partFirstSheet, partNorth, partSaltCaravan, partLongWhite, partPass, partOuterRing, partMiddleRings, partInnerRing, partHeart, partContract, partWaterline, partHarbourEvac, partTideMap, partEye, partHigherGround, partAfter1, partAfter2, partAfter3, partAfter4, partAfter5, partAfter6, partAfter7, partLostHand1, partLostHand2, partLostHand3, partLostHand4, partLostHand5, partLostHand6, partLostHand7, partHeart1, partHeart2, partHeart3, partHeart4, partHeart5, partHeart6, partHeart7, partCases1, partCases2, partCases3, partCases4, partCases5, partCases6, partCases7, partCases8, partTable1, partTable2, partTable3, partTable4, partTable5, partTable6, partTable7, partAsh1, partAsh2, partAsh3, partAsh4, partAsh5, partAsh6, partAsh7, partGrove1, partGrove2, partGrove3, partGrove4, partGrove5, partGrove6, partGrove7, partWay1, partWay2, partWay3, partWay4, partWay5, partWay6, partWay7, partDrawn1, partDrawn2, partDrawn3, partDrawn4, partDrawn5, partDrawn6, partDrawn7];
+  const NAMES = ["The Pathway", "The Webs", "The Hollow Chamber", "The Nest", "The Library of Roots", "The Desert", "The Burning Sands", "The Hollow Hands", "The Heist", "The Ember Root", "The Blackjackal's Bounty", "The Soggy Mile", "The Violet Baron's Lair", "Thirteen Years in the Fen", "The Glade", "Sleep or Walk", "The Gnawkin Fire", "The Crossing", "The Counting House", "The Jack of Spades", "The Lantern Knight", "The Drowned Treasury", "The Puddles", "The Well and the Bell", "The Gibbet Spire", "The Belfry", "The Smithy", "The Wringing", "The Glass City", "The First Day", "The Second Day", "The Taking", "The Glass Assize", "The Sun-Mirror", "Ashgate", "The First Day under Corrach", "The Second Day under Corrach", "The Third Day under Corrach", "The Singing Door", "Thrumhold", "The Long Drum", "The Deep Stair", "Ammaret", "The First Span", "The Second Span", "The House of Shutters", "The Blackjackal", "The Kept Noon", "The Road Home", "Kedge", "The First Tide", "The Second Tide", "The Heartfall", "The Tidecaller", "The Undermoon", "The Garden City", "The First Days", "The Last Days", "The Council of Terraces", "The Blockade", "The Last Assault", "The Gardens of Rahdaria", "The Sea-Stairs", "Bathyrra", "The Hall of Lead", "Inside the Axe", "The Hushed", "The Sky Comes Down", "The Drowned Light", "The Tithe Taken", "Before the Mast", "The Prize", "The Skimmer", "Raftmark", "The Black Tithe", "Stillwater", "The Thread That Wrote", "Ostle Ford", "The Sleeper's Map", "The Hinge", "The Five Towers", "The Hinge-Lord", "Half the East", "The Edge of the Paper", "Wrong Country", "What the Dead Remember", "The Legend", "The Margin", "The Last Line", "The First Sheet", "North", "The Salt Caravan", "The Long White", "The Frozen Pass", "The Outer Ring", "The Middle Rings", "The Inner Ring", "The Heart of Rimehold", "The Contract", "The Waterline", "Six Bells", "The Tide Map", "The Eye", "Higher Ground", "The First Call", "The Glass Twice", "The Bell", "The Empty Chair", "The Rings of the Knot", "Hollow Holm", "The Last Call", "The Empty Hand", "Four Days Before the Rains", "The Palisade", "The Trapwright's Yard", "The Gum Works", "Cutwater", "What the Land Remembers", "The Heart Still Beats", "The Weeping Paths", "Root Echoes", "The Blind King", "The Thorn Prince", "The Orchard of False Ends", "The Heart Beneath the Roots", "The Cursed Village", "The Forged Charter", "The Monk in the Well", "Salt Without a Seal", "The Knocking in Copperdeep", "Fire at the Wool Fair", "Wolfsbane at the Guild Feast", "The Saint's Counting House", "The Bead in the Gum", "Up the Brown River", "The Weeping Face", "The Rows", "Tessary", "What the Rows Are For", "Down Before the Rains", "The Name Scratched Off", "The Hollow Hundred", "What the Fire Remembers", "Smeath", "The Wickways", "The Hollower", "What Grows Under the Ash", "The Arborist's Call", "Green Bough", "The Pannage", "The Rings of the Grove", "The Seedbed", "The Bramble Sow", "What Takes Root", "The Last Hedge", "The Fold", "The Kneeling Stone", "The Turning Hall", "The Hall of Doors", "The Quiet Way", "What the Stones Say", "The Seventh Door", "Keelrow", "The Tally House", "The Salt Pans", "The Wreck Road", "The Long Weir", "The Last Dry Day"];
 
   let started = false;
   let gateTimer = 0; // the Gate's painting cycle on the start screen
@@ -71316,6 +72392,9 @@ p.fs-pick::before { content: "› "; }
     table: { place: "the plank walk at Brindle Landing", kind: "duel", scene: "On the plank walk at Brindle Landing, before the expedition, Merriel is sitting on your porters' bundles. \"The needle points up the Brown River,\" she says, \"and it points at you. I want to know which of us it means.\" She tosses you a blunted blade.",
       win: "She yields on the edge of the plank walk with one heel over the water. \"Up the river, then,\" she says. \"I'll be behind you. Not far.\"",
       lose: "You yield on the edge of the plank walk. \"I'll see you on the river,\" she says. \"Ahead of you.\"" },
+    drawn: { place: "the gangway of the Dry Anchor in Keelrow", kind: "duel", scene: "On the gangway of the Dry Anchor, Merriel is sitting on the rail with a thimble of water, watching the wall of the sea on the horizon. \"I've seen a lot of things,\" she says. \"Not that.\" She tosses you a blunted blade.",
+      win: "She yields against the Dry Anchor's rail. \"Go on, then,\" she says. \"I'll pick something. Somebody has to.\"",
+      lose: "You yield against the Dry Anchor's rail. \"I'll take the Wreck Road first,\" she says, and looks at the wall, and finishes her water." },
     waymeet: { place: "the stair under the Kneeling Stone", kind: "duel", scene: "At the top of the stair under the Kneeling Stone, Merriel is sitting on a boulder with her needle across her knees, pointing straight down. \"It's never pointed down before,\" she says. \"I don't like it.\" She tosses you a blunted blade.",
       win: "She yields against the Kneeling Stone. \"You first, then,\" she says. \"Read the walls. I'll carve something rude after you.\"",
       lose: "You yield against the Kneeling Stone. \"I'll go down first,\" she says, and looks at the stair, and doesn't, yet." },
