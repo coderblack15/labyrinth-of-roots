@@ -1534,6 +1534,17 @@ Ninth chapter rewrite. Every puzzle, ring, Twin meeting, Offer and ending is kep
   - `rmSpPass()` gives the raider change for the pass. If the spotter was never named right, Brannoc names them at the inner gate (`told`).
 - **Traces.** ECHOES `rmSpot` (debt, if the spotter wasn't named right): on the rime roads back, a fight with the Rimehand on the north road, then the innocent is taken home or the spotter is driven out (`rmSpEchoTown`). Bag line `rmSpItems`, journal `rmSpCaseHtml`, tip `spotter`, feats rmspotter and rmwindgap (pursuit "spotter", ver 80).
 
+### The Welling (28 December 2026, NEWS v224)
+
+Tenth chapter rewrite. Every surge, evacuation, the Tide Map, the eye and Higher Ground are kept.
+
+- **The Frozen Hour.** `hr()` lazily adds `S.wl.k2` = {at (one of `HR_AT`, dealt), dims (a dealt order of the 3 traits), facts, got (clue slots already told), searched, found, fate ("" | "eye" | "sell" | "sea"), known}. A piece of Rimehold's glacier that won't melt, carried south by the pedlar Orrin Saltash and sold at one of five places on the Tide Map: Stillwater, the Skerries, Raftmark, Cockle Flats, the Lily Mouth. Traits in `HR_DIMS` (open sea or creek/river mouth, north coast or south, stone or timber), no two alike.
+- **Clues** (`hrFact`, texts `HR_HOW`), one trait each: the fisherman after the jetty surge (Part C), Orrin on the Terraces after the harbour evacuation (Part CI), and the first "Read the tide" on the Tide Map. If only one place fits after 2+ clues and nothing's been searched, feat wlhour.
+- **The pull.** `hrPull` adds the Hour's place to the night's reach 65% of the time while it's unfound and the place stands (it runs inside `wlFloodRoll`, so reading the tide shows it).
+- **Searching** (`hrSearch`, Tide Map option, a day). Wrong: the place is angry (`P.angry`), its Empty check DC +3. Right: its water drops 1, then keep it for the eye or sell it to a Sulmara glass-merchant for 400 gold.
+- **The eye.** Holding the Hour (`fate` "eye") cuts the eye fight to two surges and adds "Give the eye back its hour" (`W.eye` = "hour", no axe cost, feat wlgiveback).
+- **Traces.** ECHOES `wlHour` (debt, if the Hour was never found or was sold): in reach, Rahdaria or Bathyrra towns on the roads back, a one-surge water fight, then the Hour goes into the sea where the eye was (`hrEchoTown`). Bag line `hrItems`, journal `hrCaseHtml`, tip `frozenhour`, pursuit "frozenhour" ver 87. Codas and the chapter recap know the "hour" ending. Test setup: `tools/playtest-setups/welling.js`.
+
 ## Valuables (30 November 2026, NEWS v179)
 
 Adrian: loot was under-used, and he wants items unique to this realm ("we create our own content").
