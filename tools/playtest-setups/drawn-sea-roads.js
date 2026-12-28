@@ -1,4 +1,4 @@
-// The Drawn Sea on the roads back (NEWS v222): a hero who opened the sluices, cheated one picker and left
+// The Drawn Sea on the roads back (NEWS v223): a hero who opened the sluices, cheated one picker and left
 // most of the others, sent to Keelrow (twice) and the reef chapel to check the traces and the pickers.
 //   node tools/playtest.js --setup tools/playtest-setups/drawn-sea-roads.js --steps 2000
 askCalling = async function () {

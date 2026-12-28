@@ -1,4 +1,4 @@
-// The Drawn Sea (NEWS v222): a level-45 hero who has finished The Waymeet (raised the Wanderstone),
+// The Drawn Sea (NEWS v223): a level-45 hero who has finished The Waymeet (raised the Wanderstone),
 // sent into the last part of the Waymeet, which now goes on down the seventh door into Part CLXII.
 // The informer is dealt by the seed.
 //   node tools/playtest.js --setup tools/playtest-setups/drawn-sea.js --steps 8000
