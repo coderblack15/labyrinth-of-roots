@@ -24,7 +24,8 @@
 // It runs ~1 fight a second; split long runs over a few processes (--only) to use every core.
 //
 // Prints, per scenario and calling: win %, average rounds, % of max HP lost, how often you'd dig in
-// (23% HP or less), and how often the axe had to hold you at 1 HP ("axe"). Aims (2026-11-04, kept):
+// (23% HP or less), and how often the axe had to hold you at 1 HP ("axe"); where it happens, how often Dread
+// overtook you and how often the fight ended with somebody getting away (a named creature running, or you). Aims (2026-11-04, kept):
 // ordinary fights 3-4 rounds and 15-25% HP; bosses 6-9 rounds and 40-70%. A signature boss may run
 // harder for a careless player, as long as a reader lands in the boss band.
 const fs = require("fs");
@@ -90,6 +91,8 @@ window.__lab = (() => {
       const o = find(/^me-dev-proof$/) || find(/^me-expose$/) || find(/^me-names$/) || find(/^rc-whistle$/) || find(/^me-kerchief$/) || find(/^wipe$/);
       if (o) return o.key;
     }
+    // A Nightmare's Cascade threads feed its Dread: a reader cuts them once the Dread starts to climb.
+    if (reader && has("thread") && (FOE.dread || 0) >= 2) return "thread";
     if (has("band") && (hpF < 0.5 || (S.bleed || []).length >= 2)) return "band";
     if (has("mend") && hpF < 0.4) return "mend";
     if (has("breath") && hpF < 0.35) return "breath";
@@ -139,6 +142,8 @@ window.__lab = (() => {
     // Timing mini-games (dig in, and the like): press when it feels right, which is about anywhere.
     const puz = () => document.querySelectorAll("#story .puzzle button").forEach(b => { if (!b.disabled && b.offsetParent && !b.__q) { b.__q = 1; setTimeout(() => { b.__q = 0; if (!b.disabled) b.click(); }, 150 + Math.random() * 700); } });
     setInterval(puz, 120);
+    // The low-HP retreat offer (a dialog, not a choice): the lab measures fights to the end, so it keeps fighting.
+    setInterval(() => document.querySelectorAll("dialog[open].rt-pop button").forEach(b => { if (/keep fighting/i.test(b.textContent) && !b.__r) { b.__r = 1; setTimeout(() => b.click(), 0); } }), 150);
     new MutationObserver(press).observe(document.getElementById("story"), { childList: true, subtree: true });
     ev("try { tip = () => {}; } catch (e) {}");
     ev("try { achToast = () => {}; xpPop = () => {}; } catch (e) {}");
@@ -174,7 +179,7 @@ window.__lab = (() => {
   }
   async function run(sc, L, k, n, policy, base) {
     P.policy = policy;
-    const out = { win: 0, rounds: 0, lost: 0, dig: 0, axe: 0, err: 0, n: 0 };
+    const out = { win: 0, rounds: 0, lost: 0, dig: 0, axe: 0, err: 0, n: 0, ovt: 0, ran: 0, clean: 0 };
     for (let i = 0; i < n; i++) {
       const S = hero(L, k, base);
       document.getElementById("story").innerHTML = "";
@@ -188,13 +193,19 @@ window.__lab = (() => {
         const r = await Promise.race([ev("(" + sc.go + ")")(F), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), window.__tmo || 20000))]);
         const FF = window.__F || F; const won = r === undefined ? !(FF.fled || FF.overtaken) : !!r;
         out.win += won ? 1 : 0;
+        // Read how it ended off the story too, since a fight met through meetBeast builds its own F.
+        const told = document.getElementById("story").textContent;
+        out.ovt += FF.overtaken || /Overtaken[.:] (You lose|half the gold)/.test(told) ? 1 : 0;
+        out.ran += FF.nmdRan || FF.fled === "you" || /gone into the rough/.test(told) ? 1 : 0;
         out.rounds += (F.__rounds || window.__rounds || 0);
         out.lost += Math.max(0, (max - S.hp) / max);
         out.dig += st.low <= 0.23 ? 1 : 0;
+        // won without the axe holding you at 1 HP (past Half the East it no longer does, and that blow kills)
+        out.clean += won && st.low * max > 1.01 ? 1 : 0;
         out.axe += (F.__axe || st.low * max <= 1.01) ? 1 : 0;
         out.n++;
         if (window.__dbg) console.log("STORY " + [...document.getElementById("story").children].map(x => x.textContent.slice(0, 160)).join("\n"));
-      } catch (e) { out.err++; out.lastErr = String(e && e.stack || e).slice(0, 400).split("\n").slice(0, 2).join(" ") + " · last buttons: " + [...document.querySelectorAll("#story button:not([disabled])")].slice(-4).map(b => b.textContent.slice(0, 40)).join(" / ") + " · tail: " + [...document.getElementById("story").children].slice(-3).map(x => x.className + ":" + x.textContent.slice(0, 120)).join(" | "); try { ev("FOE.on = false; foeEnd && foeEnd()"); } catch (e2) {} }
+      } catch (e) { out.err++; out.lastErr = String(e && e.stack || e).slice(0, 400).split("\n").slice(0, 2).join(" ") + " · open dialogs: " + [...document.querySelectorAll("dialog[open]")].map(x => x.className + ":" + x.textContent.slice(0, 80)).join(" / ") + " · buttons anywhere: " + [...document.querySelectorAll("button:not([disabled])")].filter(b => b.offsetParent).slice(-6).map(b => b.textContent.slice(0, 30)).join(" / ") + " · FOE " + (ev("FOE.on") ? ev("FOE.hp") : "off") + " · last buttons: " + [...document.querySelectorAll("#story button:not([disabled])")].slice(-4).map(b => b.textContent.slice(0, 40)).join(" / ") + " · tail: " + [...document.getElementById("story").children].slice(-3).map(x => x.className + ":" + x.textContent.slice(0, 120)).join(" | "); try { ev("FOE.on = false; foeEnd && foeEnd()"); } catch (e2) {} }
     }
     return out;
   }
@@ -242,6 +253,8 @@ const SCEN = [
   // Names on the Road (NEWS v218): a fresh named beast (2 abilities), and one on its last return (4 abilities, won't run)
   ["Named beast (fresh)", 41, { make: "() => ({})", go: "async () => { S.noField = true; S.nmd = null; const N = nmdMake('ash', beastById('sootstag')); await meetBeast('ash', { forced: true, named: N.k }); return FOE.hp <= 0; }" }],
   ["Named beast (3rd return)", 41, { make: "() => ({})", go: "async () => { S.noField = true; S.nmd = null; const N = nmdMake('ash', beastById('sootstag')); N.met = 3; N.up = 3; N.ttl = ['Who Got Away', 'the Twice-Fled', 'Who Always Runs']; while (N.ab.length < 4) { const f = NMD_KEYS.filter(a => !N.ab.includes(a)); N.ab.push(f[d(f.length) - 1]); } await meetBeast('ash', { forced: true, named: N.k }); return FOE.hp <= 0; }" }],
+  // One named ability at a time (only the "Named one:" scenarios with --only), to see which costs the most
+  ...(ONLY ? ["gut", "crack", "knit", "venom", "hide", "frenzy", "howl", "blind", "grip", "dread"] : []).map(k => ["Named one: " + k, 41, { make: "() => ({})", go: "async () => { S.noField = true; S.nmd = null; const N = nmdMake('ash', beastById('sootstag')); N.ab = ['" + k + "']; await meetBeast('ash', { forced: true, named: N.k }); return FOE.hp <= 0; }" }]),
   // A real road creature through meetBeast (for the Kithcaller, the taming: did it join?)
   ["Tame a road creature", 20, { make: "() => ({})", go: "async () => { const n0 = (S.cl && S.cl.kith || []).length; await meetBeast('glass', { forced: true }); return !S.cl || S.cl.k !== 'kith' || (S.cl.kith || []).length > n0 || FOE.hp <= 0; }" }],
 ];
@@ -275,9 +288,9 @@ const SCEN = [
     for (const k of CLS) {
       const r = await page.evaluate(([sc, L, k, n, pol, base]) => window.__lab.run(sc, L, k, n, pol, base), [sc, L, k, N, POLICY, base]);
       const m = r.n || 1;
-      const row = { name, L, k, win: Math.round(100 * r.win / m), rounds: +(r.rounds / m).toFixed(1), lost: Math.round(100 * r.lost / m), dig: Math.round(100 * r.dig / m), axe: Math.round(100 * r.axe / m), err: r.err };
+      const row = { name, L, k, win: Math.round(100 * r.win / m), rounds: +(r.rounds / m).toFixed(1), lost: Math.round(100 * r.lost / m), dig: Math.round(100 * r.dig / m), axe: Math.round(100 * r.axe / m), ovt: Math.round(100 * r.ovt / m), ran: Math.round(100 * r.ran / m), clean: Math.round(100 * r.clean / m), err: r.err };
       results.push(row);
-      console.log((name + " ").padEnd(28) + ("Lv" + L).padEnd(5) + k.padEnd(6) + " win " + String(row.win).padStart(3) + "%  rounds " + String(row.rounds).padStart(4) + "  lost " + String(row.lost).padStart(3) + "%  dig " + String(row.dig).padStart(3) + "%  axe " + String(row.axe).padStart(3) + "%" + (r.err ? "  ERR " + r.err + " " + (r.lastErr || "").replace(/\n\s*at [^\n]*/g, "") : ""));
+      console.log((name + " ").padEnd(28) + ("Lv" + L).padEnd(5) + k.padEnd(6) + " win " + String(row.win).padStart(3) + "% (" + String(row.clean).padStart(3) + "% w/o axe)  rounds " + String(row.rounds).padStart(4) + "  lost " + String(row.lost).padStart(3) + "%  dig " + String(row.dig).padStart(3) + "%  axe " + String(row.axe).padStart(3) + "%" + (row.ovt || row.ran ? "  overtaken " + row.ovt + "%  got away " + row.ran + "%" : "") + (r.err ? "  ERR " + r.err + " " + (r.lastErr || "").replace(/\n\s*at [^\n]*/g, "") : ""));
     }
   }
   if (arg("json", null)) fs.writeFileSync(arg("json"), JSON.stringify(results, null, 1));
