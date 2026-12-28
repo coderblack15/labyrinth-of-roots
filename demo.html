@@ -765,6 +765,7 @@ button.has-pic .pic-txt { flex: 1; min-width: 0; }
 .q-rootbound { color: #79ab92; }
 .q-gloaming { color: #b9a3e3; }
 .q-heartfire { color: #f0b43c; text-shadow: 0 0 6px rgba(240,180,60,.45); }
+.q-deepsong { color: #9fd8e8; text-shadow: 0 0 7px rgba(120,200,235,.55), 0 0 2px #0b2230; }
 .q-tier { font-size: .78em; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
 .story .mech.loot.find { border-left: 3px solid currentColor; padding-left: 10px; }
 .cheers { margin: 4px 0 22px; padding: 12px 16px; border: 1px solid #5c4d27; border-left: 3px solid var(--gold); border-radius: 6px; background: linear-gradient(90deg, rgba(207,168,80,.10), rgba(207,168,80,0) 80%), var(--panel); display: grid; gap: 6px; }
@@ -4918,6 +4919,11 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "227", name: "Deepsong", date: "28 Dec 2026", items: [
+      "<b>A sixth quality: <span class=\"q q-deepsong\">Deepsong</span>.</b> It never drops on the roads. It comes only from the Deep Cascade, from Fall 10 down (and always from a Fallwarden there), and from the Wakeless, each of whom keeps a set of their own.",
+      "<b>Four sets of four:</b> Coilward, the Fallow Regalia, Bellward and Undersong, each a weapon, an armour, a ring and a medallion. Attune to one set at a time in your Bag. Every piece you own adds a little; two pieces wake the set's first bonus and four its second: lull a foe mid-swing, root it with a Rootbreaker, shrug off the first Dread of a fight, sleep through being Overtaken once, make every drop in your Dread ring like a bell on the foe, or hit harder for every friend standing beside you.",
+      "Three new feats, and the journal's Deep Cascade page shows your sets."
+    ] },
     { ver: "226", name: "The Deep Cascade", date: "28 Dec 2026", items: [
       "<b>The level cap is 60.</b> Past fifty rings the heartgrain grows inward. Every level from 51 to 60 is a <b>Deep Edge</b> you choose: Sure Eye (+1 to hit), Deep Root (+4 max HP), Steady Heart (one more point of Dread shrugged off a fight) or Quickstep (+5% Evade), never the same one twice in a row. The Fiftieth Ring still waits at 50.",
       "<b>The Deep Cascade.</b> Beat the Underdream and reach level 51, and a stair goes down into the black water from the head of the Cascades. Each Fall is a Nightmare, then a turning: a Lucid shard for the rest of the run, a rest, or a cache that costs you Dread. <b>Dread carries from fight to fight</b>, and Overtaken ends the run (you keep what you earned). Every fifth Fall ends at a <b>Fallwarden</b>.",
@@ -7233,6 +7239,9 @@ p.fs-pick::before { content: "› "; }
     { id: "dqthirty", name: "Thirty Falls Down", desc: "Clear Fall 30 of the Deep Cascade in one run.", test: () => false },
     { id: "dqdark", name: "Under Four Omens", desc: "Clear five Falls with the week's fourth Omen taken.", test: () => false },
     { id: "dqfriend", name: "A Ladder of Two", desc: "Put a friend's Deep Cascade code on your ladder.", test: () => false },
+    { id: "dsfirst", name: "Deepsong", desc: "Find a piece of Deepsong.", test: () => false },
+    { id: "dsfour", name: "The Whole Song", desc: "Own all four pieces of one Deepsong set.", test: () => false },
+    { id: "dsall", name: "Every Song in the Deep", desc: "Own all sixteen pieces of Deepsong.", test: () => !!S.ds && Object.keys(DS_SETS).every(k => dsOwn(k).length === 4), prog: () => [S.ds ? Object.keys(DS_SETS).reduce((m, k) => m + dsOwn(k).length, 0) : 0, 16] },
     { id: "dcrider", name: "Rider in the Glass Waste", desc: "Ride down the Saint's courier on the salt flats.", test: () => false },
     { id: "dcdust", name: "Dust Rider", desc: "Win the chase across the Glass Waste without losing a single water skin.", test: () => false },
     { id: "dcmirage", name: "Only Heat", desc: "Pick the real rider out of the Mirage.", test: () => false },
@@ -7454,6 +7463,8 @@ p.fs-pick::before { content: "› "; }
       ids: ["ebinformer", "ebwrong", "ebpans", "ebcist", "ebduel", "ebopen", "ebtake", "ebgive", "ebsaved", "ebfair", "ebpickers", "ebloot", "ebbonus", "ebwhole"] },
     { id: "deep", name: "The Deep Cascade", ver: "89", desc: "Levels 51 to 60 and their Deep Edges, and the weekly climb down the Deep Cascade.",
       ids: ["lv60", "dqedges", "dqfirst", "dqwarden", "dqten", "dqtwenty", "dqthirty", "dqdark", "dqfriend"] },
+    { id: "deepsong", name: "Deepsong", ver: "90", desc: "Four sets of endgame-only Deepsong, from the Deep Cascade and the Wakeless.",
+      ids: ["dsfirst", "dsfour", "dsall"] },
   ];
   const pursuitOf = (a) => (PURSUITS.find(P => P.ids && P.ids.includes(a.id)) || PURSUITS[0]).id;
   const pursuitFeats = (P) => ACH.filter(a => pursuitOf(a) === P.id);
@@ -7628,7 +7639,7 @@ p.fs-pick::before { content: "› "; }
     roadlore: '<svg viewBox="0 0 26 26"><path d="M6 23c2-6 5-9 7-20c2 11 5 14 7 20" stroke="#8a6c3a" stroke-width="1.5" fill="none"/><path d="M13 7v3M13 13v3M13 19v3" stroke="#cfa850" stroke-width="1.6" stroke-linecap="round"/></svg>',
     grain: '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="2.2" fill="#cfa850"/><ellipse cx="13" cy="13" rx="5.5" ry="4.8" fill="none" stroke="#b08a48" stroke-width="1.2"/><ellipse cx="13.5" cy="13" rx="8.5" ry="7.6" fill="none" stroke="#8a6c3a" stroke-width="1.1"/><ellipse cx="13" cy="13.5" rx="11" ry="10.4" fill="none" stroke="#6b5430" stroke-width="1" stroke-dasharray="5 2"/></svg>'
   };
-  const acNow = () => 13 + (S.shield && !S.pitted && !S.stripped ? 1 : 0) + ((S.gear || []).includes("scale") && !S.stripped && !lgBody() ? 1 : 0) + (FOE.on ? FOE.dig : 0) + lvAC() + (relic("gauntlet") ? 1 : 0) + adaptAC() + (hasGear("eyecoat") ? 1 : 0) + (hasGear("ravenmantle") ? 1 : 0) + (hasGear("isakband") ? 1 : 0) + (hasGear("crest") ? 1 : 0) + (hasGear("vassalhelm") && !S.stripped ? 2 : 0) + (champOn() ? 2 : 0) + (rtOn() ? 3 : 0) + (S.f50mantle ? 2 : 0) + fitAC() + lgAC() - armPen();
+  const acNow = () => 13 + (S.shield && !S.pitted && !S.stripped ? 1 : 0) + ((S.gear || []).includes("scale") && !S.stripped && !lgBody() ? 1 : 0) + (FOE.on ? FOE.dig : 0) + lvAC() + (relic("gauntlet") ? 1 : 0) + adaptAC() + (hasGear("eyecoat") ? 1 : 0) + (hasGear("ravenmantle") ? 1 : 0) + (hasGear("isakband") ? 1 : 0) + (hasGear("crest") ? 1 : 0) + (hasGear("vassalhelm") && !S.stripped ? 2 : 0) + (champOn() ? 2 : 0) + (rtOn() ? 3 : 0) + (S.f50mantle ? 2 : 0) + fitAC() + lgAC() + dsAC() - armPen();
   let lastItems = new Set();
   function renderSheet() {
     $("heroName").textContent = (S.name || "The Wanderer") + (S.title ? ", " + S.title : "");
@@ -7699,6 +7710,7 @@ p.fs-pick::before { content: "› "; }
     lvItems(items);
     cwItems(items);
     nmaItems(items);
+    dsItems(items);
     calItems(items);
     linkItems(items);
     S.books.forEach((b, i) => items.push(["book" + i, "book", b, BOOKS.find(x => x.name === b)?.desc || ""]));
@@ -7788,7 +7800,7 @@ p.fs-pick::before { content: "› "; }
           li.lastElementChild.appendChild(el("br")); li.lastElementChild.appendChild(sb); li.lastElementChild.appendChild(xb);
         }
       }
-      lgBtns(key).concat(nmaBtns(key), rfBtns(key)).forEach(([lb, tg, fn]) => { const b = el("button", "use", lb + '<span class="tag">' + tg + "</span>"); b.type = "button"; b.onclick = fn; li.lastElementChild.appendChild(el("br")); li.lastElementChild.appendChild(b); });
+      lgBtns(key).concat(nmaBtns(key), rfBtns(key), dsBtns(key)).forEach(([lb, tg, fn]) => { const b = el("button", "use", lb + '<span class="tag">' + tg + "</span>"); b.type = "button"; b.onclick = fn; li.lastElementChild.appendChild(el("br")); li.lastElementChild.appendChild(b); });
       const cb = chestBtn(key);
       if (cb) {
         const b = el("button", "use", cb[0] + '<span class="tag">' + cb[1] + "</span>");
@@ -10607,8 +10619,8 @@ p.fs-pick::before { content: "› "; }
     const c = await choose([{ key: "y", label: "Take it in hand now", tag: "swap any time from the Bag" }, { key: "n", label: "Keep the axe in hand", plain: true }]);
     if (c === "y") { wield(k); await mech("Main hand: <b>" + WEAPONS[k].name + "</b>. The axe goes on your back, where it can still keep you alive."); }
   }
-  const gearHit = () => lvHit() + (relic("lens") ? 1 : 0) + (relic("weircrown") ? 1 : 0) + wpnHit() + (champOn() ? 1 : 0) + fitHit() + ctFx("hit") + dqFx("edge") + dlvN("hit");
-  const dmgUp = () => lvDmg() + (relic("fang") ? 1 : 0) + (champOn() ? 1 : 0) + ctFx("dmg") + 2 * dqFx("weight");
+  const gearHit = () => lvHit() + (relic("lens") ? 1 : 0) + (relic("weircrown") ? 1 : 0) + wpnHit() + (champOn() ? 1 : 0) + fitHit() + ctFx("hit") + dqFx("edge") + dlvN("hit") + dsHit();
+  const dmgUp = () => lvDmg() + (relic("fang") ? 1 : 0) + (champOn() ? 1 : 0) + ctFx("dmg") + 2 * dqFx("weight") + dsDmg();
   const lvNewsQ = () => (S.lvNews = S.lvNews || []);
   // A save from before levels gets the XP a player would have earned on the way to its part.
   // The level a player usually has on reaching a part (the playtest bot earns ~108 XP a part).
@@ -18757,6 +18769,7 @@ p.fs-pick::before { content: "› "; }
       } else if (S.shield && !S.pitted) fitsOf("shield").filter(x => x === "bitter").forEach(() => { const r = d(6); total += r; add.push("+" + r + " bitter spike"); });
       if (add.length) txt += " (Fittings: " + add.join(", ") + ": " + total + " in all.)";
     }
+    if (w || blow0) { const dz = dsStrike(rb); if (dz.length) txt += " (" + dz.join("; ") + ".)"; }
     if (w || blow0) { const ct = ctStrike(crit0); if (ct[0]) { total += ct[0]; txt += " (Talents: " + ct[1].join(", ") + ": " + total + " in all.)"; } }
     if (w || blow0 || slam0) { const lb = lgBlow(total, rb, slam0 || (w && (w.tr || []).includes("crush")) || lgCrushing()); if (lb[1]) { total = lb[0]; txt += lb[1].replace(/\.\)$/, ": " + total + " in all.)"); } }
     // The Turning Gauge: a quick jab lands half, a heavy blow half again.
@@ -19029,6 +19042,7 @@ p.fs-pick::before { content: "› "; }
     if (FOE.ward) { FOE.ward = false; n--; await mech("The heartgrain's rings slow the dread down: it takes 1 less.", "loot"); if (n <= 0) return; }
     if (rtOn() && !FOE.rtWard) { FOE.rtWard = true; n--; await mech("The ember heart in the Root Terror flares: the dread takes 1 less.", "loot"); if (n <= 0) return; }
     n = await dlvWard(n); if (n <= 0) return;
+    n = await dsWard(n); if (n <= 0) return;
     const was = FOE.dread;
     if (was + n >= DREAD_MAX && !FOE.tyraSteady && company().includes("tyra") && bondOf("tyra") >= 2) {
       FOE.tyraSteady = true;
@@ -19047,6 +19061,7 @@ p.fs-pick::before { content: "› "; }
       await say("Burr stops dead with his hackles up, staring at something beside the Nightmare that isn't there. He doesn't hear you. He's shaking.");
       await mech("Burr is frozen by the dread: no bite, no block, until you spend a turn calling him back.", "hurt");
     }
+    if (v >= DREAD_MAX && await dsCoilCatch()) return;
     if (v >= DREAD_MAX) { const st = FOE.F.st; st.overtaken = true; st.fled = true; }
   }
   // Calling Burr back out of the dread costs your turn, and his weight against your leg steadies you.
@@ -19061,6 +19076,7 @@ p.fs-pick::before { content: "› "; }
     FOE.dread = Math.max(0, FOE.dread - n);
     renderFoe();
     await mech(why + ": Dread " + FOE.dread + " of " + DREAD_MAX + ".", "loot");
+    await dsBellToll();
   }
 
   // ---------- bleeds ----------
@@ -28898,7 +28914,7 @@ p.fs-pick::before { content: "› "; }
   // Evade: a better-than-even chance to slip each attack, for the price of your own swing.
   // Weighed down under the Undermoon, you can't get out of the way as well.
   const EVADE = 65;
-  const evadeChance = () => Math.max(0, (umHeavy() ? 40 : EVADE) + (hasGear("soundline") ? 5 : 0) + (hasGear("cl_keep_hush") ? 5 : 0) + (hasGear("chronometer") ? 5 : 0) + (hasGear("cl_keep_clock") ? 5 : 0) + wxEvade() + (relic("shell") ? 10 : 0) + rxEvade() + sdEvade() + (champOn() ? 10 : 0) + 5 * vt("h_feet") + ctFx("ev") + 5 * dlvN("ev") - (rtOn() ? 10 : 0) - (FOE.on && FOE.hzYou ? 40 : 0) - (blindNow() ? Math.floor(EVADE / 2) : 0) - lgEvadeCut());
+  const evadeChance = () => Math.max(0, (umHeavy() ? 40 : EVADE) + (hasGear("soundline") ? 5 : 0) + (hasGear("cl_keep_hush") ? 5 : 0) + (hasGear("chronometer") ? 5 : 0) + (hasGear("cl_keep_clock") ? 5 : 0) + wxEvade() + (relic("shell") ? 10 : 0) + rxEvade() + sdEvade() + (champOn() ? 10 : 0) + 5 * vt("h_feet") + ctFx("ev") + 5 * dlvN("ev") + dsEv() - (rtOn() ? 10 : 0) - (FOE.on && FOE.hzYou ? 40 : 0) - (blindNow() ? Math.floor(EVADE / 2) : 0) - lgEvadeCut());
   // ---------- The Turning Gauge (2026-11-17) ----------
   // Adrian's ask: turns triggered by gauges, for pacing that changes from fight to fight, while the fight
   // stays fair overall. In hkFight (not company battles, not the battle maps) you and the foe each have a
@@ -73484,6 +73500,7 @@ p.fs-pick::before { content: "› "; }
           await say(dqWardenAt(R.fall) + " comes apart into black water, and the water goes up, the way the Cascades used to, toward a sky it'll never reach down here.");
           grant("dqwarden");
         }
+        await dsDeepDrop(R.fall, R.boss);
         if (dqFx("spring") && S.hp < S.maxHp) { S.hp = Math.min(S.maxHp, S.hp + 6); renderSheet(); await mech("Cold Spring: +6 HP.", "loot"); }
         await mech("<b>Fall " + R.fall + " cleared.</b> " + (R.dread ? "Dread " + R.dread + " of " + DREAD_MAX + " comes down the stair with you (a point wears off on every stair)." : "No Dread on you."), "loot");
         xpGain(xp);
@@ -73539,15 +73556,112 @@ p.fs-pick::before { content: "› "; }
   function dqSection(rs) {
     const D = J.dq, wk = dqWeek(), P = dqPlan(wk), R = D && D.weeks && D.weeks[wk];
     const mine = rs && rs.dq, edges = rs && rs.dlv;
-    if (!R && !(mine && mine.runs) && !(edges && edges.n)) return "";
+    if (!R && !(mine && mine.runs) && !(edges && edges.n) && !(rs && rs.ds && rs.ds.n)) return "";
     const rows = (R ? R.runs.map(x => Object.assign({ k: "you" }, x)).concat(R.friends.map(x => Object.assign({ k: "friend" }, x))) : []).sort((a, b) => b.f - a.f || b.s - a.s);
     let h = "<section><h3>The Deep Cascade · " + wk + "</h3><p class=\"j-sub\">This week's Omens: " + P.om.map(o => "<b>" + o.name + "</b>").join(", ") + ". The Falls change on Monday, UTC." + (mine && mine.runs ? " Your runs: " + mine.runs + ", deepest Fall " + (mine.deepest || 0) + ", best score " + (mine.best || 0) + "." : "") + "</p>";
+    if (rs && rs.ds && rs.ds.n) h += '<p class="j-note">Deepsong: ' + Object.keys(DS_SETS).filter(k => rs.ds.own[k] && rs.ds.own[k].length).map(k => DS_SETS[k].name + " " + rs.ds.own[k].length + " of 4" + (rs.ds.on === k ? " (attuned)" : "")).join(", ") + ".</p>";
     if (edges && edges.n) h += '<p class="j-note">Deep Edges: ' + Object.keys(DLV).filter(k => edges[k]).map(k => DLV[k][0] + " ×" + edges[k]).join(", ") + ".</p>";
     if (mine && mine.wardens && Object.keys(mine.wardens).length) h += '<p class="j-note">Fallwardens beaten: ' + Object.keys(mine.wardens).map(w => esc(w) + (mine.wardens[w] > 1 ? " ×" + mine.wardens[w] : "")).join(", ") + ".</p>";
     h += rows.length ? "<table><thead><tr><th>#</th><th>Who</th><th>Fall</th><th>Score</th></tr></thead><tbody>" + rows.map((x, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(x.n) + (x.k === "friend" ? " <small>friend</small>" : "") + (x.dk ? " <small>4 Omens</small>" : "") + (x.rw ? " <small>Rewalk " + x.rw + "</small>" : "") + "</td><td>" + x.f + "</td><td>" + x.s + "</td></tr>").join("") + "</tbody></table>" : '<p class="j-empty">Nobody on this week\'s ladder yet.</p>';
     h += '<form data-dqform class="pv-row" style="margin-top:8px"><input placeholder="A friend\'s code: LOR-DC-…" aria-label="A friend\'s Deep Cascade code"><button type="submit" class="map-link">Add to the ladder</button></form>' + (dqMsg ? '<p class="j-note">' + dqMsg + "</p>" : "") + "</section>";
     dqMsg = "";
     return h;
+  }
+
+  // ---------- Deepsong: the endgame-only sets (NEWS v227) ----------
+  // A sixth quality above Heartfire, that only the deep gives up: the Deep Cascade from Fall 10 down (1 in 4
+  // a cleared Fall, every sixth dry Fall for sure, and always from a Fallwarden there) and the Wakeless, each
+  // of which drops its own set. Four sets of four pieces (a weapon, armour, a ring and a medallion). You
+  // attune to one set at a time in the Bag: it sits over the rest of your kit rather than in its slots, like the
+  // Champion Set. Each piece you own of the attuned set adds a little (weapon +1 damage, armour +1 AC, ring
+  // +1 to hit, medallion +5% Evade); two pieces wake its first bonus and four its second.
+  // State: S.ds = { own: {set: [piece keys]}, on: set | null, dry, n }.
+  const DS_PIECES = { w: ["weapon", "+1 damage"], a: ["armour", "+1 AC"], r: ["ring", "+1 to hit"], m: ["medallion", "+5% Evade"] };
+  const DS_SETS = {
+    coil: { name: "Coilward", from: "the Lullwyrm", names: { w: "the Coilward Fang", a: "the Coilward Scales", r: "the Coilward Loop", m: "the Coilward Lullstone" },
+      two: "your hits can lull a foe: 1 in 6, and it loses its next move", four: "once a fight, when the dread would Overtake you, you sleep it off at 5 Dread instead" },
+    fallow: { name: "The Fallow Regalia", from: "the Fallow Crown", names: { w: "the Fallow Sickle", a: "the Fallow Mantle", r: "the Fallow Ring", m: "the Fallow Crown-Seed" },
+      two: "+1 AC, rooted like a field", four: "every Rootbreaker roots the foe where it stands: it loses its next move" },
+    bell: { name: "Bellward", from: "the Hollowbell", names: { w: "the Bellward Clapper", a: "the Bellward Cope", r: "the Bellward Band", m: "the Bellward Hush" },
+      two: "the first Dread you'd take each fight is ignored", four: "every time your Dread drops, the foe takes 1d8" },
+    under: { name: "Undersong", from: "the Undermother", names: { w: "the Undersong Needle", a: "the Undersong Shroud", r: "the Undersong Ring", m: "the Undersong Locket" },
+      two: "+1 to hit for each companion standing with you (up to 3)", four: "+3 damage against a Nightmare that has turned into what it fears" }
+  };
+  const ds = () => (S.ds = S.ds || { own: {}, on: null, dry: 0, n: 0 });
+  function dsOwn(k) { return S && S.ds && S.ds.own[k] ? S.ds.own[k] : []; }
+  function dsOnSet() { return S && S.ds && S.ds.on && DS_SETS[S.ds.on] && !S.stripped ? S.ds.on : null; }
+  function dsN(k) { return dsOnSet() === k ? dsOwn(k).length : 0; }
+  function dsHas(p) { const k = dsOnSet(); return k && dsOwn(k).includes(p) ? 1 : 0; }
+  function dsHit() { return dsHas("r") + (dsN("under") >= 2 ? Math.min(3, company().length) : 0); }
+  function dsDmg() { return dsHas("w") + (dsN("under") >= 4 && FOE.on && FOE.F && FOE.F.turned ? 3 : 0); }
+  function dsAC() { return dsHas("a") + (dsN("fallow") >= 2 ? 1 : 0); }
+  function dsEv() { return 5 * dsHas("m"); }
+  // On a blow of yours that lands (foeStrike): Coilward lulls, the Fallow Regalia roots on a Rootbreaker.
+  function dsStrike(rb) {
+    const st = FOE.F && FOE.F.st, add = [];
+    if (!st || FOE.hp <= 0) return add;
+    if (dsN("coil") >= 2 && d(6) === 1) { st.stilled = true; add.push("Coilward: it's lulled, and loses its next move"); }
+    else if (rb && dsN("fallow") >= 4) { st.stilled = true; add.push("the Fallow Regalia roots it: it loses its next move"); }
+    return add;
+  }
+  // Bellward's two: the first Dread each fight. Returns the Dread left to take.
+  async function dsWard(n) {
+    if (n <= 0 || dsN("bell") < 2 || !FOE.F || FOE.F.dsW) return n;
+    FOE.F.dsW = true;
+    await mech("Bellward: the first dread of the fight rings off you like a struck bell, and goes.", "loot");
+    return n - 1;
+  }
+  // Coilward's four: once a fight, Overtaken becomes a sleep at 5 Dread. True if it caught you.
+  async function dsCoilCatch() {
+    if (dsN("coil") < 4 || !FOE.F || FOE.F.dsCoil) return false;
+    FOE.F.dsCoil = true; FOE.dread = DREAD_MAX - 1; renderFoe();
+    await mech("Coilward: the dread closes over you, and you sleep through it, for one long breath. You wake at Dread " + FOE.dread + ", still standing.", "loot");
+    return true;
+  }
+  // Bellward's four: whenever your Dread drops, the foe takes 1d8 (it can't finish it).
+  async function dsBellToll() {
+    if (dsN("bell") < 4 || !FOE.on || FOE.hp <= 1) return;
+    const r = d(8); FOE.hp = Math.max(1, FOE.hp - r); renderFoe();
+    await mech("Bellward: the dread leaves you ringing, and the ring hits it for " + r + ".", "combo");
+  }
+  // A Deepsong drop. set: the set it comes from (a Wakeless), or null for any set still missing pieces.
+  async function dsDrop(set, why) {
+    const D = ds();
+    const want = (k) => Object.keys(DS_PIECES).filter(p => !dsOwn(k).includes(p));
+    const sets = set ? [set] : Object.keys(DS_SETS).filter(k => want(k).length);
+    const open = sets.filter(x => want(x).length), k = open.length ? open[d(open.length) - 1] : null;
+    if (!k) { const g = 120 + 10 * lvk(); S.coins += g; renderSheet(); await mech("Deepsong: you have every piece " + (set ? "of " + DS_SETS[set].name : "there is") + " already. It leaves " + g + " gold's worth of black pearls instead.", "loot"); return null; }
+    const ps = want(k), p = ps[d(ps.length) - 1];
+    (D.own[k] = D.own[k] || []).push(p); D.n = (D.n || 0) + 1; D.dry = 0;
+    if (!D.on) D.on = k;
+    renderSheet();
+    await say(why || "Something is lying in the black water where it fell, and the water is singing over it, very low, the way water sings over a stone.");
+    await mech('<span class="q q-deepsong">Deepsong</span>: <b>' + DS_SETS[k].names[p].replace(/^the /, "The ") + "</b>, " + DS_PIECES[p][0] + " of " + DS_SETS[k].name + " (" + dsOwn(k).length + " of 4). " + DS_PIECES[p][1] + " while you're attuned to the set." + (dsOwn(k).length === 2 ? " Two pieces: " + DS_SETS[k].two + "." : dsOwn(k).length === 4 ? " Four pieces: " + DS_SETS[k].four + "." : "") + (D.on === k ? "" : " Attune to it in your Bag."), "loot");
+    grant("dsfirst");
+    if (dsOwn(k).length === 4) grant("dsfour");
+    if (Object.keys(DS_SETS).every(x => dsOwn(x).length === 4)) grant("dsall");
+    save();
+    return [k, p];
+  }
+  // The Deep Cascade's share: from Fall 10 down.
+  async function dsDeepDrop(fall, warden) {
+    if (fall < 10) return;
+    const D = ds();
+    if (warden || d(4) === 1 || D.dry >= 5) await dsDrop(null, warden ? "Where the Fallwarden came apart, something stays behind in the water: a piece of old work, black and pale at once, with the water singing over it." : null);
+    else D.dry = (D.dry || 0) + 1;
+  }
+  function dsItems(items) {
+    if (!S.ds) return;
+    Object.keys(DS_SETS).filter(k => dsOwn(k).length).forEach(k => {
+      const X = DS_SETS[k], o = dsOwn(k), on = S.ds.on === k;
+      items.push(["ds-" + k, "shield", X.name + " (" + o.length + " of 4)", '<span class="q q-deepsong">Deepsong</span>, from ' + X.from + ". " + o.map(p => X.names[p].replace(/^the /, "") + " (" + DS_PIECES[p][1] + ")").join(", ") + ". Two pieces: " + X.two + (o.length >= 2 ? "" : " (not yet)") + ". Four pieces: " + X.four + (o.length >= 4 ? "" : " (not yet)") + "." + (on ? (S.stripped ? " Taken off you." : " Attuned.") : " Quiet in your pack.")]);
+    });
+  }
+  function dsBtns(key) {
+    if (FOE.on || !S.ds || !key.startsWith("ds-")) return [];
+    const k = key.slice(3);
+    const set = (v) => () => { S.ds.on = v; renderSheet(); if (started) save(); };
+    return S.ds.on === k ? [["Let it go quiet", "no Deepsong set attuned", set(null)]] : [["Attune to it", S.ds.on ? "in place of " + DS_SETS[S.ds.on].name : "one set at a time", set(k)]];
   }
 
   // ---------- boot ----------
