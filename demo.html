@@ -2285,6 +2285,13 @@ body.fight-hit .story { animation: quake .35s cubic-bezier(.36, .07, .19, .97) b
    before a Rootbreaker or a heavy blow. Black in the clip drops out (screen blend). Tap or any key skips it. */
 .wu-clip { position: fixed; left: 50%; top: 45%; height: min(66vh, 460px); width: auto; max-width: 92vw; transform: translate(-50%, -50%); mix-blend-mode: screen; pointer-events: none; z-index: 62; opacity: 0; transition: opacity .18s ease; background: #000; }
 .wu-clip.on { opacity: 1; }
+/* Cinematics (cinePlay): a short film full screen, letterboxed, with a Skip button and its name under it. */
+.cine { position: fixed; inset: 0; z-index: 9500; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; opacity: 0; transition: opacity .4s ease; }
+.cine.on { opacity: 1; }
+.cine video { display: block; width: min(100vw, calc((100vh - 110px) * 1.9167)); height: auto; aspect-ratio: 736 / 384; background: #000; cursor: pointer; }
+.cine-cap { margin: 0; text-align: center; font-family: var(--land-display); font-weight: 600; letter-spacing: .18em; font-size: 1.05rem; color: #ece2cc; text-shadow: 0 2px 8px #000; }
+.cine-cap span { display: block; font-size: .72rem; letter-spacing: .3em; color: #d6a94a; text-transform: uppercase; margin-bottom: 4px; }
+.cine-skip { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 1; }
 /* A clip painted on its own background (the Unwound Vassal) is framed, not blended. */
 .wu-clip.solid { mix-blend-mode: normal; border: 1px solid rgba(207, 168, 80, .55); border-radius: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, .7); height: min(56vh, 400px); }
 .wu-clip.wait { pointer-events: auto; cursor: pointer; }
@@ -4712,6 +4719,7 @@ p.fs-pick::before { content: "› "; }
     h += achSection();
     h += rwSection();
     h += creditsSection();
+    h += cineSection();
     h += tipSection();
     h += linkSection();
     h += cwSection(rs);
@@ -4772,6 +4780,7 @@ p.fs-pick::before { content: "› "; }
     };
     body.querySelectorAll("[data-tac]").forEach(b => b.onclick = () => { if (FOE.on) return; S.tac = b.dataset.tac; save(); jRender(); });
     body.querySelectorAll("[data-tide]").forEach(b => b.onclick = () => { S.slowTide = b.dataset.tide === "1"; save(); jRender(); });
+    body.querySelectorAll("[data-cine]").forEach(b => b.onclick = () => cinePlay(b.dataset.cine, true));
     const tt = $("jTipToggle");
     if (tt) tt.onclick = () => { tipState.off = !tipState.off; tipState.guide = tipState.off ? "know" : "guide"; tipSave(); jRender(); };
   }
@@ -4919,6 +4928,10 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "227", name: "Moving Pictures", date: "28 Dec 2026", items: [
+      "<b>Cinematics.</b> Six short films from Adrian, played full screen at the big moments: the seventh door opening on the Ebbmarch, Keelrow's hulls lit at dusk, Oriane Quellan closing her ledger, the first time you race a picker through a wreck, the first Varrow pair you get catching fire, and the stair down into the Deep Cascade.",
+      "Each plays once a run, with its own sound when Sound is on. Skip any of them with a tap, Escape or the Skip button. Every film you've seen, on any slot, is in the journal under <b>Cinematics</b> to watch again, and Settings &gt; <b>Cinematics</b> turns them off."
+    ] },
     { ver: "225", name: "Both Hands Full", date: "28 Dec 2026", items: [
       "<b>Dual-wield, a new kind of weapon.</b> The Varrow Pairs, from Adrian's paintings: a maul in one hand and a curved blade in the other, six pairs, one for each element. Cinderwed burns, Rimewed freezes, Stormwed throws lightning, Venomwed poisons, Gloamwed withers past any armour, and Dawnwed's holy light hits the dead and anything out of a Nightmare twice as hard.",
       "<b>Two blows for one.</b> Every hit you land with a pair, the blade follows the maul in for +1d6. Once a fight, <b>Hammer and Edge</b> swings both at once (2d8 + 2d6), and the pair's element has its way: it burns, freezes, sickens, goes blind, staggers, or the light mends you.",
@@ -6096,6 +6109,7 @@ p.fs-pick::before { content: "› "; }
     h += row("First-time notes", "A short note the first time each part of the game turns up. <b>Guide me</b> adds notes on the basics too. Every note you've seen is in the journal's Field guide.", opt("guide", [["guide", "Guide me"], ["some", "Only new systems"], ["know", "Off"]], tipState.off ? "know" : tipState.guide === "guide" ? "guide" : "some"));
     h += row("Fight rolls", "<b>Instant</b>: the move you pick lands at once, and the dice roll themselves. <b>Roll the dice yourself</b>: tap Roll for every swing and every blow at you, and watch them spin.", opt("inst", [["1", "Instant"], ["0", "Roll the dice yourself"]], instOn ? "1" : "0"));
     h += row("Fight flashes", "Short painted flashes: smoke that gathers and bursts before a Rootbreaker or a heavy blow, lightning on a critical hit, a slash on the killing blow, a swirl when you heal, and a rising spiral when you gain a level. Tap to skip one.", opt("wu", [["1", "On"], ["0", "Off"]], wuOn() ? "1" : "0"));
+    h += row("Cinematics", "Short films at the big moments: the seventh door, Keelrow at dusk, the Dayholder, the pickers' race, a Varrow pair waking, the stair into the Deep Cascade. Each plays once a run, with its own sound when Sound is on. Skip any of them; the journal keeps them to watch again.", opt("cine", [["1", "On"], ["0", "Off"]], cineOn() ? "1" : "0"));
     h += row("3D fights", "Offer each fight on a 3D tactics board as well. The story fight stays the default.", opt("d3", [["ask", "Ask each fight"], ["never", "Never ask"]], d3Pref()));
     h += row("Battle boards", "<b>3D table</b>: every battle map, the Ring-Chart and the Proving Ground sit tipped back on a table, with the pieces standing on gilt stands, and each encounter opens on a title card. <b>Flat</b>: the maps seen from straight above. Changes from the next board you open.", opt("b3", [["3d", "3D table"], ["flat", "Flat"]], b3On() ? "3d" : "flat"));
     h += row("Story so far", "A short recap when you continue a save.", opt("recap", [["1", "Show it"], ["0", "Skip it"]], recapOff() ? "0" : "1"));
@@ -6113,6 +6127,7 @@ p.fs-pick::before { content: "› "; }
     body.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { const v = b.dataset.guide; tipState.off = v === "know"; tipState.guide = v === "some" ? "some" : v; tipSave(); setRender(); });
     body.querySelectorAll("[data-inst]").forEach(b => b.onclick = () => { instOn = b.dataset.inst === "1"; try { localStorage.setItem(INST_KEY, instOn ? "1" : "0"); } catch (e) {} setRender(); });
     body.querySelectorAll("[data-wu]").forEach(b => b.onclick = () => { try { localStorage.setItem(WU_KEY, b.dataset.wu); } catch (e) {} if (b.dataset.wu === "0") fxDrop(); setRender(); });
+    body.querySelectorAll("[data-cine]").forEach(b => b.onclick = () => { try { localStorage.setItem(CINE_KEY, b.dataset.cine); } catch (e) {} setRender(); });
     body.querySelectorAll("[data-d3]").forEach(b => b.onclick = () => { try { localStorage.setItem(D3_PREF, b.dataset.d3); } catch (e) {} setRender(); });
     body.querySelectorAll("[data-b3]").forEach(b => b.onclick = () => { try { localStorage.setItem(B3_KEY, b.dataset.b3); } catch (e) {} setRender(); });
     body.querySelectorAll("[data-recap]").forEach(b => b.onclick = () => { setRecapOff(b.dataset.recap === "0"); setRender(); });
@@ -9962,6 +9977,7 @@ p.fs-pick::before { content: "› "; }
     S.lootN = (S.lootN || 0) + 1;
     const L = { id: S.lootN, uid: newUid(), pw: id, b: "pair", t: "gloaming", n: D.n, noun: "maul", icon: "maul", pic: "pw_" + id, keep: true, die: [2, 6, 3], hit: -1, tr: D.tr.slice(), ac: ["both"], lore: D.lore };
     if (D.frost) L.frost = true;
+    if (!P.got.length) cinePlay("pair"); // the first pair: the film plays over whatever comes next
     gainLoot(L); if (!P.got.includes(id)) P.got.push(id);
     grant("pairfirst"); if (P.got.length >= PW_ORDER.length) grant("pairall");
     return L;
@@ -18812,6 +18828,86 @@ p.fs-pick::before { content: "› "; }
   const wuPlay = (big) => FOE.on ? fxPlay(big ? "wind" : "quick") : Promise.resolve();
   // Load the fight clips as a fight opens, so the first Rootbreaker doesn't wait on the network.
   function wuPrep() { ["wind", "quick", "crit", "kill"].forEach(fxGet); }
+
+  // ---------- cinematics (Adrian's Grok reel, 28 Dec 2026, update 226) ----------
+  // Short films (fx/cine-<k>.mp4, 736 x 384, about 6 s, with sound) that fill the screen at their moment, once per run:
+  //   door     the seventh door opens on the Ebbmarch (The Drawn Sea, at the top of the seventh root)
+  //   keelrow  Keelrow's hulls lit at dusk (arriving in Keelrow)
+  //   quellan  Oriane Quellan closes her ledger (her carriage at dusk)
+  //   race     a picker race through a wreck (the first time you race a picker)
+  //   pair     a maul and blade catch fire together (the first Varrow pair you get)
+  //   deep     a lantern going down the stair (your first run of the Deep Cascade, when that's in the game)
+  // Skip, a tap on the film, Escape, or the film's end closes it. The film's own sound plays only when Sound
+  // is on. Settings > Cinematics turns them off (off to begin with if the device asks for less motion). Every
+  // film you've seen, on any slot, can be watched again from the journal. If a film can't load, the game carries on.
+  const CINE_KEY = "labyrinth-of-roots-cine", CINE_SEEN = "labyrinth-of-roots-cine-seen";
+  const CINE = {
+    door: ["The seventh door", "The Drawn Sea", "A black door carved with roots swings open on a vast dry seabed, ships lying on their sides under salt, and the sea standing on the horizon like a wall."],
+    keelrow: ["Keelrow at dusk", "The Drawn Sea", "Dusk over Keelrow: a ring of beached ships on the salt, lanterns coming on one by one along the gangways, smoke from the market fire."],
+    quellan: ["The Dayholder", "The Drawn Sea", "Oriane Quellan in her carriage finishes a line in her ledger, closes it, and looks up."],
+    race: ["The pickers' race", "The Drawn Sea", "Two scavengers race across the tilted deck of a wreck, and one snatches a brass-bound chest from a net a moment before the other."],
+    pair: ["A Varrow pair wakes", "The Varrow Pairs", "A black maul and a curved black blade cross, and fire runs along the maul and leaps to the blade until both burn."],
+    deep: ["The Deep Cascade", "The Deep Levels", "A lone figure with a lantern starts down an endless stair into a black shaft of roots, blue lights far below."]
+  };
+  const cineOn = () => { try { const v = localStorage.getItem(CINE_KEY); if (v) return v === "1"; } catch (e) {} try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } };
+  const cineSeenList = () => { try { return JSON.parse(localStorage.getItem(CINE_SEEN) || "[]").filter(k => CINE[k]); } catch (e) { return []; } };
+  function cineMark(k) { const L = cineSeenList(); if (!L.includes(k)) { L.push(k); try { localStorage.setItem(CINE_SEEN, JSON.stringify(L)); } catch (e) {} } }
+  let cineLive = null;
+  // Plays film k. Resolves when it's closed (at once if it won't play). again: from the journal, ignoring the once-a-run rule.
+  function cinePlay(k, again) {
+    const C = CINE[k];
+    if (!C || cineLive || document.hidden) return Promise.resolve();
+    if (!again) {
+      if (!cineOn() || !S) return Promise.resolve();
+      S.cine = S.cine || {};
+      if (S.cine[k]) return Promise.resolve();
+      S.cine[k] = 1;
+    }
+    return new Promise(res => {
+      const back = document.activeElement;
+      const box = el("div", "cine");
+      box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", C[0]);
+      box.innerHTML = '<button class="ghost cine-skip" type="button">Skip</button><video playsinline preload="auto"></video><p class="cine-cap"><span>' + C[1] + "</span>" + C[0] + "</p>";
+      const v = box.querySelector("video");
+      v.setAttribute("aria-label", C[2]); v.setAttribute("playsinline", ""); v.disablePictureInPicture = true;
+      let sndOn = false; try { sndOn = localStorage.getItem(SKEY) === "on"; } catch (e) {}
+      v.muted = !sndOn; if (!sndOn) v.setAttribute("muted", "");
+      let done = false;
+      const fin = () => {
+        if (done) return; done = true; cineLive = null;
+        clearTimeout(cap); removeEventListener("keydown", key, true);
+        try { v.pause(); } catch (e) {}
+        box.classList.remove("on");
+        setTimeout(() => box.remove(), 400);
+        try { if (back && back.focus) back.focus(); } catch (e) {}
+        res();
+      };
+      const key = (e) => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); fin(); } };
+      cineLive = fin;
+      v.addEventListener("ended", fin);
+      v.addEventListener("error", fin);
+      v.addEventListener("click", fin);
+      box.querySelector(".cine-skip").onclick = fin;
+      addEventListener("keydown", key, true);
+      const cap = setTimeout(fin, 20000);
+      v.src = "fx/cine-" + k + ".mp4";
+      document.body.appendChild(box);
+      requestAnimationFrame(() => box.classList.add("on"));
+      box.querySelector(".cine-skip").focus({ preventScroll: true });
+      cineMark(k);
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {
+        if (done) return;
+        if (!v.muted) { v.muted = true; const q = v.play(); if (q && q.catch) q.catch(fin); } else fin();
+      });
+    });
+  }
+  function cineSection() {
+    const seen = cineSeenList();
+    return "<section><h3>Cinematics · " + seen.length + " of " + Object.keys(CINE).length + "</h3>" +
+      '<p class="j-sub">Short films that play at the big moments, once a run. Every one you\'ve seen, on any slot, can be watched again here.</p>' +
+      (seen.length ? '<div class="set-opts">' + Object.keys(CINE).filter(k => seen.includes(k)).map(k => '<button class="ghost" type="button" data-cine="' + k + '">' + CINE[k][0] + " <small>· " + CINE[k][1] + "</small></button>").join("") + "</div>" : '<p class="j-empty">None yet.</p>') + "</section>";
+  }
   // Boss fights get Rootbreaker (2026-11-16). A boss is a story foe with 40 or more HP before level
   // scaling (no road beast has that many), or one of the earlier chapters' smaller bosses, named here.
   const BOSS_NAMES = /^(Ryytaa the Ender|The Warden Golem|The Wringer|Hesper Coyle|Corvin Dray|Korr-Vesh|Ser Oswin|The Gravepike|The Blackjackal|Corwen Lisk|Thessk|Grell$|The Thorn Prince|The Echo of|Captain Dorran Vesk|The Hollow-Crown Sentinel|The Silent General|The Curator|The Underdream|Mardek Corvane|Maelis)/;
@@ -71041,6 +71137,7 @@ p.fs-pick::before { content: "› "; }
       } else { G.pickers[k] = "wary"; save(); await say(P.name + " turns round in the middle of the flats and waits for you to catch up, and says, \"Well?\" and you've nothing to say. The lead goes back in their pocket."); }
     } else if (c === "race") {
       const sk = P.at === "road" || P.at === "pans" ? "Survival" : "Athletics";
+      await cinePlay("race");
       const r = await check({ label: sk + " check (racing " + P.name + ")", mod: 3 + Math.floor(lv() / 8), dc: 15, cta: "Run" });
       if (r.ok) { G.pickers[k] = "beaten"; save(); await say("You get there first, by a length, and " + P.name + " comes in behind you breathing hard, and laughs, or nearly."); await ebFetch(P, false); }
       else { G.pickers[k] = "lost"; save(); await say(P.name + " gets there first and has it in a sack before you're through the door. \"Next time,\" they say. There won't be one for this."); }
@@ -71088,6 +71185,7 @@ p.fs-pick::before { content: "› "; }
     await ebPicker("mylor", "chapter");
     if (!ebDealt("mylor") && eb().pickers.mylor !== "later") await say("Mylor Maddock goes on up the root toward the Waymeet, sack and all, whistling, and doesn't look back.");
     await say("Toward the end the root opens into a cave, and the cave into daylight, and you come out on a ledge halfway up a cliff that isn't rock. It's coral: dead coral, white and grey, a reef as high as a castle wall, and below it, as far as you can see, there's nothing but seabed.");
+    await cinePlay("door");
     scenePic("eb_march", "", "The Ebbmarch");
     await say("It's grey, and flat, and cracked into plates like a dry riverbed, and it goes on to the edge of the sky. There are ships lying on it. Hundreds of them, on their sides, their masts pointing every way, some whole and some broken open like eggs, and white salt over everything, like frost. There's a town down there built out of a dozen beached hulls. And on the eastern horizon, where the sky should be, there's a wall.");
     await say("It's grey-green, and it moves. It's the sea. It's standing up on the edge of the world like a cliff of water, a mile high, maybe more, and it isn't coming any closer, because something is holding it back. When the wind is right you can hear it.", "voice");
@@ -71111,6 +71209,7 @@ p.fs-pick::before { content: "› "; }
     light("sun");
     tacReg = "ebb";
     await say("Keelrow is twelve ships lying in a ring on the seabed, their hulls cut open and roofed with sailcloth and joined by gangways, with a market in the middle where the sand has been swept. Everything is grey with salt. Everybody's lips are cracked. Children sell water in thimbles.");
+    await cinePlay("keelrow");
     scenePic("eb_keelrow", "", "Keelrow");
     await say("On a post in the middle of the market there's a board with a number painted on it, and somebody changes it every morning. Today it says 1,511. It's the number of days the sea has stayed out since the Dayholder took the Weir. Under it, in smaller letters: EVERY DAY DRY IS A DAY BOUGHT.");
     await say("The Dayholder is Oriane Quellan. Everybody says her name the same way, low, the way you'd say the name of a storm. She owns the Long Weir, the great wall far to the east that holds the sea back, and every household in the Ebbmarch pays her for every day it holds. The payment is called a dry day. Miss one and her tallymen come and take something.");
@@ -71128,6 +71227,7 @@ p.fs-pick::before { content: "› "; }
     }
     if (!seen.has("fire")) await ebPlace("fire");
     await say("At dusk a carriage comes into the market on wheels as tall as a man, drawn by four grey mules, and stops by the tally post. The door opens and a woman looks out. She's fifty, perhaps, in a dress the colour of wet slate, with a ledger on her lap and a pencil behind her ear, and she looks at the number on the board, and then at you.");
+    await cinePlay("quellan");
     scenePic("eb_quellan", "", "Oriane Quellan, the Dayholder", "portrait");
     await say("\"You came up the old root,\" she says. \"Nobody's come up the old root in forty years. Welcome to the Ebbmarch. You'll want water, I expect. Everybody does.\" She writes something in the ledger. \"Your first day's on me.\" The door closes and the carriage goes on.", "voice");
     G.met = true;
