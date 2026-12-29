@@ -15717,6 +15717,16 @@ p.fs-pick::before { content: "› "; }
         b.disabled = !q || q.t === "x"; b.onclick = () => done(unrK(W.x + dx, W.y + dy)); pad.appendChild(b);
       });
       box.appendChild(pad);
+      // Arrow keys and the number pad walk too (only while this board is the newest thing on the page).
+      const KD = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], Home: [-1, -1], PageUp: [1, -1], End: [-1, 1], PageDown: [1, 1] };
+      const onKey = (e) => {
+        if (!pad.isConnected || !pad.querySelector("button:not([disabled])")) { document.removeEventListener("keydown", onKey); return; }
+        if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        const v = KD[e.key]; if (!v) return;
+        const q = unrCell(W, W.x + v[0], W.y + v[1]); if (!q || q.t === "x") return;
+        e.preventDefault(); document.removeEventListener("keydown", onKey); done(unrK(W.x + v[0], W.y + v[1]));
+      };
+      document.addEventListener("keydown", onKey);
       (extra || []).filter(shown).forEach((o, i) => { const b = el("button", o.primary ? "primary" : "", o.label + (o.tag ? '<span class="tag">' + o.tag + "</span>" : "")); b.type = "button"; b.disabled = !!o.dis; b.onclick = () => done(o.key); box.appendChild(b); });
       scrollNext = true; add(unrCard); add(box);
       requestAnimationFrame(() => { if (svg.__z && svg.__z.set) svg.__z.set(keep); });
