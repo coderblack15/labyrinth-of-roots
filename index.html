@@ -2750,7 +2750,6 @@ button.ht-ear:not(:disabled) { animation: htEar 2.4s ease-in-out infinite; }
 .unr-card .fd-map { box-shadow: none; border-radius: 4px; cursor: default; }
 .unr-sq.can { cursor: pointer; }
 .unr-sq.can:hover > rect:first-child { stroke: #9a3324; stroke-width: 2; }
-.unr-sq.fresh { animation: unrInk .6s ease-out; }
 @keyframes unrInk { from { opacity: 0; } to { opacity: 1; } }
 .unr-near { animation: unrNear 1.6s ease-in-out infinite; }
 @keyframes unrNear { 50% { stroke-opacity: .25; } }
@@ -2763,7 +2762,25 @@ button.ht-ear:not(:disabled) { animation: htEar 2.4s ease-in-out infinite; }
 .unr-film { margin: 8px auto; max-width: 360px; } .unr-film video { display: block; width: 100%; border-radius: 6px; }
 .unr-keys { columns: 2 180px; } .unr-keys .fog { color: var(--muted); }
 .wb-book img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
-@media (prefers-reduced-motion: reduce) { .unr-sq.fresh, .unr-near { animation: none; } }
+/* A living board (29 Dec 2026): the view glides, squares ink in and curl away, things move. */
+.unr-sq.fresh { animation: unrInkIn .7s ease-out both; }
+@keyframes unrInkIn { 0% { opacity: 0; filter: blur(4px) sepia(1); } 60% { opacity: 1; filter: blur(0) sepia(.4); } 100% { filter: none; } }
+.unr-gone { animation: unrCurl .65s ease-in forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes unrCurl { to { opacity: 0; transform: scale(.6) rotate(-8deg); filter: sepia(1) blur(2px); } }
+.unr-pan, .unr-mv { animation: unrPan .45s cubic-bezier(.3,.7,.3,1); }
+@keyframes unrPan { from { transform: translate(var(--px), var(--py)); } }
+.unr-glow { animation: unrFlick 1.3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes unrFlick { 0% { opacity: .55; transform: scale(.92); } 40% { opacity: .9; } 70% { opacity: .65; transform: scale(1.05); } 100% { opacity: .85; } }
+.unr-cloud { animation: unrDrift 46s linear infinite; } .unr-cloud.c1 { animation-duration: 63s; animation-delay: -30s; }
+@keyframes unrDrift { from { transform: translateX(0); } to { transform: translateX(800px); } }
+.unr-stalk .unr-eyes { animation: unrBlink 4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes unrBlink { 0%, 92%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
+.unr-stalk.close .unr-ring { animation: unrNear .8s ease-in-out infinite; }
+.unr-stalk.first { animation: unrFadeIn 1.2s ease-out; }
+.unr-wash.turn { animation: unrFadeIn 1.6s ease-out; }
+@keyframes unrFadeIn { from { opacity: 0; } }
+.unr-legend .unr-stalked { color: #ff8a6a; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .unr-sq.fresh, .unr-near, .unr-gone, .unr-pan, .unr-mv, .unr-glow, .unr-cloud, .unr-stalk *, .unr-stalk, .unr-wash { animation: none !important; } .unr-gone { opacity: 0; } .unr-cloud { display: none; } }
 .wb-book figure { margin: 0; } .wb-book figcaption { font-size: .82rem; color: var(--muted); margin-top: 3px; }
 .wb-book .wb-scene.small { border-width: 1px; }
 .wb-unsk { aspect-ratio: 32 / 17; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 3px; color: var(--muted); font-size: 1.5rem; }
@@ -15516,9 +15533,9 @@ p.fs-pick::before { content: "› "; }
   }
   function unrNear(W, x, y, r) { const o = []; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const c = unrCell(W, x + dx, y + dy); if (c) o.push(c); } return o; }
   function unrFold(W) {
-    let n = 0;
+    let n = 0; W.gone = [];
     Object.values(W.cells).forEach(c => {
-      if (Math.max(Math.abs(c.x - W.x), Math.abs(c.y - W.y)) > UNR_R && !c.pin && c.gid == null) { const k = unrK(c.x, c.y); delete W.cells[k]; W.regen[k] = (W.regen[k] || 0) + 1; n++; if (c.f === "seal" || (c.p && c.p.k === "seal")) W.sealOut = false; }
+      if (Math.max(Math.abs(c.x - W.x), Math.abs(c.y - W.y)) > UNR_R && !c.pin && c.gid == null) { const k = unrK(c.x, c.y); delete W.cells[k]; W.gone.push({ x: c.x, y: c.y, t: c.t }); W.regen[k] = (W.regen[k] || 0) + 1; n++; if (c.f === "seal" || (c.p && c.p.k === "seal")) W.sealOut = false; }
     });
     return n;
   }
@@ -15617,9 +15634,18 @@ p.fs-pick::before { content: "› "; }
     let s = '<defs><filter id="unrTint" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' +
       [.3 * tn[0] + .45, .59 * tn[0] - .25, .11 * tn[0] - .1, 0, 0, .3 * tn[1] - .1, .59 * tn[1] + .3, .11 * tn[1] - .1, 0, 0, .3 * tn[2] - .1, .59 * tn[2] - .25, .11 * tn[2] + .45, 0, 0, 0, 0, 0, 1, 0].map(v => v.toFixed(3)).join(" ") + '"/></filter>' +
       '<clipPath id="unrDisc"><circle r="21"/></clipPath><clipPath id="unrDiscS"><circle r="11"/></clipPath>' +
+      '<pattern id="unrRip" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 Q6 2 12 6 T24 6" fill="none" stroke="#f4f8ff" stroke-width="1.1" stroke-opacity=".55"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="24 0" dur="3.2s" repeatCount="indefinite"/></pattern>' +
+      '<radialGradient id="unrFire"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="unrEye"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#ff5a2a"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>' +
+      '<filter id="unrShade" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".12 .1 .06 0 0  .1 .09 .06 0 0  .08 .07 .06 0 0  0 0 0 .92 0"/></filter>' +
+      '<filter id="unrSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>' +
       '<radialGradient id="unrVig" r="72%"><stop offset="68%" stop-color="#3a2a14" stop-opacity="0"/><stop offset="100%" stop-color="#3a2a14" stop-opacity=".5"/></radialGradient></defs>';
     s += '<rect width="' + size + '" height="' + size + '" fill="#e9dcb8"/>';
-    s += '<g transform="translate(' + ox + " " + oy + ')">';
+    const pan = W.pan && (W.pan[0] || W.pan[1]) ? ' class="unr-pan" style="--px:' + W.pan[0] * CS + "px;--py:" + W.pan[1] * CS + 'px"' : "";
+    const mv = (m) => m ? ' class="unr-mv" style="--px:' + m[0] * CS + "px;--py:" + m[1] * CS + 'px"' : "";
+    s += '<g transform="translate(' + ox + " " + oy + ')"><g' + pan + ">";
+    // squares that just folded away curl up and fade
+    (W.gone || []).filter(c => !W.cells[unrK(c.x, c.y)]).forEach(c => { const [src, tint] = unrTile(W, c.t); s += '<g transform="translate(' + c.x * CS + " " + c.y * CS + ')" pointer-events="none"><g class="unr-gone"><image href="' + src + '" x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" preserveAspectRatio="xMidYMid slice"' + (tint ? ' filter="url(#unrTint)"' : "") + "/></g></g>"; });
     const cells = Object.values(W.cells).filter(c => Math.abs(c.x - W.x) <= V && Math.abs(c.y - W.y) <= V);
     const nearly = new Set(unrNearly(W).flatMap(o => o.g));
     cells.forEach(c => {
@@ -15627,10 +15653,12 @@ p.fs-pick::before { content: "› "; }
       s += '<g class="unr-sq' + (live ? " can" : "") + (c.fresh ? " fresh" : "") + '" data-k="' + unrK(c.x, c.y) + '" transform="translate(' + X + " " + Y + ')">';
       s += '<rect x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" fill="#d9c79c" stroke="#a88c5c" stroke-width=".6"/>';
       if (!c.p) { const [src, tint] = unrTile(W, c.t); s += '<image href="' + src + '" x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" preserveAspectRatio="xMidYMid slice"' + (tint ? ' filter="url(#unrTint)"' : "") + "/>"; }
+      if (!c.p && c.t === "w") s += '<rect class="unr-rip" x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" fill="url(#unrRip)" pointer-events="none"/>';
       if (P) s += '<rect x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" fill="' + (P.done === "sold" ? "#5a4a38" : "#e2b85a") + '" opacity=".3"/>';
       if (c.p) s += unrPieceSvg(W, c);
       if (nearly.has(c)) s += '<rect class="unr-near" x="2" y="2" width="' + (CS - 4) + '" height="' + (CS - 4) + '" rx="4" fill="none" stroke="#f2c14e" stroke-width="3"/>';
-      if (c.f) s += unrFeatSvg(W, c);
+      if (c.f === "fire") s += '<circle class="unr-glow" cx="30" cy="32" r="30" fill="url(#unrFire)" pointer-events="none"/>';
+      if (c.f) s += '<g' + mv(c.fmv) + ">" + unrFeatSvg(W, c) + "</g>";
       if (c.pin) s += '<g><ellipse cx="47" cy="19" rx="6" ry="2.4" fill="#0005"/><image href="' + picUrl("unr_pin") + '" x="35" y="-7" width="26" height="28"/></g>';
       if (live) s += '<rect x="3" y="3" width="' + (CS - 6) + '" height="' + (CS - 6) + '" fill="none" stroke="#9a3324" stroke-width="2.4" stroke-dasharray="6 4" rx="3"/>';
       s += "</g>";
@@ -15640,7 +15668,19 @@ p.fs-pick::before { content: "› "; }
       const cx = sq.reduce((a, c) => a + c.x, 0) / sq.length, cy = Math.min(...sq.map(c => c.y));
       s += '<text x="' + (cx * CS + CS / 2) + '" y="' + (cy * CS + 13) + '" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="' + (P.kind === "town" || P.kind === "set" ? 15 : 12) + '" fill="#4a2a10" stroke="#f3e7c8" stroke-width="3" paint-order="stroke" pointer-events="none">' + esc(P.name) + "</text>";
     });
-    s += "</g>";
+    // what's stalking you: a shadow with eyes, red-ringed when it's one square off
+    (W.stalk || []).forEach(t => {
+      const close = unrCheb(t, W) === 1, st = t.pick && beastStand(t.pick);
+      s += '<g transform="translate(' + (t.x * CS + CS / 2) + " " + (t.y * CS + CS / 2) + ')" pointer-events="none"><g' + mv(t.mv) + '><g class="unr-stalk' + (close ? " close" : "") + (t.first ? " first" : "") + '">' +
+        (close ? '<circle class="unr-ring" r="27" fill="none" stroke="#c0301c" stroke-width="3"/>' : "") +
+        '<ellipse cx="0" cy="20" rx="22" ry="6" fill="#0008"/>' +
+        (st ? '<image href="' + st[0] + '" x="-28" y="-30" width="56" height="56" preserveAspectRatio="xMidYMax meet"' + (close ? "" : ' filter="url(#unrShade)"') + "/>"
+          : '<path d="M-19 14 C-22 -2 -12 -17 0 -17 C12 -17 22 -2 19 14 C10 19 -10 19 -19 14 Z" fill="#1a1410" opacity=".9"/>') +
+        (close ? "" : '<g class="unr-eyes"><circle cx="-6" cy="-6" r="6" fill="url(#unrEye)"/><circle cx="6" cy="-6" r="6" fill="url(#unrEye)"/><circle cx="-6" cy="-6" r="1.6" fill="#fff6d0"/><circle cx="6" cy="-6" r="1.6" fill="#fff6d0"/></g>') + "</g></g></g>";
+    });
+    s += "</g></g>";
+    // cloud shadows drifting over the country
+    if (!calNight()) for (let i = 0; i < 2; i++) s += '<ellipse class="unr-cloud c' + i + '" cx="' + (-120) + '" cy="' + (size * (.3 + .4 * i)) + '" rx="' + (110 + 40 * i) + '" ry="' + (60 + 20 * i) + '" fill="#2a2418" opacity=".13" filter="url(#unrSoft)" pointer-events="none"/>';
     // you, and your company beside you
     const hx = V * CS + CS / 2, hy = V * CS + CS / 2;
     s += '<g class="unr-you" pointer-events="none"><ellipse cx="' + hx + '" cy="' + (hy + 21) + '" rx="20" ry="6" fill="#0006"/><g transform="translate(' + hx + " " + (hy - 2) + ')"><circle r="23" fill="#e2b85e" stroke="#5a3e16" stroke-width="1.6"/><image href="' + unrHeroSrc() + '" x="-21" y="-21" width="42" height="42" preserveAspectRatio="xMidYMin slice" clip-path="url(#unrDisc)"/></g>';
@@ -15654,7 +15694,9 @@ p.fs-pick::before { content: "› "; }
       const dx = c.x - W.x, dy = c.y - W.y, m = Math.max(Math.abs(dx), Math.abs(dy)), px = size / 2 + dx / m * (size / 2 - 14), py = size / 2 + dy / m * (size / 2 - 14);
       s += '<g transform="translate(' + px.toFixed(1) + " " + py.toFixed(1) + ") rotate(" + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + ')" pointer-events="none"><path d="M10 0 L-7 -7 L-7 7 Z" fill="#cfa04c" stroke="#5a3e16" stroke-width="1.2"/></g>';
     });
-    if (night) s += '<rect width="' + size + '" height="' + size + '" fill="#1d2440" opacity=".25" pointer-events="none"/>';
+    const wt = calWatch(), wash = [["#f0a27a", .1], null, ["#8a4a6a", .17], ["#1d2440", .3]][wt], turned = W.lastWatch != null && W.lastWatch !== wt;
+    W.lastWatch = wt;
+    if (wash) s += '<rect class="unr-wash' + (turned ? " turn" : "") + '" width="' + size + '" height="' + size + '" fill="' + wash[0] + '" opacity="' + wash[1] + '" pointer-events="none"/>';
     s += '<rect width="' + size + '" height="' + size + '" fill="url(#unrVig)" pointer-events="none"/>';
     return '<svg class="fd-map unr-map" viewBox="0 0 ' + size + " " + size + '" role="img" aria-label="The Unrolling Country: ' + REGIONS[W.reg] + '">' + s + "</svg>";
   }
@@ -15693,13 +15735,15 @@ p.fs-pick::before { content: "› "; }
         unrCard = el("div", "unr-card");
         unrCard.innerHTML = '<div class="unr-stage"></div><p class="unr-legend"></p>';
       }
-      const stage = unrCard.querySelector(".unr-stage"), old = stage.querySelector(".fd-zoom"), keep = old && old.querySelector("svg") && old.querySelector("svg").__z ? old.querySelector("svg").__z.k : W.zoom || 1.5;
+      const stage = unrCard.querySelector(".unr-stage"), old = stage.querySelector(".fd-zoom"), keep = old && old.querySelector("svg") && old.querySelector("svg").__z ? old.querySelector("svg").__z.k : W.zoom || 1.2;
       stage.innerHTML = unrSvg(W);
       const svg = stage.querySelector("svg");
       fdZoom(svg); if (svg.__z.set) svg.__z.set(keep);
-      Object.values(W.cells).forEach(c => delete c.fresh);
+      Object.values(W.cells).forEach(c => { delete c.fresh; delete c.fmv; });
+      delete W.pan; delete W.gone; (W.stalk || []).forEach(t => { delete t.mv; delete t.first; });
       const p = unrDanger(W), far = unrFar(W), here = unrCell(W, W.x, W.y);
       unrCard.querySelector(".unr-legend").innerHTML = '<span class="unr-dg" data-dg="' + unrDangerName(p).toLowerCase() + '">' + unrDangerName(p) + (calNight() ? " · night" : "") + "</span>" +
+        ((W.stalk || []).length ? '<span class="unr-stalked">' + ((W.stalk || []).some(t => unrCheb(t, W) === 1) ? (() => { const t = W.stalk.find(t => unrCheb(t, W) === 1), B = t.pick && beastById(t.pick); return B ? B.name + ", one square off" : "Something is one square off"; })() : (W.stalk.length === 1 ? "Something is" : W.stalk.length + " things are") + " stalking you") + "</span>" : "") +
         "<span>" + (far === 0 ? "at a safe hearth" : far + " step" + (far === 1 ? "" : "s") + " from a safe hearth") + "</span><span>" + W.pins + " brass pin" + (W.pins === 1 ? "" : "s") + " left</span>" +
         (W.woken.length ? "<span>" + W.woken.length + " woken</span>" : "") + (W.quest && !W.quest.done ? "<span>" + (W.rope ? "carrying the bell-rope" : "a reeve wants a bell-rope") + "</span>" : "") +
         (W.daily ? "<span>today's country · " + Math.max(0, UNR_DAILY_STEPS - W.steps) + " steps left · " + unrDailyScore(W) + " points</span>" : "") +
@@ -15792,6 +15836,7 @@ p.fs-pick::before { content: "› "; }
   }
   async function unrStep(W, c) {
     const U = unr(), L = unrLand(W.reg);
+    W.pan = [c.x - W.x, c.y - W.y];
     W.x = c.x; W.y = c.y; W.steps++; U.steps++;
     const dist = Math.abs(c.x) + Math.abs(c.y);
     W.far = Math.max(W.far, dist); U.far = Math.max(U.far, dist);
@@ -15813,7 +15858,11 @@ p.fs-pick::before { content: "› "; }
       await mech("Behind you, the first squares curl up and fold away. They'll come back, but not as they were. Pin what you want to keep.");
     }
     if (c.t === "w") await say(L.t.w[1] + " It slows you down.");
-    if (!c.f && !c.p && Math.random() < unrDanger(W)) { await unrAmbush(W); return; }
+    unrWander(W);
+    const caught = unrStalk(W);
+    if (caught) { await unrAmbush(W, caught); return; }
+    if ((W.stalk || []).some(t => t.first)) await mech("Something has your scent. You can see it on the ink now, a shadow with eyes, four squares off, and every step you take it takes one too. Keep away from it, or get back to a pinned fire, or turn and meet it.", "hurt");
+    if (!c.f && !c.p && Math.random() < unrDanger(W) * .35) { await unrAmbush(W); return; }
     await unrArrive(W, c);
   }
   async function unrFight(W, opts) {
@@ -15822,10 +15871,51 @@ p.fs-pick::before { content: "› "; }
     try { await meetBeast(W.reg, Object.assign({ roam: true, forced: true }, opts || {})); } finally { roamFight = false; }
     return Object.values((J && J.beasts) || {}).reduce((a, e) => a + (e.beaten || 0), 0) > before;
   }
-  async function unrAmbush(W) {
+  // ---- a living board: things that move on it ----
+  // Tikkis and the other peddlers don't stand still: now and then they shuffle to a free square nearby.
+  function unrWander(W) {
+    Object.values(W.cells).filter(c => c.f === "peddler" && !(c.x === W.x && c.y === W.y) && Math.random() < .4).forEach(c => {
+      const o = UNR_D8.map(([dx, dy]) => unrCell(W, c.x + dx, c.y + dy)).filter(q => q && !q.f && !q.p && q.gid == null && q.t !== "x" && !(q.x === W.x && q.y === W.y));
+      if (!o.length) return;
+      const q = o[Math.floor(Math.random() * o.length)];
+      q.f = "peddler"; q.asked = c.asked; q.fmv = [c.x - q.x, c.y - q.y]; delete c.f; delete c.asked;
+    });
+  }
+  // Stalkers: what hunts you is on the board where you can see it. Further from a fire, more of them come;
+  // each step they close in (always at night, mostly by day). One that reaches you is a fight; one that's
+  // next to you glows red, so you get a step's warning to run, pin a fire, or turn and meet it.
+  const UNR_D8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+  const unrCheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  function unrStalk(W) {
+    W.stalk = (W.stalk || []).filter(t => unrCheb(t, W) <= UNR_VIEW + 1);
+    const me = { x: W.x, y: W.y }, safe = W.ward > 0 || unrFar(W) === 0;
+    const hit = W.stalk.find(t => t.x === W.x && t.y === W.y);
+    if (hit) { W.stalk = W.stalk.filter(t => t !== hit); return hit; }
+    for (const t of W.stalk) {
+      const away = safe ? -1 : 1;
+      if (!safe && !calNight() && Math.random() < .25) { t.mv = null; continue; }
+      const opts = UNR_D8.map(([dx, dy]) => ({ x: t.x + dx, y: t.y + dy })).filter(q => { const k = unrCell(W, q.x, q.y); return !(k && k.t === "x") && !W.stalk.some(o => o !== t && o.x === q.x && o.y === q.y); });
+      if (!opts.length) { t.mv = null; continue; }
+      opts.sort((a, b) => away * (unrCheb(a, me) - unrCheb(b, me)) || (Math.abs(a.x - W.x) + Math.abs(a.y - W.y)) * away - (Math.abs(b.x - W.x) + Math.abs(b.y - W.y)) * away);
+      const q = opts[0]; t.mv = [t.x - q.x, t.y - q.y]; t.x = q.x; t.y = q.y;
+    }
+    if (safe) W.stalk = W.stalk.filter(t => unrCheb(t, me) <= 4);
+    const got = W.stalk.find(t => t.x === W.x && t.y === W.y);
+    if (got) { W.stalk = W.stalk.filter(t => t !== got); return got; }
+    if (!safe && W.stalk.length < 3 && Math.random() < unrDanger(W) * .9) {
+      const [dx, dy] = UNR_D8[Math.floor(Math.random() * 8)], t = { x: W.x + dx * 4, y: W.y + dy * 4, id: (W.stalkN = (W.stalkN || 0) + 1) };
+      if (W.reg === "corrach" && d(3) === 1) t.pick = ["screehound", "cairncrows", "bloomgoat"][d(3) - 1];
+      else { const pool = BEASTS.filter(b => b.region === W.reg && !b.unique && PIC_SRC["bm_" + b.id]); if (pool.length) t.pick = pool[d(pool.length) - 1].id; }
+      if ((unrCell(W, t.x, t.y) || {}).t !== "x") W.stalk.push(t);
+      if (!W.stalkSeen) { W.stalkSeen = true; t.first = true; }
+    }
+    return null;
+  }
+  async function unrAmbush(W, st) {
     const far = unrFar(W);
-    await say(calNight() ? "Something has been following your fire through the dark, and now it's close enough to smell." : "The ink runs a little ahead of you, and something steps out of it.");
-    if (W.reg === "corrach" && d(3) === 1) await unrFight(W, { pick: ["screehound", "cairncrows", "bloomgoat"][d(3) - 1] });
+    await say(st ? "The thing that's been stalking you across the ink closes the last square, and it's on you." : calNight() ? "Something has been following your fire through the dark, and now it's close enough to smell." : "The ink runs a little ahead of you, and something steps out of it.");
+    if (st && st.pick) await unrFight(W, { pick: st.pick });
+    else if (!st && W.reg === "corrach" && d(3) === 1) await unrFight(W, { pick: ["screehound", "cairncrows", "bloomgoat"][d(3) - 1] });
     else await unrFight(W, { pack: far >= 8 && d(2) === 1 });
   }
 
