@@ -1647,7 +1647,34 @@ ul.me-figs { margin: 4px 0 8px 1.1em; padding: 0; display: grid; gap: 4px; }
   .map-frame { overflow-x: auto; overscroll-behavior-x: contain; }
   .map-svg { width: 560px; max-width: none; }
   .map-svg.wide { width: 710px; }
+  .map-frame .atl-svg, .map-frame .atl-svg.wide { width: 100%; }
+  .map-frame:has(.fd-zoom) { overflow: hidden; }
 }
+/* the Atlas: two sheets, your road, tap a place */
+.map-frame .fd-zoom { max-width: none; }
+.map-frame { transition: transform .3s ease-in, opacity .3s ease-in; transform-origin: left center; }
+.map-frame.atl-turn { transform: perspective(900px) rotateY(-70deg); opacity: 0; }
+.map-frame.atl-back { transform: perspective(900px) rotateY(70deg); opacity: 0; transition: none; }
+.atl-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.atl-tab[aria-selected="true"] { border-color: var(--gold); color: var(--gold); }
+.atl-spot { fill: transparent; cursor: pointer; }
+.atl-spot:focus, .atl-door:focus { outline: none; }
+.atl-spot:focus-visible, .atl-door:focus-visible { outline: none; stroke: #a3281c; stroke-width: 2; stroke-dasharray: 3 3; }
+.atl-door { cursor: pointer; }
+.atl-day { font-family: var(--label); font-size: 9px; letter-spacing: .06em; fill: #a3281c; text-anchor: start; paint-order: stroke; stroke: #e6d6b2; stroke-width: 3px; pointer-events: none; }
+.atl-route, .map-frame .mp-you { pointer-events: none; }
+.atl-ink { stroke-dasharray: 900; stroke-dashoffset: 900; animation: atlInk 2.2s ease-out .3s forwards; }
+@keyframes atlInk { to { stroke-dashoffset: 0; } }
+.atl-card { display: grid; grid-template-columns: 150px 1fr auto; gap: 12px; align-items: start; border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: rgba(0,0,0,.18); }
+.atl-card:not(:has(img)) { grid-template-columns: 1fr auto; }
+.atl-card img { width: 100%; border-radius: 4px; display: block; }
+.atl-card h4 { margin: 0 0 2px; font-family: var(--display); }
+.atl-card p { margin: 4px 0; font-size: .92rem; }
+.atl-kind { color: var(--muted); font-family: var(--label); letter-spacing: .05em; font-size: .82rem !important; }
+.atl-mark { font-style: italic; color: var(--gold); }
+.atl-x { margin: 0; padding: 0 9px; font-size: 1.1rem; }
+@media (max-width: 600px) { .atl-tabs { flex-wrap: nowrap; } .atl-tab { font-size: .72rem; padding: 3px 8px; margin: 0; } .atl-card { grid-template-columns: 1fr auto; } .atl-card img { grid-column: 1 / -1; max-height: 160px; object-fit: cover; } }
+@media (prefers-reduced-motion: reduce) { .atl-ink { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; } .map-frame { transition: none; } }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 36px 24px; }
@@ -4940,6 +4967,13 @@ p.fs-pick::before { content: "› "; }
   // ---------- what's new: the update log, inside the game ----------
   // Newest first. A release adds an entry at the top.
   const NEWS = [
+    { ver: "234", name: "The Atlas", date: "29 Dec 2026", items: [
+      "<b>Two sheets.</b> The map is an atlas now. Sheet I is the old realm. Once you go down the seventh door, the Ebbmarch gets a sheet of its own, with Keelrow, the Tally House, the Salt Pans, the Wreck Road and the Long Weir, and the sea standing up behind it. Tap the seventh door (or the tabs) to turn the page.",
+      "<b>Your own road, in red ink.</b> The map draws the road you actually took, a tick for every day on it and the day you reached each place. The newest stretch inks itself in when you open the map, and older ink fades. Saves from before today get their road filled in from the chapters they've reached.",
+      "<b>Tap a place.</b> Every place you've reached opens a card: its painting, the day you first came, the towns and sanctuaries there on the roads back, and what you did there.",
+      "<b>The map remembers.</b> Smeath shows as slag if you led the Hundred down, young oaks stand on the Scour, a new stone on the Strewing, a second moon over the dunes, and on Sheet II the sea comes home across the seabed if you opened the sluices. Named beasts and gang compounds in the Ebbmarch are pinned on Sheet II.",
+      "<b>Pinch and swipe.</b> The map zooms like the battle maps: pinch, ctrl + scroll, or the + − Fit buttons. On a phone it opens round where you are and you swipe to move. Fit shows the whole sheet."
+    ] },
     { ver: "232", name: "The Four Who Dreamed It", date: "28 Dec 2026", items: [
       "<b>A story before every Wakeless.</b> The first time you go to find each one, its sleep is leaking out somewhere on the surface, and you go there first. <b>The Sleep at Lammerhythe</b>: a fen village asleep at its work, a deaf ferry-keeper writing down what the sleepers murmur, and a boy who dreams the way down. <b>The Unsown Acre</b>: Kettlesby's fallow acre grows black barley every night, and four people hold four charters for it. <b>The Unrung Peal</b>: every bell in Knellstone cracked on the same night, and something under the mountain is humming. <b>The Empty Cradle</b>: the house at the bottom, and the woman who rocked the four of them to sleep before there were kings.",
       "<b>Puzzles.</b> Put the sleepers' verse in order (each line starts on the word the last one ended with, and two lines are somebody else's dream). Beat the bounds: two marks before dark, and not every pair tells the four charters apart. Ring a lock of four bells to a row without ringing any row twice. Sing the lullaby in the order they went under; it's only whole if you solved the other three.",
@@ -6445,6 +6479,8 @@ p.fs-pick::before { content: "› "; }
     st.reached.forEach(slug => {
       const m = MAP[slug];
       if (!m) return;
+      // The Ebbmarch has a sheet of its own now: Sheet I only shows the seventh door that leads to it.
+      if (slug === "drawn") { parts.push(slug); return; }
       const isNew = !seen.includes(slug) && !reduced;
       if (isNew) fresh.push(slug);
       const cls = isNew ? ' class="mp-new" style="animation-delay:' + Math.min(fresh.length - 1, 5) * .35 + 's"' : "";
@@ -6457,11 +6493,14 @@ p.fs-pick::before { content: "› "; }
         (m.labels || []).map(([t, x, y, size, sty]) => '<text x="' + x + '" y="' + y + '" font-size="' + size + '" class="mp-label' + (sty ? " mp-" + sty : "") + '">' + esc(t) + "</text>").join("") + "</g>";
       parts.push(slug);
     });
-    const hm = MAP[st.here], pos = hm ? (hm.parts && hm.parts[st.part]) || hm.at : [200, 292];
+    const hm = MAP[st.here], away = st.here === "drawn", pos = away ? ATL_DOOR : hm ? (hm.parts && hm.parts[st.part]) || hm.at : [200, 292];
     const you = st.rs ? '<g class="mp-you" transform="translate(' + pos[0] + " " + pos[1] + ')"><circle class="mp-pulse" r="9"/>' +
       '<path d="M-5 -5l10 10M5 -5l-10 10" stroke="#a3281c" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<text y="-12" class="mp-youtxt">you are here</text></g>' : "";
-    return '<svg class="map-svg' + (MW > 600 ? " wide" : "") + '" viewBox="0 0 ' + MW + ' 420" role="img" aria-labelledby="mpTitle mpDesc">' +
+      '<text y="' + (away ? 24 : -12) + '"' + (away ? ' x="8" style="text-anchor:end"' : "") + ' class="mp-youtxt">' + (away ? "you went through" : "you are here") + "</text></g>" : "";
+    atlDrawing = "realm";
+    let pins = "";
+    try { pins = mapStones(st) + cwMapLayer(st) + rcMapLayer(st) + meMapLayer(st) + nmdMapLayer(st); } finally { atlDrawing = null; }
+    return '<svg class="map-svg atl-svg' + (MW > 600 ? " wide" : "") + '" viewBox="0 0 ' + MW + ' 420" role="img" aria-labelledby="mpTitle mpDesc">' +
       '<title id="mpTitle">Your map of the realm</title><desc id="mpDesc">' + esc(mapDesc(st)) + "</desc>" +
       '<defs><filter id="mpWob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>' +
       '<filter id="mpGrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>' +
@@ -6474,7 +6513,7 @@ p.fs-pick::before { content: "› "; }
       '<g filter="url(#mpWob)">' + roads + art + "</g>" +
       '<g mask="url(#mpFog)"><rect width="' + MW + '" height="420" fill="#a7a597"/><rect width="' + MW + '" height="420" fill="#fff" filter="url(#mpCloud)"/></g>' +
       (st.reached.includes("tithe") ? '<text x="22" y="70" class="mp-label mp-unk" transform="rotate(-90 22 70)">Uncharted</text>' : st.reached.includes("sounding") ? '<text x="30" y="120" class="mp-label mp-unk" transform="rotate(-90 30 120)">Uncharted</text>' : '<text x="34" y="300" class="mp-label mp-unk" transform="rotate(-90 34 300)">Uncharted</text>') +
-      labels + mapStones(st) + cwMapLayer(st) + rcMapLayer(st) + meMapLayer(st) + nmdMapLayer(st) + you +
+      atlMarks("realm") + labels + atlRoute(st, "realm") + pins + atlSpots(st, "realm") + you +
       '<g transform="translate(' + (MW - 44) + ' 372)" class="mp-rose"><circle r="18" fill="none" stroke="' + INK2 + '" stroke-width=".8"/>' +
       '<path d="M0 -22l4 16 -4 4 -4-4zM0 22l4-16-4-4-4 4zM-22 0l16 4 4-4-4-4zM22 0l-16 4-4-4 4-4z" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1"/>' +
       '<path d="M0 -22l4 16-4 4z" fill="' + INK + '"/><text y="-26" class="mp-label" font-size="11">N</text></g>' +
@@ -6489,8 +6528,12 @@ p.fs-pick::before { content: "› "; }
   function mapRender() {
     const st = mapState(), seen = mapSeen();
     const fresh = st.reached.filter(s => MAP[s] && !seen.includes(s) && seen.length);
-    const left = CHAPTERS.length - st.reached.length;
-    let h = '<div class="map-frame" id="mapFrame">' + mapSVG(st) + "</div>";
+    const left = CHAPTERS.length - st.reached.length, two = st.reached.includes("drawn");
+    if (!two || !atlSheet) atlSheet = two && st.here === "drawn" ? "ebb" : "realm";
+    const sheet = atlSheet;
+    let h = two ? '<div class="atl-tabs" role="tablist" aria-label="Sheets">' + [["realm", "Sheet I · The Old Realm"], ["ebb", "Sheet II · The Ebbmarch"]].map(([k, t]) =>
+      '<button type="button" role="tab" class="map-link atl-tab" data-sheet="' + k + '" aria-selected="' + (k === sheet) + '">' + t + "</button>").join("") + "</div>" : "";
+    h += '<div class="map-frame" id="mapFrame">' + (sheet === "ebb" ? ebbSVG(st) : mapSVG(st)) + '</div><div id="atlCard" aria-live="polite"></div>';
     h += '<p class="j-sub map-where">' + (st.rs ? "You are in <b>" + esc(CHAPTERS[chapterAt(st.part)].name) + "</b>, Part " + roman(st.part + 1) + ": " + esc(NAMES[st.part]) + "."
       : "You haven't gone down yet. The map starts at the labyrinth gate.") +
       (fresh.length ? " Newly charted: " + fresh.map(s => esc(CHAPTERS.find(c => c.slug === s).name)).join(", ") + "." : "") + "</p>";
@@ -6498,18 +6541,256 @@ p.fs-pick::before { content: "› "; }
       const got = st.reached.includes(c.slug);
       return "<li" + (got ? "" : ' class="fog"') + "><span>" + (got ? esc(c.name) : "Under the fog") + "</span><small>Parts " + roman(c.from + 1) + "–" + roman(c.to + 1) + "</small></li>";
     }).join("") + '<li class="fog"><span>Uncharted</span><small>Part ' + roman(CHAPTERS[CHAPTERS.length - 1].to + 2) + " and beyond</small></li></ol>";
-    h += '<p class="j-note">' + (innerWidth <= 600 ? "Swipe the map sideways to see all of it. " : "") + 'Each slot keeps its own map. ' + (left ? "Fog lifts as you reach each new chapter. " : "") + (st.reached.includes("tithe") ? "Out on the Reach there's Stillwater. Past it, the sea is still blank." : st.reached.includes("sounding") ? "Under the western sea there's Bathyrra. Past it, the sea is still blank." : "The western sea is still blank.") + "</p>";
+    h += '<p class="j-note">' + (innerWidth <= 600 ? "Swipe to move round the sheet, pinch to zoom, and tap a place for its card. " : "Tap a place for its card. Ctrl + scroll or the + and − buttons zoom. ") + "The red line is your own road, a tick for each day on it. " + 'Each slot keeps its own map. ' + (left ? "Fog lifts as you reach each new chapter. " : "") + (st.reached.includes("tithe") ? "Out on the Reach there's Stillwater. Past it, the sea is still blank." : st.reached.includes("sounding") ? "Under the western sea there's Bathyrra. Past it, the sea is still blank." : "The western sea is still blank.") + "</p>";
     $("mapBody").innerHTML = h;
     mapMarkSeen(st.reached.filter(s => MAP[s]));
     mapNudge();
-    // On a phone the map is wider than the screen: scroll it so "you are here" is in view.
-    const fr = $("mapFrame"), hm = MAP[st.here];
-    if (fr && hm && fr.scrollWidth > fr.clientWidth) {
-      const x = ((hm.parts && hm.parts[st.part]) || hm.at)[0] / mapW(st) * fr.scrollWidth;
-      fr.scrollLeft = Math.max(0, x - fr.clientWidth / 2);
-    }
+    // Pinch and swipe as on the battle maps; on a phone it opens round "you are here".
+    atlZoom(st, sheet);
+    $("mapBody").querySelectorAll(".atl-tab").forEach(b => { b.onclick = () => atlTurn(b.dataset.sheet); });
   }
-  function mapOpen() { packOpen("map"); }
+  function mapOpen() { atlSheet = null; packOpen("map"); }
+
+  // ---------- the Atlas (29 Dec 2026): two sheets, and your road drawn by the day ----------
+  // Sheet I is the old realm: the MAP above, in the same coordinates, so every pin layer keeps working.
+  // Sheet II is the Ebbmarch, past the seventh door, on a sheet of its own (EBB_PLACES, drawn at 1000 by
+  // 620 and shown at 0.76 so its pins are the size of Sheet I's). Your road comes from S.atl.log, a list
+  // of [day, part] written whenever you reach a new part (atlNote, from renderSheet). A save from before
+  // the Atlas gets its road filled in from the chapters it has reached and the days the roads take.
+  // Tap a place for its card. New Ebbmarch chapters add EBB_PLACES entries (with their parts); new
+  // old-realm chapters need nothing but their MAP entry (ATL_PIC gives the card a painting, ATL_MARKS
+  // shows what you did there).
+  let atlSheet = null, atlDrawing = null;
+  const ES = 0.76, EW = 760, EH = 471;
+  const EBB_PLACES = [
+    { k: "door", name: "The Seventh Door", x: 108, y: 92, g: "door", parts: [161], pic: "sc_eb_march", kind: "The stair out of the dead coral" },
+    { k: "keelrow", name: "Keelrow", x: 292, y: 232, g: "hulls", parts: [162], pic: "sc_eb_keelrow", kind: "Town of beached hulls", reg: "ebb" },
+    { k: "tally", name: "The Tally House", x: 380, y: 150, g: "house", parts: [163], pic: "sc_eb_tally", kind: "Water, sold by the day" },
+    { k: "chapel", name: "The Reef Chapel", x: 172, y: 336, g: "chapel", parts: [], kind: "Sanctuary" },
+    { k: "pans", name: "The Salt Pans", x: 500, y: 392, g: "pans", parts: [164], pic: "sc_eb_pans", kind: "White pans and their gates" },
+    { k: "wreck", name: "The Wreck Road", x: 520, y: 262, g: "wrecks", parts: [165], pic: "sc_eb_road", kind: "Hulls for miles" },
+    { k: "weir", name: "The Long Weir", x: 842, y: 196, g: "weirgate", parts: [166, 167], pic: "sc_eb_weir", kind: "The wall that holds the sea" }
+  ];
+  const EBB_AT = [292 * ES, 232 * ES];
+  const ATL_DOOR = [714, 54];
+  const ATL_PIC = { labyrinth: "sc_pathway", desert: "sc_sulmara", hushfen: "sc_hushfen", carrowmere: "sc_carrowmere", lastwell: "sc_lastwell", assize: "sc_assize", corrach: "sc_corrach", noon: "sc_ammaret", undermoon: "sc_kedge", rahdaria: "sc_rahdaria", sounding: "sc_bathyrra", tithe: "sc_stillwater", unmapped: "sc_unmapped", rime: "sc_rimehold", hand: "sc_brindle", heart: "sc_ht_heart", cases: "sc_dc_vellmarch", table: "sc_tb_table", ash: "sc_af_smeath", grove: "sc_gb_greenbough", waymeet: "sc_wm_fold" };
+  // What you did there, on the card (and, for some, drawn on the sheet).
+  const ATL_MARKS = {
+    noon: () => S.nk && S.nk.ending === "dusk" ? "You gave Ammaret a dusk." : "",
+    undermoon: () => S.um && S.um.ending === "rise" ? "You let the Undermoon rise: two moons over the dunes now." : "",
+    rime: () => S.rm && S.rm.ending ? (S.rm.ending === "bind" ? "You bound the north whole again." : "You let the north crack open.") : "",
+    heart: () => S.ht && S.ht.end ? ({ exec: "The Labyrinth of Roots is a valley in daylight now.", refuse: "Roots come up between the Library's steps.", crown: "The paths closed quietly behind you." })[S.ht.end] || "" : "",
+    table: () => S.tb && S.tb.seeds ? ({ sow: "Young trees round Amberlow's pool.", seal: "The Table is shut.", mother: "The Wetwood is a grey lake now, and the mother seed beats in your pack.", sell: "Smoke goes up from the rows upriver." })[S.tb.seeds] || "" : "",
+    ash: () => S.af && S.af.end ? ({ slain: "The Hundred are silent behind the waystone.", sleep: "A brazier burns in the burn by the waystone.", led: "You led the Hundred down the drove road. Smeath is slag now, and the map marks where it was." })[S.af.end] || "" : "",
+    grove: () => S.gb && S.gb.end ? ({ pact: "New hedges go in on every field-line under the Scour.", slain: "The Grove is quiet on the skyline.", grove: "Young oaks lean into the wind on the Scour.", thin: "A few staked seedlings on the Scour.", bare: "The Scour is bare ploughland." })[S.gb.end] || "" : "",
+    waymeet: () => S.wm && S.wm.end ? ({ raised: "A new stone stands on the Strewing, with the Fold's tents round it.", slain: "The boulders on the Strewing are only stones now.", sealed: "The quiet door under the Kneeling Stone is shut." })[S.wm.end] || "" : "",
+    drawn: () => S.eb && S.eb.end ? ({ open: "The sluices are open: the sea is coming home across the seabed, and Keelrow floats.", take: "The Tidewardens pack the Weir's leaks, and the sea stays held.", give: "Keelrow walked the Dayholder home across the salt." })[S.eb.end] || "" : ""
+  };
+  const atlRegOf = (slug) => Object.keys(TIER).find(r => CHAPTERS[TIER[r]] && CHAPTERS[TIER[r]].slug === slug);
+  const atlEbbAt = (part) => EBB_PLACES.find(P => P.parts.includes(part)) || EBB_PLACES[0];
+  function atlPos(part) {
+    const C = CHAPTERS[chapterAt(part)];
+    if (C.slug === "drawn") { let P = atlEbbAt(part); if (part === 167 && S && S.eb && S.eb.end === "give") P = EBB_PLACES[1]; return { s: "ebb", x: P.x * ES, y: P.y * ES, k: P.k }; }
+    const m = MAP[C.slug]; const p = (m && ((m.parts && m.parts[part]) || m.at)) || MAP.labyrinth.at;
+    return { s: "realm", x: p[0], y: p[1], k: C.slug };
+  }
+  // A road for a save from before the Atlas: each chapter's first part, on the day the roads would have got you there.
+  function atlSeed(v) {
+    const p = v.part || 0, k = chapterAt(p), now = Math.floor(((v.cal && v.cal.t) || calDefault(v).t) / 4), out = [];
+    let d = 0;
+    for (let i = 0; i <= k; i++) { d += CAL_TRAVEL[i] || 0; out.push([d, CHAPTERS[i].from]); d += 3; }
+    const last = out[out.length - 1][0], f = last > now && last ? now / last : 1;
+    out.forEach(q => { q[0] = Math.round(q[0] * f); });
+    // The chapter you're in: every part you've reached in it, spread over the days since you came.
+    const n = p - CHAPTERS[k].from, d0 = Math.max(out.length > 1 ? out[out.length - 2][0] + 1 : 0, Math.min(out[out.length - 1][0], now - n * 2));
+    out[out.length - 1][0] = d0;
+    for (let q = 1; q <= n; q++) out.push([Math.round(d0 + (now - d0) * q / n), CHAPTERS[k].from + q]);
+    return out;
+  }
+  function atl(v = S) { if (!v.atl) v.atl = { log: atlSeed(v), seeded: 1 }; return v.atl; }
+  function atlNote() {
+    if (!started || !S || S.part == null) return;
+    const L = atl().log, last = L[L.length - 1];
+    if (!last || last[1] !== S.part) { L.push([calDay(), S.part]); if (L.length > 500) L.splice(1, 1); }
+  }
+  // The road on one sheet: legs between the places you reached, a tick for every day on the road.
+  function atlRoute(st, sheet) {
+    const v = st.rs; if (!v) return "";
+    const L = atl(v).log.filter(q => q[1] <= st.far);
+    const pts = L.map(q => Object.assign({ d: q[0], p: q[1] }, atlPos(q[1])));
+    if (sheet === "realm") { const i = pts.findIndex(q => q.s === "ebb"); if (i > 0) pts.splice(i, 0, { d: pts[i].d - 1, p: -1, s: "realm", x: ATL_DOOR[0], y: ATL_DOOR[1], k: "door" }); }
+    else { const i = pts.findIndex(q => q.s === "ebb"); if (i > 0 && pts[i].p !== 161) pts.splice(i, 0, { d: pts[i].d - 1, p: -1, s: "ebb", x: EBB_PLACES[0].x * ES, y: EBB_PLACES[0].y * ES, k: "door" }); }
+    const legs = [];
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (a.s !== sheet || b.s !== sheet || (Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1)) continue; legs.push([a, b]); }
+    let h = "", days = {};
+    legs.forEach(([a, b], i) => {
+      const age = legs.length - 1 - i, op = Math.max(.35, 1 - age * .05), n = Math.max(1, Math.min(30, b.d - a.d));
+      const dx = b.x - a.x, dy = b.y - a.y, D = Math.hypot(dx, dy) || 1, off = (((a.p * 7 + b.p * 13) % 9) - 4) / 4 * .22 * D;
+      const cx = (a.x + b.x) / 2 - dy / D * off, cy = (a.y + b.y) / 2 + dx / D * off;
+      h += '<path d="M' + a.x.toFixed(1) + " " + a.y.toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + b.x.toFixed(1) + " " + b.y.toFixed(1) + '" fill="none" stroke="#a3281c" stroke-width="' + (age ? 1.3 : 2) + '" stroke-linecap="round" opacity="' + op.toFixed(2) + '"' + (age === 0 && !reduced ? ' class="atl-ink"' : "") + "/>";
+      for (let t = 1; t < n; t++) {
+        const u = t / n, w = 1 - u, x = w * w * a.x + 2 * w * u * cx + u * u * b.x, y = w * w * a.y + 2 * w * u * cy + u * u * b.y;
+        const tx = 2 * w * (cx - a.x) + 2 * u * (b.x - cx), ty = 2 * w * (cy - a.y) + 2 * u * (b.y - cy), tn = Math.hypot(tx, ty) || 1, nx = -ty / tn * 2.6, ny = tx / tn * 2.6, day = a.d + Math.round(u * (b.d - a.d));
+        h += '<path d="M' + (x - nx).toFixed(1) + " " + (y - ny).toFixed(1) + "L" + (x + nx).toFixed(1) + " " + (y + ny).toFixed(1) + '" stroke="#a3281c" stroke-width=".9" opacity="' + op.toFixed(2) + '"><title>Day ' + (day + 1) + ", " + esc(calDate(day)) + "</title></path>";
+      }
+      if (b.p >= 0) (days[b.k] = days[b.k] || { x: b.x, y: b.y, d: [] }).d.push(b.d + 1);
+    });
+    const first = pts.find(q => q.s === sheet);
+    if (first && first.p >= 0) { const o = days[first.k] = days[first.k] || { x: first.x, y: first.y, d: [] }; if (!o.d.includes(first.d + 1)) o.d.unshift(first.d + 1); }
+    h += Object.values(days).map(o => { const u = [...new Set(o.d)]; return '<text x="' + (o.x + 10).toFixed(1) + '" y="' + (o.y + 12).toFixed(1) + '" class="atl-day">' + (u.length > 1 ? "days " : "day ") + u.slice(-3).join(", ") + "</text>"; }).join("");
+    return '<g class="atl-route">' + h + "</g>";
+  }
+  // Small changes to the painting for what you did (the rest go on the cards).
+  function atlMarks(sheet) {
+    if (!S) return "";
+    let h = "";
+    const stump = (x, y) => '<path d="M' + (x - 2) + " " + y + "v-4h4v4M" + (x - 1) + " " + (y - 4) + 'l-1-3" fill="none" stroke="' + INK + '" stroke-width="1"/>';
+    const tree = (x, y) => '<path d="M' + x + " " + y + 'v-4" stroke="' + INK + '"/><path d="M' + (x - 3.5) + " " + (y - 4) + "q-1-6 3.5-8q4.5 2 3.5 8z" + '" fill="' + PAPER + '" stroke="' + INK + '" stroke-width=".9"/>';
+    if (sheet === "realm") {
+      if (S.af && S.af.end === "led") { h += '<circle cx="672" cy="140" r="12" fill="' + INK + '" opacity=".18"/>'; for (let i = 0; i < 4; i++) h += stump(664 + i * 5, 144 - (i % 2) * 3); h += '<path d="M670 132q-5-6 0-11q5-5 0-10" fill="none" stroke="#5a4a3a" stroke-width="1" opacity=".7"/>'; }
+      if (S.gb && (S.gb.end === "grove" || S.gb.end === "thin")) for (let i = 0; i < (S.gb.end === "grove" ? 5 : 2); i++) h += tree(668 + i * 7, 186);
+      if (S.wm && S.wm.end === "raised") h += '<path d="M736 82l2-14h4l2 14z" fill="#cfc0a0" stroke="' + INK + '" stroke-width="1"/>';
+      if (S.wm && S.wm.end === "slain") for (let i = 0; i < 5; i++) h += '<circle cx="' + (732 + i * 6) + '" cy="' + (80 + (i % 2) * 3) + '" r="1.8" fill="#cfc0a0" stroke="' + INK + '" stroke-width=".6"/>';
+      if (S.um && S.um.ending === "rise") h += '<circle cx="232" cy="352" r="7" fill="#efe8d0" stroke="' + INK + '" stroke-width="1"/>';
+    } else {
+      const e = S.eb && S.eb.end, kr = EBB_PLACES[1];
+      if (e === "open") h += '<path d="M864 130C760 160 640 196 520 222C420 242 340 206 ' + (kr.x - 30) + " " + (kr.y - 6) + "C" + (kr.x - 10) + " " + (kr.y + 40) + ' 420 300 540 322C660 344 780 336 864 300Z" fill="' + WATER + '" opacity=".42"/><text x="640" y="330" class="mp-label mp-u" font-size="13">the sea coming home</text>';
+      if (e === "take") h += '<g transform="translate(866 150)"><path d="M0 0v-34" stroke="' + INK + '" stroke-width="1.6"/><path d="M0-34h20l-5 6 5 6H0" fill="#2f5566" stroke="' + INK + '"/></g>';
+      if (e === "give") h += '<path d="M842 210C700 260 500 230 ' + (kr.x + 14) + " " + kr.y + '" fill="none" stroke="#6b4a7a" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round"/>';
+    }
+    return h;
+  }
+  // Clickable spots: every chapter you've reached (Sheet I), every Ebbmarch place you've reached (Sheet II).
+  function atlSpots(st, sheet) {
+    if (sheet === "realm") return st.reached.filter(s => s !== "drawn" && MAP[s]).map(s => '<circle class="atl-spot" data-atl="' + s + '" cx="' + MAP[s].at[0] + '" cy="' + MAP[s].at[1] + '" r="16" tabindex="0" role="button" aria-label="' + esc(CHAPTERS.find(c => c.slug === s).name) + '"/>').join("") +
+      (st.reached.includes("drawn") ? '<g class="atl-door" data-atl="door7" tabindex="0" role="button" aria-label="The seventh door: turn to Sheet II" transform="translate(' + ATL_DOOR[0] + " " + ATL_DOOR[1] + ')"><circle r="13" fill="transparent"/>' + atlDoorGlyph() + "</g>" : "");
+    return EBB_PLACES.filter(P => atlEbbSeen(st, P)).map(P => '<circle class="atl-spot" data-atl="eb:' + P.k + '" cx="' + (P.x * ES).toFixed(1) + '" cy="' + (P.y * ES).toFixed(1) + '" r="16" tabindex="0" role="button" aria-label="' + esc(P.name) + '"/>').join("");
+  }
+  const atlEbbSeen = (st, P) => P.k === "chapel" ? st.far >= 162 : P.parts.some(p => p <= st.far);
+  const atlDoorGlyph = () => '<path d="M-8 9v-11q8-11 16 0v11z" fill="' + AMBER + '" fill-opacity=".45" stroke="#7a5a14" stroke-width="1.5"/><path d="M-4 9v-3h3v-3h3v-3" fill="none" stroke="' + INK + '" stroke-width="1"/><text y="-6" font-size="7" class="mp-label mp-s" fill="#7a5a14">VII</text>';
+
+  // Sheet II: the Ebbmarch, a dry seabed with the old shore along the top and left and the sea held up behind the Weir.
+  const EBB_ART = {
+    hull: (x, y, s, r) => '<g transform="rotate(' + r.toFixed(0) + " " + x.toFixed(1) + " " + y.toFixed(1) + ')"><path d="M' + (x - 9 * s).toFixed(1) + " " + (y - 2 * s).toFixed(1) + "q" + (9 * s).toFixed(1) + " " + (10 * s).toFixed(1) + " " + (18 * s).toFixed(1) + ' 0z" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1"/><path d="M' + x.toFixed(1) + " " + (y - 2 * s).toFixed(1) + "v" + (-9 * s).toFixed(1) + '" stroke="' + INK + '" stroke-width=".8"/></g>',
+    coral: (x, y, s) => '<path d="M' + x.toFixed(1) + " " + y.toFixed(1) + "v" + (-10 * s).toFixed(1) + "m0 " + (5 * s).toFixed(1) + "l" + (-4 * s).toFixed(1) + " " + (-4 * s).toFixed(1) + "m" + (4 * s).toFixed(1) + " " + (2 * s).toFixed(1) + "l" + (4 * s).toFixed(1) + " " + (-5 * s).toFixed(1) + '" fill="none" stroke="' + INK + '" stroke-width=".9"/>',
+    house: (x, y, s = 1) => '<path d="M' + (x - 4 * s) + " " + y + "v" + (-5 * s) + "l" + 4 * s + " " + (-4 * s) + "l" + 4 * s + " " + 4 * s + "v" + 5 * s + 'z" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1"/>'
+  };
+  const EBB_G = {
+    door: (x, y) => '<g transform="translate(' + x + " " + y + ') scale(1.3)">' + atlDoorGlyph() + "</g>",
+    hulls: (x, y) => { let o = ""; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; o += EBB_ART.hull(x + Math.cos(a) * 17, y + Math.sin(a) * 11, .7, a * 57 + 90); } return o + '<circle cx="' + x + '" cy="' + y + '" r="2" fill="' + AMBER + '"/>'; },
+    house: (x, y) => '<path d="M' + (x - 11) + " " + (y + 6) + "v-10l11-7 11 7v10z" + '" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.1"/><path d="M' + (x - 6) + " " + (y + 6) + 'v-5h4v5" fill="none" stroke="' + INK + '" stroke-width=".8"/>',
+    chapel: (x, y) => '<path d="M' + (x - 8) + " " + (y + 6) + "v-8l8-6 8 6v8zM" + x + " " + (y - 8) + "v-6M" + (x - 2) + " " + (y - 12) + 'h4" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1"/>' + EBB_ART.coral(x - 16, y + 6, .7) + EBB_ART.coral(x + 15, y + 6, .6),
+    pans: (x, y) => { let o = ""; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) o += '<rect x="' + (x - 20 + i * 14) + '" y="' + (y - 8 + j * 10) + '" width="12" height="8" fill="#fbf7ec" stroke="' + INK + '" stroke-width=".9"/>'; return o; },
+    wrecks: (x, y) => EBB_ART.hull(x - 16, y, 1, 70) + EBB_ART.hull(x + 4, y - 6, .9, -60) + EBB_ART.hull(x + 16, y + 6, 1.1, 100),
+    weirgate: (x, y) => '<rect x="' + (x - 6) + '" y="' + (y - 10) + '" width="12" height="20" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="1.1"/><path d="M' + (x - 6) + " " + (y - 2) + "h12M" + (x - 6) + " " + (y + 4) + 'h12" stroke="' + INK + '" stroke-width=".7"/>'
+  };
+  let ebbArtCache = "";
+  function ebbArt() {
+    if (ebbArtCache) return ebbArtCache;
+    let v = 41; const r = () => { v = (v * 16807) % 2147483647; return (v - 1) / 2147483646; };
+    let h = "";
+    for (let i = 0; i < 70; i++) { const x = 140 + r() * 690, y = 140 + r() * 470; let d = "M" + x.toFixed(0) + " " + y.toFixed(0), cx = x, cy = y; for (let k = 0; k < 3; k++) { cx += (r() - .5) * 34; cy += (r() - .5) * 26; d += "L" + cx.toFixed(0) + " " + cy.toFixed(0); } h += '<path d="' + d + '" fill="none" stroke="' + INK2 + '" stroke-width=".5" opacity=".5"/>'; }
+    const shore = []; for (let x = -10; x <= 860; x += 26) shore.push([x, 118 - Math.sin(x / 90) * 18 + (x < 180 ? 8 : 0) + (r() - .5) * 10]);
+    const side = []; for (let y = 118; y <= 640; y += 26) side.push([128 + Math.sin(y / 70) * 14 + (r() - .5) * 10, y]);
+    h += '<path d="M-10 -10H870V' + shore[shore.length - 1][1].toFixed(0) + shore.slice().reverse().map(p => "L" + p[0] + " " + p[1].toFixed(0)).join("") + 'Z" fill="#c9b78a" opacity=".55"/>';
+    h += '<path d="M-10 118' + side.map(p => "L" + p[0].toFixed(0) + " " + p[1]).join("") + 'L-10 640Z" fill="#c9b78a" opacity=".55"/>';
+    h += '<path d="' + mapSmooth(shore) + '" fill="none" stroke="' + INK + '" stroke-width="1.6"/><path d="' + mapSmooth(side) + '" fill="none" stroke="' + INK + '" stroke-width="1.6"/>';
+    for (let i = 0; i < 34; i++) h += EBB_ART.coral(10 + r() * 840, 30 + r() * 70, .8 + r() * .6);
+    for (let i = 0; i < 16; i++) h += EBB_ART.coral(20 + r() * 90, 140 + r() * 470, .8 + r() * .5);
+    h += '<rect x="870" y="-10" width="140" height="650" fill="#3f5c5e"/>';
+    for (let x = 878; x < 1000; x += 7) h += '<path d="M' + x + ' -10V640" stroke="#24393c" stroke-width=".6" opacity=".5"/>';
+    h += '<path d="M864 -10V640" stroke="' + INK + '" stroke-width="5"/><path d="M871 -10V640" stroke="' + INK + '" stroke-width="1.2"/>';
+    for (let y = 10; y < 630; y += 28) h += '<path d="M864 ' + y + 'l-7 6v8l7 4" fill="#d9c79c" stroke="' + INK + '" stroke-width=".9"/>';
+    for (let i = 0; i < 26; i++) h += EBB_ART.hull(430 + r() * 300, 200 + r() * 110, .5 + r() * .5, (r() - .5) * 200);
+    for (let i = 0; i < 14; i++) h += EBB_ART.hull(160 + r() * 660, 300 + r() * 300, .4 + r() * .4, (r() - .5) * 200);
+    const P = (k) => EBB_PLACES.find(q => q.k === k);
+    h += '<path d="' + mapSmooth([[P("keelrow").x, P("keelrow").y], [400, 252], [P("wreck").x, P("wreck").y], [660, 238], [760, 210], [P("weir").x, P("weir").y]]) + '" class="mp-road"/>';
+    return (ebbArtCache = h);
+  }
+  function ebbSVG(st) {
+    const reached = EBB_PLACES.filter(P => atlEbbSeen(st, P));
+    let holes = '<rect width="1000" height="112" fill="#000"/><rect width="150" height="620" fill="#000"/>';
+    reached.forEach(P => { holes += '<circle cx="' + P.x + '" cy="' + P.y + '" r="100" fill="url(#mpHole)"/>'; });
+    (atl(st.rs).log || []).forEach(q => { if (q[1] >= 161 && q[1] <= st.far) { const p = atlPos(q[1]); holes += '<circle cx="' + (p.x / ES).toFixed(0) + '" cy="' + (p.y / ES).toFixed(0) + '" r="80" fill="url(#mpHole)"/>'; } });
+    if (st.far >= 166) holes += '<rect x="560" y="100" width="440" height="260" fill="#000"/>';
+    const places = reached.map(P => '<g>' + EBB_G[P.g](P.x, P.y) + '<text x="' + P.x + '" y="' + (P.y + (P.g === "door" ? -20 : 26)) + '" class="mp-label" font-size="14">' + esc(P.k === "keelrow" && S && S.eb && S.eb.end === "open" ? "Keelrow, afloat" : P.name) + "</text></g>").join("");
+    atlDrawing = "ebb";
+    let pins = "";
+    try { pins = rcMapLayer(st) + nmdMapLayer(st) + (typeof unrMapLayer === "function" ? unrMapLayer(st) : ""); } finally { atlDrawing = null; }
+    const here = st.rs && CHAPTERS[chapterAt(st.part)].slug === "drawn" ? atlPos(st.part) : null;
+    const you = here ? '<g class="mp-you" transform="translate(' + here.x.toFixed(1) + " " + here.y.toFixed(1) + ')"><circle class="mp-pulse" r="9"/><path d="M-5 -5l10 10M5 -5l-10 10" stroke="#a3281c" stroke-width="2.6" stroke-linecap="round"/><text y="-12" class="mp-youtxt">you are here</text></g>' : "";
+    return '<svg class="map-svg wide atl-svg" viewBox="0 0 ' + EW + " " + EH + '" role="img" aria-label="Sheet II, the Ebbmarch">' +
+      '<defs><filter id="ebWob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>' +
+      '<filter id="ebGrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>' +
+      '<filter id="ebCloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 .8  0 0 0 0 .79  0 0 0 0 .74  0 0 0 -1.7 1.55"/><feComposite in2="SourceGraphic" operator="in"/></filter>' +
+      '<radialGradient id="mpHole"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
+      '<filter id="ebSoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="16"/></filter>' +
+      '<mask id="ebFog" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="620"><rect width="1000" height="620" fill="#fff"/><g filter="url(#ebSoft)">' + holes + "</g></mask></defs>" +
+      '<rect width="' + EW + '" height="' + EH + '" fill="#d8c597"/><rect width="' + EW + '" height="' + EH + '" fill="#000" filter="url(#ebGrain)"/>' +
+      '<g transform="scale(' + ES + ')"><g filter="url(#ebWob)">' + ebbArt() + atlMarks("ebb") + places + "</g>" +
+      '<g mask="url(#ebFog)"><rect width="1000" height="620" fill="#a7a597"/><rect width="1000" height="620" fill="#fff" filter="url(#ebCloud)"/><text x="640" y="480" class="mp-label mp-unk" font-size="20">Uncharted</text></g>' +
+      '<text x="937" y="330" class="mp-label mp-s" font-size="13" transform="rotate(90 937 330)" style="fill:#e6efe9;stroke:none">the sea, standing up</text>' +
+      '<text x="470" y="80" class="mp-label mp-s" font-size="12">the old shore</text><text x="560" y="586" class="mp-label mp-s" font-size="18">THE EBBMARCH</text></g>' +
+      atlRoute(st, "ebb") + pins + atlSpots(st, "ebb") + you +
+      '<rect x="6" y="6" width="' + (EW - 12) + '" height="' + (EH - 12) + '" fill="none" stroke="' + INK + '" stroke-width="1.6" rx="3"/><rect x="11" y="11" width="' + (EW - 22) + '" height="' + (EH - 22) + '" fill="none" stroke="' + INK2 + '" stroke-width=".7" rx="2"/>' +
+      '<g transform="translate(150 450)"><rect x="-96" y="-12" width="192" height="18" fill="' + PAPER + '" stroke="' + INK + '" stroke-width=".8"/><text y="2" class="mp-label mp-s" font-size="11">Sheet II · The Ebbmarch</text></g>' +
+      "</svg>";
+  }
+  // The card for a place you tap.
+  function atlCard(key) {
+    const st = mapState(), box = $("atlCard"); if (!box) return;
+    let name, kind, pic, mark = "", towns = "", here = false, firsts = [];
+    const log = st.rs ? atl(st.rs).log : [];
+    if (key === "door7") { atlTurn("ebb"); return; }
+    if (key.startsWith("eb:")) {
+      const P = EBB_PLACES.find(q => q.k === key.slice(3)); if (!P) return;
+      name = P.name; kind = P.kind; pic = P.pic;
+      firsts = log.filter(q => P.parts.includes(q[1])).map(q => q[0]);
+      here = st.rs && P.parts.includes(st.part);
+      if (P.k === "weir" || P.k === "keelrow") mark = ATL_MARKS.drawn();
+      if (P.reg) towns = atlTowns(P.reg);
+    } else {
+      const C = CHAPTERS.find(c => c.slug === key); if (!C) return;
+      name = C.name; kind = "Parts " + roman(C.from + 1) + "–" + roman(C.to + 1); pic = ATL_PIC[key];
+      firsts = log.filter(q => q[1] >= C.from && q[1] <= C.to).map(q => q[0]);
+      here = st.rs && chapterAt(st.part) === CHAPTERS.indexOf(C);
+      mark = ATL_MARKS[key] ? ATL_MARKS[key]() : "";
+      const reg = atlRegOf(key); if (reg) towns = atlTowns(reg);
+    }
+    const src = pic && PIC_SRC[pic] ? picUrl(pic) : "";
+    box.innerHTML = '<div class="atl-card">' + (src ? '<img src="' + src + '" alt="">' : "") + '<div><h4>' + esc(name) + '</h4><p class="atl-kind">' + esc(kind) + "</p>" +
+      (here ? "<p><b>You are here.</b></p>" : "") +
+      (firsts.length ? "<p>You first came here on day " + (firsts[0] + 1) + ", " + esc(calDate(firsts[0])) + "." + (new Set(firsts).size > 1 ? " You've been back since." : "") + "</p>" : "") +
+      (mark ? '<p class="atl-mark">' + esc(mark) + "</p>" : "") + towns +
+      '</div><button type="button" class="map-link atl-x" aria-label="Close">×</button></div>';
+    box.querySelector(".atl-x").onclick = () => { box.innerHTML = ""; };
+    if (innerWidth <= 600) box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+  }
+  function atlTowns(reg) {
+    const T = (TOWNS[reg] || []).filter(t => !(t.hide && t.hide()));
+    if (!T.length) return "";
+    return '<p class="atl-towns">On the roads back: ' + T.map(t => "<b>" + esc(t.name) + "</b>" + (t.has && t.has.length ? " (" + t.has.join(", ") + ")" : "")).join(", ") + ".</p>";
+  }
+  function atlTurn(sheet) {
+    const fr = $("mapFrame"); if (!fr || atlSheet === sheet) return;
+    atlSheet = sheet;
+    if (reduced) { mapRender(); return; }
+    fr.classList.add("atl-turn");
+    setTimeout(() => { mapRender(); const f2 = $("mapFrame"); if (f2) { f2.classList.add("atl-back"); requestAnimationFrame(() => requestAnimationFrame(() => f2.classList.remove("atl-back"))); } }, 300);
+  }
+  // Pinch and swipe, the same as the battle maps. On a phone the sheet opens at 4:3 round where you are.
+  function atlZoom(st, sheet) {
+    const svg = document.querySelector("#mapFrame svg"); if (!svg) return;
+    const W = sheet === "ebb" ? EW : mapW(st), H = sheet === "ebb" ? EH : 420, phone = innerWidth <= 600;
+    const view = phone ? [Math.min(W, H * 4 / 3), H] : null;
+    const Z = fdZoom(svg, view ? { view } : null);
+    const p = sheet === "ebb" ? (CHAPTERS[chapterAt(st.part)].slug === "drawn" ? atlPos(st.part) : { x: EBB_PLACES[0].x * ES, y: EBB_PLACES[0].y * ES }) : (() => { const hm = MAP[st.here]; const q = hm ? (hm.parts && hm.parts[st.part]) || hm.at : MAP.labyrinth.at; return st.here === "drawn" ? { x: ATL_DOOR[0], y: ATL_DOOR[1] } : { x: q[0], y: q[1] }; })();
+    if (Z && Z.look) Z.look(p.x, p.y);
+    svg.querySelectorAll("[data-atl]").forEach(g => {
+      g.addEventListener("click", () => atlCard(g.dataset.atl));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); atlCard(g.dataset.atl); } });
+    });
+  }
 
   // ---------- achievements ----------
   // Feats are kept in the journal (J.ach, id → time earned), shared by every save slot and every
@@ -7745,6 +8026,7 @@ p.fs-pick::before { content: "› "; }
   const acNow = () => 13 + (S.shield && !S.pitted && !S.stripped && !pairOn() ? 1 : 0) + ((S.gear || []).includes("scale") && !S.stripped && !lgBody() && !vhOn() ? 1 : 0) + (vhOn() ? 2 : 0) + (FOE.on ? FOE.dig : 0) + lvAC() + (relic("gauntlet") ? 1 : 0) + adaptAC() + (hasGear("eyecoat") ? 1 : 0) + (hasGear("ravenmantle") ? 1 : 0) + (hasGear("isakband") ? 1 : 0) + (hasGear("crest") ? 1 : 0) + (hasGear("vassalhelm") && !S.stripped ? 2 : 0) + (champOn() ? 2 : 0) + (rtOn() ? 3 : 0) + (S.f50mantle ? 2 : 0) + fitAC() + lgAC() + dsAC() - armPen();
   let lastItems = new Set();
   function renderSheet() {
+    atlNote();
     $("heroName").textContent = (S.name || "The Wanderer") + (S.title ? ", " + S.title : "");
     renderSheetPic();
     $("hpVal").textContent = S.hp + " / " + S.maxHp;
@@ -11990,6 +12272,10 @@ p.fs-pick::before { content: "› "; }
   const RC_RANKS = ["", "Wall-Breaker", "Night Visitor", "Terror of the Stockades"];
   // Which region's map spot a compound sits near: the chapter with that region's tier.
   function rcMapAt(reg) {
+    if (atlDrawing) return atlDrawing === "ebb" ? (reg === "ebb" ? EBB_AT : [-999, -999]) : reg === "ebb" ? [-999, -999] : rcMapAtRealm(reg);
+    return rcMapAtRealm(reg);
+  }
+  function rcMapAtRealm(reg) {
     const k = TIER[reg], slug = CHAPTERS[k] && CHAPTERS[k].slug, m = slug && MAP[slug];
     return m ? m.at : MAP.labyrinth.at;
   }
@@ -13201,7 +13487,10 @@ p.fs-pick::before { content: "› "; }
     if (!X || !X.list.length) return "";
     let h = "";
     X.list.forEach(C => {
-      const [x, y] = C.xy;
+      // Ebbmarch compounds were placed round the old map's corner for it: move them onto Sheet II.
+      if (atlDrawing && (C.reg === "ebb") !== (atlDrawing === "ebb")) return;
+      const o = atlDrawing === "ebb" ? rcMapAtRealm("ebb") : null;
+      const [x, y] = o ? [C.xy[0] - o[0] + EBB_AT[0], C.xy[1] - o[1] + EBB_AT[1]] : C.xy;
       if (C.k === "eye") return;
       if (!C.gone) h += '<g transform="translate(' + x + " " + y + ')" class="mp-rc"><title>' + esc(C.name) + "</title>" +
         '<path d="M-7 5V-3l2-3 2 3V-3l2-3 2 3V-3l2-3 2 3V5z" fill="' + (C.k === "raven" ? "#1a1a22" : PAPER) + '" stroke="' + (C.k === "raven" ? "#1a1a22" : "#7a2a1c") + '" stroke-width="1.2"/>' +
@@ -28542,9 +28831,14 @@ p.fs-pick::before { content: "› "; }
   // zoom toward the point you're on; a drag pans when zoomed in, and glides to a stop. The view is
   // held inside the map, Fit snaps back, and a tap stays a tap (a drag only starts past 8 pixels, and
   // the click after a drag is swallowed). Works by moving the SVG's viewBox, so taps still land on squares.
-  function fdZoom(svg) {
+  // opts.view = [w, h]: show a window that size at Fit and let a swipe move it round the whole map
+  // (the world map on a phone). Without it, Fit shows the whole map, as on the battle maps.
+  function fdZoom(svg, opts) {
     if (svg.__z) { svg.__z.fit(true); return svg.__z; }
     const vb0 = (svg.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number), W = vb0[2] || FW * FT, H = vb0[3] || FH * FT, KMAX = 3, z = { k: 1, x: 0, y: 0 };
+    const BW = opts && opts.view ? opts.view[0] : W, BH = opts && opts.view ? opts.view[1] : H, roomy = BW < W - .5 || BH < H - .5;
+    // With a window, Fit (or pinching out) shrinks it to show the whole map, paper above and below.
+    const KMIN = roomy ? Math.min(BW / W, BH / H) : 1;
     const wrap = el("div", "fd-zoom");
     svg.parentNode.insertBefore(wrap, svg); wrap.appendChild(svg);
     const bar = el("div", "fd-zbar", '<button type="button" class="map-link fd-zin" aria-label="Zoom in" title="Zoom in (or pinch, or ctrl + scroll)">+</button><button type="button" class="map-link fd-zout" aria-label="Zoom out" title="Zoom out">−</button><button type="button" class="map-link fd-zfit" aria-label="Show the whole map" title="Show the whole map">Fit</button>');
@@ -28554,20 +28848,20 @@ p.fs-pick::before { content: "› "; }
     const pts = new Map();
     const stop = () => { cancelAnimationFrame(anim); cancelAnimationFrame(glide); anim = glide = 0; };
     function apply() {
-      const w = W / z.k, h = H / z.k;
-      z.x = Math.min(Math.max(0, z.x), W - w); z.y = Math.min(Math.max(0, z.y), H - h);
+      const w = BW / z.k, h = BH / z.k;
+      z.x = w >= W ? (W - w) / 2 : Math.min(Math.max(0, z.x), W - w); z.y = h >= H ? (H - h) / 2 : Math.min(Math.max(0, z.y), H - h);
       svg.setAttribute("viewBox", z.x.toFixed(2) + " " + z.y.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2));
       const on = z.k > 1.01;
       svg.style.touchAction = on ? "none" : "pan-y";
-      wrap.classList.toggle("zoomed", on);
-      bOut.disabled = bFit.disabled = !on; bIn.disabled = z.k >= KMAX - .01;
+      wrap.classList.toggle("zoomed", on || roomy);
+      bOut.disabled = bFit.disabled = z.k <= KMIN + .01; bIn.disabled = z.k >= KMAX - .01;
     }
     const toMap = (cx, cy) => { const q = fdPt(svg, cx, cy); return q ? [q.x, q.y] : mid(); };
     // Zoom to k keeping the map point (mx, my) where it is on screen.
     function zoomAt(k, mx, my) {
-      k = Math.min(KMAX, Math.max(1, k));
-      const fx = (mx - z.x) / (W / z.k), fy = (my - z.y) / (H / z.k);
-      z.k = k; z.x = mx - fx * W / k; z.y = my - fy * H / k; apply();
+      k = Math.min(KMAX, Math.max(KMIN, k));
+      const fx = (mx - z.x) / (BW / z.k), fy = (my - z.y) / (BH / z.k);
+      z.k = k; z.x = mx - fx * BW / k; z.y = my - fy * BH / k; apply();
     }
     function animTo(k, mx, my) {
       stop();
@@ -28575,10 +28869,10 @@ p.fs-pick::before { content: "› "; }
       const step = (t) => { const p = D ? Math.min(1, (t - t0) / D) : 1, e = 1 - Math.pow(1 - p, 3); zoomAt(k0 + (k - k0) * e, mx, my); if (p < 1) anim = requestAnimationFrame(step); };
       anim = requestAnimationFrame(step);
     }
-    const mid = () => [z.x + W / z.k / 2, z.y + H / z.k / 2];
+    const mid = () => [z.x + BW / z.k / 2, z.y + BH / z.k / 2];
     bIn.onclick = () => animTo(Math.min(KMAX, z.k * 1.6), ...mid());
-    bOut.onclick = () => animTo(Math.max(1, z.k / 1.6), ...mid());
-    bFit.onclick = () => animTo(1, ...mid());
+    bOut.onclick = () => animTo(Math.max(KMIN, z.k / 1.6), ...mid());
+    bFit.onclick = () => animTo(KMIN, ...mid());
     svg.addEventListener("pointerdown", (e) => {
       stop();
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -28593,10 +28887,10 @@ p.fs-pick::before { content: "› "; }
         zoomAt(pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, m[0], m[1]);
         e.preventDefault(); return;
       }
-      if (!drag || z.k <= 1.01) return;
+      if (!drag || (z.k <= 1.01 && !roomy)) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!moved) { if (Math.hypot(dx, dy) < 8) return; moved = true; if (e.pointerType !== "touch") try { svg.setPointerCapture(e.pointerId); } catch (er) {} }
-      const sc = W / z.k / (svg.clientWidth || svg.getBoundingClientRect().width), nx = drag.ox - dx * sc, ny = drag.oy - dy * sc;
+      const sc = BW / z.k / (svg.clientWidth || svg.getBoundingClientRect().width), nx = drag.ox - dx * sc, ny = drag.oy - dy * sc;
       const now = performance.now(), dt = Math.max(1, now - lastT);
       vx = .7 * (nx - z.x) / dt + .3 * vx; vy = .7 * (ny - z.y) / dt + .3 * vy; lastT = now;
       z.x = nx; z.y = ny; apply(); e.preventDefault();
@@ -28622,7 +28916,8 @@ p.fs-pick::before { content: "› "; }
       const m = toMap(e.clientX, e.clientY);
       zoomAt(z.k * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0025)), m[0], m[1]);
     }, { passive: false });
-    svg.__z = { fit: (now) => { stop(); if (now) { z.k = 1; z.x = z.y = 0; apply(); } else animTo(1, ...mid()); }, get k() { return z.k; } };
+    svg.__z = { fit: (now) => { stop(); if (now) { z.k = KMIN; z.x = z.y = 0; apply(); } else animTo(KMIN, ...mid()); }, get k() { return z.k; },
+      look: (mx, my) => { z.x = mx - BW / z.k / 2; z.y = my - BH / z.k / 2; apply(); } };
     apply();
     return svg.__z;
   }
