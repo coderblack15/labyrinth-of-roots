@@ -2835,7 +2835,7 @@ button.ht-ear:not(:disabled) { animation: htEar 2.4s ease-in-out infinite; }
 .unr-keys { columns: 2 180px; } .unr-keys .fog { color: var(--muted); }
 .wb-book img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
 /* A living board (29 Dec 2026): the view glides, squares ink in and curl away, things move. */
-.unr-sq.fresh { animation: unrInkIn .7s ease-out both; }
+.unr-sq.fresh { animation: unrInkIn .45s ease-out both; }
 @keyframes unrInkIn { 0% { opacity: 0; filter: blur(4px) sepia(1); } 60% { opacity: 1; filter: blur(0) sepia(.4); } 100% { filter: none; } }
 .unr-gone { animation: unrCurl .65s ease-in forwards; transform-box: fill-box; transform-origin: center; }
 @keyframes unrCurl { to { opacity: 0; transform: scale(.6) rotate(-8deg); filter: sepia(1) blur(2px); } }
@@ -2852,6 +2852,7 @@ button.ht-ear:not(:disabled) { animation: htEar 2.4s ease-in-out infinite; }
 .unr-wash.turn { animation: unrFadeIn 1.6s ease-out; }
 @keyframes unrFadeIn { from { opacity: 0; } }
 .unr-legend .unr-stalked { color: #ff8a6a; font-weight: 700; }
+.unr-rim { animation: unrNear 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .unr-sq.fresh, .unr-near, .unr-gone, .unr-pan, .unr-mv, .unr-glow, .unr-cloud, .unr-stalk *, .unr-stalk, .unr-wash { animation: none !important; } .unr-gone { opacity: 0; } .unr-cloud { display: none; } }
 .wb-book figure { margin: 0; } .wb-book figcaption { font-size: .82rem; color: var(--muted); margin-top: 3px; }
 .wb-book .wb-scene.small { border-width: 1px; }
@@ -16244,12 +16245,21 @@ p.fs-pick::before { content: "› "; }
   function unrHeroSrc() { return S.pr !== undefined && typeof ITEM_PICS !== "undefined" && ITEM_PICS[heroFam(S)] ? picUrl(heroFam(S)) : markerSrc(); }
   function unrCoSrc(id) { return id === "ishbel" ? ISHBEL_PIC : id === "isak" ? ISAK_PIC : FM_PIC[id] ? picUrl(FM_PIC[id]) : ""; }
   function unrSvg(W) {
-    const CS = UNR_CS, V = UNR_VIEW, N = 2 * V + 1, size = N * CS, ox = (V - W.x) * CS, oy = (V - W.y) * CS;
+    // The view fits the squares that are drawn near you (at least 5 across), so there's no wide empty parchment
+    // and the squares stay big; when the drawn patch shifts, the board glides to its new place.
+    const CS = UNR_CS, V = UNR_VIEW, near = Object.values(W.cells).filter(c => unrCheb(c, W) <= V).concat([{ x: W.x, y: W.y }]);
+    const x0 = Math.min(...near.map(c => c.x)), x1 = Math.max(...near.map(c => c.x)), y0 = Math.min(...near.map(c => c.y)), y1 = Math.max(...near.map(c => c.y));
+    const side = Math.max(5, x1 - x0 + 1, y1 - y0 + 1), pad = Math.round(CS * .35), size = side * CS + 2 * pad;
+    const ox = pad + ((side - (x1 - x0 + 1)) / 2 - x0) * CS, oy = pad + ((side - (y1 - y0 + 1)) / 2 - y0) * CS;
+    const hx = ox + W.x * CS + CS / 2, hy = oy + W.y * CS + CS / 2, inView = (x, y) => x * CS + ox >= 0 && x * CS + ox + CS <= size && y * CS + oy >= 0 && y * CS + oy + CS <= size;
+    const was = W.vbo; W.vbo = { ox, oy, x: W.x, y: W.y };
+    // an arrow on the rim, pointing from you toward something beyond the view
+    const rim = (dx, dy, m) => { const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, tx = ux > 0 ? (size - m - hx) / ux : ux < 0 ? (m - hx) / ux : 1e9, ty = uy > 0 ? (size - m - hy) / uy : uy < 0 ? (m - hy) / uy : 1e9, t = Math.min(tx, ty); return [hx + ux * t, hy + uy * t, Math.atan2(dy, dx) * 180 / Math.PI]; };
     const L = unrLand(W.reg), tn = L.tint, night = calNight();
     const can = (c) => Math.max(Math.abs(c.x - W.x), Math.abs(c.y - W.y)) === 1 && c.t !== "x";
     let s = '<defs><filter id="unrTint" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' +
       [.3 * tn[0] + .45, .59 * tn[0] - .25, .11 * tn[0] - .1, 0, 0, .3 * tn[1] - .1, .59 * tn[1] + .3, .11 * tn[1] - .1, 0, 0, .3 * tn[2] - .1, .59 * tn[2] - .25, .11 * tn[2] + .45, 0, 0, 0, 0, 0, 1, 0].map(v => v.toFixed(3)).join(" ") + '"/></filter>' +
-      '<clipPath id="unrDisc"><circle r="21"/></clipPath><clipPath id="unrDiscS"><circle r="11"/></clipPath>' +
+      '<clipPath id="unrDisc"><circle r="25.5"/></clipPath><clipPath id="unrDiscS"><circle r="12.5"/></clipPath>' +
       '<pattern id="unrRip" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 Q6 2 12 6 T24 6" fill="none" stroke="#f4f8ff" stroke-width="1.1" stroke-opacity=".55"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="24 0" dur="3.2s" repeatCount="indefinite"/></pattern>' +
       '<radialGradient id="unrFire"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="unrEye"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#ff5a2a"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>' +
@@ -16257,12 +16267,13 @@ p.fs-pick::before { content: "› "; }
       '<filter id="unrSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>' +
       '<radialGradient id="unrVig" r="72%"><stop offset="68%" stop-color="#3a2a14" stop-opacity="0"/><stop offset="100%" stop-color="#3a2a14" stop-opacity=".5"/></radialGradient></defs>';
     s += '<rect width="' + size + '" height="' + size + '" fill="#e9dcb8"/>';
-    const pan = W.pan && (W.pan[0] || W.pan[1]) ? ' class="unr-pan" style="--px:' + W.pan[0] * CS + "px;--py:" + W.pan[1] * CS + 'px"' : "";
+    const pan = was && (was.ox !== ox || was.oy !== oy) ? ' class="unr-pan" style="--px:' + (was.ox - ox) + "px;--py:" + (was.oy - oy) + 'px"' : "";
+    const youMv = was && (was.x !== W.x || was.y !== W.y) ? ' class="unr-mv" style="--px:' + (was.ox + was.x * CS - ox - W.x * CS) + "px;--py:" + (was.oy + was.y * CS - oy - W.y * CS) + 'px"' : "";
     const mv = (m) => m ? ' class="unr-mv" style="--px:' + m[0] * CS + "px;--py:" + m[1] * CS + 'px"' : "";
     s += '<g transform="translate(' + ox + " " + oy + ')"><g' + pan + ">";
     // squares that just folded away curl up and fade
     (W.gone || []).filter(c => !W.cells[unrK(c.x, c.y)]).forEach(c => { const [src, tint] = unrTile(W, c.t); s += '<g transform="translate(' + c.x * CS + " " + c.y * CS + ')" pointer-events="none"><g class="unr-gone"><image href="' + src + '" x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" preserveAspectRatio="xMidYMid slice"' + (tint ? ' filter="url(#unrTint)"' : "") + "/></g></g>"; });
-    const cells = Object.values(W.cells).filter(c => Math.abs(c.x - W.x) <= V && Math.abs(c.y - W.y) <= V);
+    const cells = Object.values(W.cells).filter(c => inView(c.x, c.y));
     const nearly = new Set(unrNearly(W).flatMap(o => o.g));
     cells.forEach(c => {
       const X = c.x * CS, Y = c.y * CS, P = c.gid != null ? W.woken[c.gid] : null, live = can(c);
@@ -16285,7 +16296,7 @@ p.fs-pick::before { content: "› "; }
       s += '<text x="' + (cx * CS + CS / 2) + '" y="' + (cy * CS + 13) + '" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="' + (P.kind === "town" || P.kind === "set" ? 15 : 12) + '" fill="#4a2a10" stroke="#f3e7c8" stroke-width="3" paint-order="stroke" pointer-events="none">' + esc(P.name) + "</text>";
     });
     // what's stalking you: a shadow with eyes, red-ringed when it's one square off
-    (W.stalk || []).forEach(t => {
+    (W.stalk || []).filter(t => inView(t.x, t.y)).forEach(t => {
       const close = unrCheb(t, W) === 1, st = t.pick && beastStand(t.pick);
       s += '<g transform="translate(' + (t.x * CS + CS / 2) + " " + (t.y * CS + CS / 2) + ')" pointer-events="none"><g' + mv(t.mv) + '><g class="unr-stalk' + (close ? " close" : "") + (t.first ? " first" : "") + '">' +
         (close ? '<circle class="unr-ring" r="27" fill="none" stroke="#c0301c" stroke-width="3"/>' : "") +
@@ -16296,23 +16307,32 @@ p.fs-pick::before { content: "› "; }
     });
     s += "</g></g>";
     // cloud shadows drifting over the country
-    if (!calNight()) for (let i = 0; i < 2; i++) s += '<ellipse class="unr-cloud c' + i + '" cx="' + (-120) + '" cy="' + (size * (.3 + .4 * i)) + '" rx="' + (110 + 40 * i) + '" ry="' + (60 + 20 * i) + '" fill="#2a2418" opacity=".13" filter="url(#unrSoft)" pointer-events="none"/>';
+    if (!calNight()) for (let i = 0; i < 2; i++) s += '<ellipse class="unr-cloud c' + i + '" cx="' + (-120) + '" cy="' + (size * (.3 + .4 * i)) + '" rx="' + (110 + 40 * i) + '" ry="' + (60 + 20 * i) + '" fill="#2a2418" opacity=".08" filter="url(#unrSoft)" pointer-events="none"/>';
     // you, and your company beside you
-    const hx = V * CS + CS / 2, hy = V * CS + CS / 2;
-    s += '<g class="unr-you" pointer-events="none"><ellipse cx="' + hx + '" cy="' + (hy + 21) + '" rx="20" ry="6" fill="#0006"/><g transform="translate(' + hx + " " + (hy - 2) + ')"><circle r="23" fill="#e2b85e" stroke="#5a3e16" stroke-width="1.6"/><image href="' + unrHeroSrc() + '" x="-21" y="-21" width="42" height="42" preserveAspectRatio="xMidYMin slice" clip-path="url(#unrDisc)"/></g>';
+    s += '<g pointer-events="none"><g' + youMv + '><ellipse cx="' + hx + '" cy="' + (hy + 25) + '" rx="24" ry="7" fill="#0006"/><g transform="translate(' + hx + " " + (hy - 3) + ')"><circle r="28.5" fill="#e2b85e" stroke="#5a3e16" stroke-width="2"/><circle r="26" fill="none" stroke="#fff3c8" stroke-width="1" opacity=".6"/><image href="' + unrHeroSrc() + '" x="-25.5" y="-25.5" width="51" height="51" preserveAspectRatio="xMidYMin slice" clip-path="url(#unrDisc)"/></g>';
     company().forEach((id, i) => {
-      const src = unrCoSrc(id), x = hx + (i ? 24 : -24), y = hy + 18;
-      s += '<g transform="translate(' + x + " " + y + ')"><circle r="12.5" fill="#cfa04c" stroke="#5a3e16" stroke-width="1.2"/>' + (src ? '<image href="' + src + '" x="-11" y="-11" width="22" height="22" preserveAspectRatio="xMidYMin slice" clip-path="url(#unrDiscS)"/>' : '<circle r="10" fill="#6e5634"/>') + "</g>";
+      const src = unrCoSrc(id), x = hx + (i ? 28 : -28), y = hy + 20;
+      s += '<g transform="translate(' + x + " " + y + ')"><circle r="14.5" fill="#cfa04c" stroke="#5a3e16" stroke-width="1.4"/>' + (src ? '<image href="' + src + '" x="-12.5" y="-12.5" width="25" height="25" preserveAspectRatio="xMidYMin slice" clip-path="url(#unrDiscS)"/>' : '<circle r="11.5" fill="#6e5634"/>') + "</g>";
     });
-    s += "</g>";
+    s += "</g></g>";
     // pins off the board: brass arrows on the rim
-    Object.values(W.cells).filter(c => (c.pin || (c.gid != null && W.woken[c.gid].kind === "town")) && (Math.abs(c.x - W.x) > V || Math.abs(c.y - W.y) > V)).forEach(c => {
-      const dx = c.x - W.x, dy = c.y - W.y, m = Math.max(Math.abs(dx), Math.abs(dy)), px = size / 2 + dx / m * (size / 2 - 14), py = size / 2 + dy / m * (size / 2 - 14);
-      s += '<g transform="translate(' + px.toFixed(1) + " " + py.toFixed(1) + ") rotate(" + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + ')" pointer-events="none"><path d="M10 0 L-7 -7 L-7 7 Z" fill="#cfa04c" stroke="#5a3e16" stroke-width="1.2"/></g>';
+    Object.values(W.cells).filter(c => (c.pin || (c.gid != null && W.woken[c.gid].kind === "town")) && !inView(c.x, c.y)).forEach(c => {
+      const [px, py, a] = rim(c.x - W.x, c.y - W.y, 14);
+      s += '<g transform="translate(' + px.toFixed(1) + " " + py.toFixed(1) + ") rotate(" + a.toFixed(1) + ')" pointer-events="none"><path d="M10 0 L-7 -7 L-7 7 Z" fill="#cfa04c" stroke="#5a3e16" stroke-width="1.2"/></g>';
     });
-    const wt = calWatch(), wash = [["#f0a27a", .1], null, ["#8a4a6a", .17], ["#1d2440", .3]][wt], turned = W.lastWatch != null && W.lastWatch !== wt;
+    // stalkers beyond the view: red arrows with an eye on the rim, so nothing creeps up unseen
+    (W.stalk || []).filter(t => !inView(t.x, t.y)).forEach(t => {
+      const [px, py, a] = rim(t.x - W.x, t.y - W.y, 16);
+      s += '<g transform="translate(' + px.toFixed(1) + " " + py.toFixed(1) + ')" pointer-events="none"><g class="unr-rim"><g transform="rotate(' + a.toFixed(1) + ')"><path d="M13 0 L-8 -9 L-8 9 Z" fill="#b8321e" stroke="#3a0e08" stroke-width="1.4"/></g><circle r="3.4" fill="#ffe9a8"/></g></g>';
+    });
+    const wt = calWatch(), wash = [["#f0a27a", .1], null, ["#8a4a6a", .2], ["#141a33", .44]][wt], turned = W.lastWatch != null && W.lastWatch !== wt;
     W.lastWatch = wt;
     if (wash) s += '<rect class="unr-wash' + (turned ? " turn" : "") + '" width="' + size + '" height="' + size + '" fill="' + wash[0] + '" opacity="' + wash[1] + '" pointer-events="none"/>';
+    if (wt >= 2) {
+      // after dark, fires throw light on the squares round them, and you carry a little of your own
+      cells.filter(c => c.f === "fire").forEach(c => { s += '<circle class="unr-glow" cx="' + (ox + c.x * CS + CS / 2) + '" cy="' + (oy + c.y * CS + CS / 2) + '" r="' + CS * 1.5 + '" fill="url(#unrFire)" opacity=".55" pointer-events="none"/>'; });
+      s += '<circle cx="' + hx + '" cy="' + hy + '" r="' + CS * 1.3 + '" fill="url(#unrFire)" opacity=".28" pointer-events="none"/>';
+    }
     s += '<rect width="' + size + '" height="' + size + '" fill="url(#unrVig)" pointer-events="none"/>';
     return '<svg class="fd-map unr-map" viewBox="0 0 ' + size + " " + size + '" role="img" aria-label="The Unrolling Country: ' + REGIONS[W.reg] + '">' + s + "</svg>";
   }
@@ -16351,12 +16371,12 @@ p.fs-pick::before { content: "› "; }
         unrCard = el("div", "unr-card");
         unrCard.innerHTML = '<div class="unr-stage"></div><p class="unr-legend"></p>';
       }
-      const stage = unrCard.querySelector(".unr-stage"), old = stage.querySelector(".fd-zoom"), keep = old && old.querySelector("svg") && old.querySelector("svg").__z ? old.querySelector("svg").__z.k : W.zoom || 1.2;
+      const stage = unrCard.querySelector(".unr-stage"), old = stage.querySelector(".fd-zoom"), keep = old && old.querySelector("svg") && old.querySelector("svg").__z ? old.querySelector("svg").__z.k : W.zoom || 1;
       stage.innerHTML = unrSvg(W);
       const svg = stage.querySelector("svg");
       fdZoom(svg); if (svg.__z.set) svg.__z.set(keep);
       Object.values(W.cells).forEach(c => { delete c.fresh; delete c.fmv; });
-      delete W.pan; delete W.gone; (W.stalk || []).forEach(t => { delete t.mv; delete t.first; });
+      delete W.gone; (W.stalk || []).forEach(t => { delete t.mv; delete t.first; });
       const p = unrDanger(W), far = unrFar(W), here = unrCell(W, W.x, W.y);
       unrCard.querySelector(".unr-legend").innerHTML = '<span class="unr-dg" data-dg="' + unrDangerName(p).toLowerCase() + '">' + unrDangerName(p) + (calNight() ? " · night" : "") + "</span>" +
         ((W.stalk || []).length ? '<span class="unr-stalked">' + ((W.stalk || []).some(t => unrCheb(t, W) === 1) ? (() => { const t = W.stalk.find(t => unrCheb(t, W) === 1), B = t.pick && beastById(t.pick); return B ? B.name + ", one square off" : "Something is one square off"; })() : (W.stalk.length === 1 ? "Something is" : W.stalk.length + " things are") + " stalking you") + "</span>" : "") +
@@ -16452,7 +16472,6 @@ p.fs-pick::before { content: "› "; }
   }
   async function unrStep(W, c) {
     const U = unr(), L = unrLand(W.reg);
-    W.pan = [c.x - W.x, c.y - W.y];
     W.x = c.x; W.y = c.y; W.steps++; U.steps++;
     const dist = Math.abs(c.x) + Math.abs(c.y);
     W.far = Math.max(W.far, dist); U.far = Math.max(U.far, dist);
