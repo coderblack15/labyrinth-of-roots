@@ -2828,7 +2828,8 @@ button.ht-ear:not(:disabled) { animation: htEar 2.4s ease-in-out infinite; }
 .unr-card { margin: 8px auto 4px; max-width: 560px; padding: 8px; background: #3a2d1d; border-radius: 6px; box-shadow: 0 14px 30px #0008, inset 0 0 0 2px #5b4528; }
 .unr-card .fd-map { box-shadow: none; border-radius: 4px; cursor: default; }
 .unr-sq.can { cursor: pointer; }
-.unr-sq.can:hover > rect:first-child { stroke: #9a3324; stroke-width: 2; }
+.unr-sq.can:hover > rect:first-child { fill: #f3ecc833; }
+.unr-sq.can:hover .unr-step-mark circle:first-child { stroke-dasharray: none; opacity: 1; }
 @keyframes unrInk { from { opacity: 0; } to { opacity: 1; } }
 .unr-near { animation: unrNear 1.6s ease-in-out infinite; }
 @keyframes unrNear { 50% { stroke-opacity: .25; } }
@@ -2842,7 +2843,7 @@ button.ht-ear:not(:disabled) { animation: htEar 2.4s ease-in-out infinite; }
 .unr-keys { columns: 2 180px; } .unr-keys .fog { color: var(--muted); }
 .wb-book img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
 /* A living board (29 Dec 2026): the view glides, squares ink in and curl away, things move. */
-.unr-sq.fresh { animation: unrInkIn .45s ease-out both; }
+.unr-sq.fresh, .unr-gnd.fresh { animation: unrInkIn .45s ease-out both; }
 @keyframes unrInkIn { 0% { opacity: 0; filter: blur(4px) sepia(1); } 60% { opacity: 1; filter: blur(0) sepia(.4); } 100% { filter: none; } }
 .unr-gone { animation: unrCurl .65s ease-in forwards; transform-box: fill-box; transform-origin: center; }
 @keyframes unrCurl { to { opacity: 0; transform: scale(.6) rotate(-8deg); filter: sepia(1) blur(2px); } }
@@ -16278,8 +16279,14 @@ p.fs-pick::before { content: "› "; }
       '<radialGradient id="unrEye"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#ff5a2a"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>' +
       '<filter id="unrShade" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".12 .1 .06 0 0  .1 .09 .06 0 0  .08 .07 .06 0 0  0 0 0 .92 0"/></filter>' +
       '<filter id="unrSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>' +
-      '<radialGradient id="unrVig" r="72%"><stop offset="68%" stop-color="#3a2a14" stop-opacity="0"/><stop offset="100%" stop-color="#3a2a14" stop-opacity=".5"/></radialGradient></defs>';
-    s += '<rect width="' + size + '" height="' + size + '" fill="#e9dcb8"/>';
+      // One palette for the whole board (Adrian, 31 Dec): mossy greens, with water the one cold blue.
+      '<filter id="unrMoss" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".43 .256 .048 0 .014  .164 .622 .06 0 .042  .116 .227 .342 0 .028  0 0 0 1 0"/></filter>' +
+      '<filter id="unrCold" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2 .22 .05 0 .01  .1 .46 .1 0 .05  .12 .34 .4 0 .12  0 0 0 1 0"/></filter>' +
+      // ragged, settled edges: the drawn patch is torn like paper, not ruled like a chessboard
+      '<radialGradient id="unrFadeG" r=".6"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="unrFade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#unrFadeG)"/></mask>' +
+      '<filter id="unrLift" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="2" dy="4" stdDeviation="2.4" flood-color="#0b130a" flood-opacity=".55"/></filter>' +
+      '<radialGradient id="unrVig" r="72%"><stop offset="62%" stop-color="#1c2818" stop-opacity="0"/><stop offset="100%" stop-color="#1c2818" stop-opacity=".62"/></radialGradient></defs>';
+    s += '<rect width="' + size + '" height="' + size + '" fill="#a7b28c"/>';
     const pan = was && (was.ox !== ox || was.oy !== oy) ? ' class="unr-pan" style="--px:' + (was.ox - ox) + "px;--py:" + (was.oy - oy) + 'px"' : "";
     const youMv = was && (was.x !== W.x || was.y !== W.y) ? ' class="unr-mv" style="--px:' + (was.ox + was.x * CS - ox - W.x * CS) + "px;--py:" + (was.oy + was.y * CS - oy - W.y * CS) + 'px"' : "";
     const mv = (m) => m ? ' class="unr-mv" style="--px:' + m[0] * CS + "px;--py:" + m[1] * CS + 'px"' : "";
@@ -16288,33 +16295,43 @@ p.fs-pick::before { content: "› "; }
     (W.gone || []).filter(c => !W.cells[unrK(c.x, c.y)]).forEach(c => { const [src, tint] = unrTile(W, c.t); s += '<g transform="translate(' + c.x * CS + " " + c.y * CS + ')" pointer-events="none"><g class="unr-gone"><image href="' + src + '" x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" preserveAspectRatio="xMidYMid slice"' + (tint ? ' filter="url(#unrTint)"' : "") + "/></g></g>"; });
     const cells = Object.values(W.cells).filter(c => inView(c.x, c.y));
     const nearly = new Set(unrNearly(W).flatMap(o => o.g));
+    // Ground: each square settles a little askew and overlaps its neighbours, graded into the board's palette;
+    // the whole patch gets torn edges. Crags and ruin stones stand above and spill over their edges.
+    const jit = (c) => { const h = Math.abs(Math.sin(c.x * 12.9898 + c.y * 78.233) * 43758.5453) % 1, h2 = Math.abs(Math.sin(c.x * 39.346 + c.y * 11.135) * 24634.634) % 1; return { r: (h - .5) * 5, dx: (h2 - .5) * 3, dy: (h - .5) * 3, k: 1.07 + h2 * .05 }; };
+    const gnd = (c, src, extra) => { const j = jit(c); return '<g transform="translate(' + (c.x * CS + CS / 2 + j.dx).toFixed(1) + " " + (c.y * CS + CS / 2 + j.dy).toFixed(1) + ") rotate(" + j.r.toFixed(1) + ") scale(" + j.k.toFixed(3) + ')"' + (extra || "") + '><image href="' + src + '" x="' + (-CS * .7) + '" y="' + (-CS * .7) + '" width="' + CS * 1.4 + '" height="' + CS * 1.4 + '" preserveAspectRatio="xMidYMid slice" mask="url(#unrFade)" filter="url(#' + (c.t === "w" && !c.p ? "unrCold" : "unrMoss") + ')"/></g>'; };
+    s += '<g pointer-events="none">';
+    cells.forEach(c => { s += '<g class="unr-gnd' + (c.fresh ? " fresh" : "") + '">' + gnd(c, unrTile(W, c.p || c.t === "x" ? "a" : c.t)[0]) + (c.t === "w" && !c.p ? '<rect x="' + c.x * CS + '" y="' + c.y * CS + '" width="' + CS + '" height="' + CS + '" fill="url(#unrRip)" class="unr-rip" mask="url(#unrFade)"/>' : "") + "</g>"; });
+    s += "</g>";
+    // standing stone: crags and ruin pieces overhang their squares, with a shadow
+    s += '<g pointer-events="none">';
+    cells.filter(c => c.t === "x" && !c.p).forEach(c => { const j = jit(c); s += '<g class="unr-gnd' + (c.fresh ? " fresh" : "") + '" filter="url(#unrLift)"><g transform="translate(' + (c.x * CS + CS / 2).toFixed(1) + " " + (c.y * CS + CS / 2 - 4).toFixed(1) + ") rotate(" + (j.r * 1.6).toFixed(1) + ')"><image href="' + unrTile(W, "x")[0] + '" x="' + (-CS * .66) + '" y="' + (-CS * .66) + '" width="' + CS * 1.32 + '" height="' + CS * 1.32 + '" mask="url(#unrFade)" filter="url(#unrMoss)"/></g></g>'; });
+    cells.filter(c => c.p).forEach(c => { s += '<g class="unr-gnd' + (c.fresh ? " fresh" : "") + '" transform="translate(' + c.x * CS + " " + c.y * CS + ')">' + unrPieceSvg(W, c) + "</g>"; });
+    s += "</g>";
+    // what you can tap, and what stands on each square
     cells.forEach(c => {
       const X = c.x * CS, Y = c.y * CS, P = c.gid != null ? W.woken[c.gid] : null, live = can(c);
       s += '<g class="unr-sq' + (live ? " can" : "") + (c.fresh ? " fresh" : "") + '" data-k="' + unrK(c.x, c.y) + '" transform="translate(' + X + " " + Y + ')">';
-      s += '<rect x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" fill="#d9c79c" stroke="#a88c5c" stroke-width=".6"/>';
-      if (!c.p) { const [src, tint] = unrTile(W, c.t); s += '<image href="' + src + '" x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" preserveAspectRatio="xMidYMid slice"' + (tint ? ' filter="url(#unrTint)"' : "") + "/>"; }
-      if (!c.p && c.t === "w") s += '<rect class="unr-rip" x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" fill="url(#unrRip)" pointer-events="none"/>';
-      if (P) s += '<rect x="1" y="1" width="' + (CS - 2) + '" height="' + (CS - 2) + '" fill="' + (P.done === "sold" ? "#5a4a38" : "#e2b85a") + '" opacity=".3"/>';
-      if (c.p) s += unrPieceSvg(W, c);
-      if (nearly.has(c)) s += '<rect class="unr-near" x="2" y="2" width="' + (CS - 4) + '" height="' + (CS - 4) + '" rx="4" fill="none" stroke="#f2c14e" stroke-width="3"/>';
+      s += '<rect x="0" y="0" width="' + CS + '" height="' + CS + '" fill="transparent"/>';
+      if (P) s += '<rect x="3" y="3" width="' + (CS - 6) + '" height="' + (CS - 6) + '" rx="10" fill="' + (P.done === "sold" ? "#3a3428" : "#e8c66a") + '" opacity=".26" pointer-events="none"/>';
+      if (nearly.has(c)) s += '<rect class="unr-near" x="4" y="4" width="' + (CS - 8) + '" height="' + (CS - 8) + '" rx="12" fill="none" stroke="#f2d36a" stroke-width="3"/>';
       if (c.f === "fire") s += '<circle class="unr-glow" cx="30" cy="32" r="30" fill="url(#unrFire)" pointer-events="none"/>';
       if (c.f) s += '<g' + mv(c.fmv) + ">" + unrFeatSvg(W, c) + "</g>";
       if (c.pin) s += '<g><ellipse cx="47" cy="19" rx="6" ry="2.4" fill="#0005"/><image href="' + picUrl("unr_pin") + '" x="35" y="-7" width="26" height="28"/></g>';
-      if (live) s += '<rect x="3" y="3" width="' + (CS - 6) + '" height="' + (CS - 6) + '" fill="none" stroke="#9a3324" stroke-width="2.4" stroke-dasharray="6 4" rx="3"/>';
+      if (live) s += '<g class="unr-step-mark" pointer-events="none"><circle cx="30" cy="30" r="23" fill="none" stroke="#f3ecc8" stroke-width="1.6" stroke-dasharray="3 5" opacity=".75"/><circle cx="30" cy="30" r="5" fill="#f3ecc8" stroke="#2c3a20" stroke-width="1.4"/></g>';
       s += "</g>";
     });
     W.woken.forEach(P => {
       const sq = cells.filter(c => c.gid === P.id); if (!sq.length) return;
       const cx = sq.reduce((a, c) => a + c.x, 0) / sq.length, cy = Math.min(...sq.map(c => c.y));
-      s += '<text x="' + (cx * CS + CS / 2) + '" y="' + (cy * CS + 13) + '" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="' + (P.kind === "town" || P.kind === "set" ? 15 : 12) + '" fill="#4a2a10" stroke="#f3e7c8" stroke-width="3" paint-order="stroke" pointer-events="none">' + esc(P.name) + "</text>";
+      s += '<text x="' + (cx * CS + CS / 2) + '" y="' + (cy * CS + 13) + '" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="' + (P.kind === "town" || P.kind === "set" ? 15 : 12) + '" fill="#1f2a17" stroke="#e8eed6" stroke-width="3.2" paint-order="stroke" pointer-events="none">' + esc(P.name) + "</text>";
     });
     // what's stalking you: a shadow with eyes, red-ringed when it's one square off
     (W.stalk || []).filter(t => inView(t.x, t.y)).forEach(t => {
       const close = unrCheb(t, W) === 1, st = t.pick && beastStand(t.pick);
       s += '<g transform="translate(' + (t.x * CS + CS / 2) + " " + (t.y * CS + CS / 2) + ')" pointer-events="none"><g' + mv(t.mv) + '><g class="unr-stalk' + (close ? " close" : "") + (t.first ? " first" : "") + '">' +
         (close ? '<circle class="unr-ring" r="27" fill="none" stroke="#c0301c" stroke-width="3"/>' : "") +
-        '<ellipse cx="0" cy="20" rx="22" ry="6" fill="#0008"/>' +
-        (st ? '<image href="' + st[0] + '" x="-28" y="-30" width="56" height="56" preserveAspectRatio="xMidYMax meet"' + (close ? "" : ' filter="url(#unrShade)"') + "/>"
+        '<ellipse cx="0" cy="21" rx="27" ry="7" fill="#000a"/>' +
+        (st ? '<image href="' + st[0] + '" x="-31" y="-20" width="62" height="44" preserveAspectRatio="xMidYMax meet"' + (close ? "" : ' filter="url(#unrShade)"') + "/>"
           : '<path d="M-19 14 C-22 -2 -12 -17 0 -17 C12 -17 22 -2 19 14 C10 19 -10 19 -19 14 Z" fill="#1a1410" opacity=".9"/>') +
         (close ? "" : '<g class="unr-eyes"><circle cx="-6" cy="-6" r="6" fill="url(#unrEye)"/><circle cx="6" cy="-6" r="6" fill="url(#unrEye)"/><circle cx="-6" cy="-6" r="1.6" fill="#fff6d0"/><circle cx="6" cy="-6" r="1.6" fill="#fff6d0"/></g>') + "</g></g></g>";
     });
@@ -16322,7 +16339,8 @@ p.fs-pick::before { content: "› "; }
     // cloud shadows drifting over the country
     if (!calNight()) for (let i = 0; i < 2; i++) s += '<ellipse class="unr-cloud c' + i + '" cx="' + (-120) + '" cy="' + (size * (.3 + .4 * i)) + '" rx="' + (110 + 40 * i) + '" ry="' + (60 + 20 * i) + '" fill="#2a2418" opacity=".08" filter="url(#unrSoft)" pointer-events="none"/>';
     // you, and your company beside you
-    s += '<g pointer-events="none"><g' + youMv + '><ellipse cx="' + hx + '" cy="' + (hy + 25) + '" rx="24" ry="7" fill="#0006"/><g transform="translate(' + hx + " " + (hy - 3) + ')"><circle r="28.5" fill="#e2b85e" stroke="#5a3e16" stroke-width="2"/><circle r="26" fill="none" stroke="#fff3c8" stroke-width="1" opacity=".6"/><image href="' + unrHeroSrc() + '" x="-25.5" y="-25.5" width="51" height="51" preserveAspectRatio="xMidYMin slice" clip-path="url(#unrDisc)"/></g>';
+    s += '<g pointer-events="none"><g' + youMv + '><ellipse cx="' + hx + '" cy="' + (hy + 25) + '" rx="24" ry="7" fill="#0006"/><g transform="translate(' + hx + " " + (hy - 3) + ')"><circle r="28.5" fill="#e2b85e" stroke="#5a3e16" stroke-width="2"/><circle r="26" fill="none" stroke="#fff3c8" stroke-width="1" opacity=".6"/><image href="' + unrHeroSrc() + '" x="-25.5" y="-25.5" width="51" height="51" preserveAspectRatio="xMidYMin slice" clip-path="url(#unrDisc)"/>' +
+      '<g transform="translate(24 10)"><circle class="unr-glow" r="13" fill="url(#unrFire)"/><path d="M-3.5 -9 h7 M0 -12 v3" stroke="#3a2a10" stroke-width="1.6" fill="none"/><rect x="-5" y="-8" width="10" height="13" rx="2.5" fill="#ffd77a" stroke="#3a2a10" stroke-width="1.6"/><path d="M-5 -2 h10" stroke="#3a2a10" stroke-width="1"/></g></g>';
     company().forEach((id, i) => {
       const src = unrCoSrc(id), x = hx + (i ? 28 : -28), y = hy + 20;
       s += '<g transform="translate(' + x + " " + y + ')"><circle r="14.5" fill="#cfa04c" stroke="#5a3e16" stroke-width="1.4"/>' + (src ? '<image href="' + src + '" x="-12.5" y="-12.5" width="25" height="25" preserveAspectRatio="xMidYMin slice" clip-path="url(#unrDiscS)"/>' : '<circle r="11.5" fill="#6e5634"/>') + "</g>";
@@ -16351,7 +16369,7 @@ p.fs-pick::before { content: "› "; }
   }
   function unrPieceSvg(W, c) {
     const p = c.p, woke = c.gid != null, col = woke ? "#5a3a14" : "#7a5a36";
-    let g = '<image href="' + picUrl(p.k === "seal" ? "unr_p_wall" : "unr_p_" + p.k) + '" x="4" y="4" width="52" height="52"' + (p.k === "seal" ? ' opacity=".55"' : "") + "/>";
+    let g = '<image href="' + picUrl(p.k === "seal" ? "unr_p_wall" : "unr_p_" + p.k) + '" x="-6" y="-8" width="72" height="72" mask="url(#unrFade)" filter="url(#unrMoss)"' + (p.k === "seal" ? ' opacity=".55"' : "") + "/>";
     if (p.k === "seal") g += '<circle cx="30" cy="30" r="12" fill="#efe0b8" stroke="#9a3324" stroke-width="2"/><path d="M30 21 L35 30 L30 39 L25 30 Z M21 30 h18" fill="none" stroke="#9a3324" stroke-width="1.6"/>';
     [[6, 6, 54, 6], [54, 6, 54, 54], [6, 54, 54, 54], [6, 6, 6, 54]].forEach((s, i) => {
       if (!p.e[i]) { g += '<line x1="' + s[0] + '" y1="' + s[1] + '" x2="' + s[2] + '" y2="' + s[3] + '" stroke="' + col + '" stroke-width="5" stroke-linecap="square"/>'; return; }
